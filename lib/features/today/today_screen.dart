@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/date_util.dart';
+import '../../domain/energy.dart';
 import '../../domain/focus.dart';
 import '../../domain/urgency.dart';
 import '../../core/components/task_section.dart';
@@ -54,6 +55,12 @@ class _StudyEntry extends _Entry {
   const _StudyEntry();
 }
 
+class _SuggestionEntry extends _Entry {
+  const _SuggestionEntry(this.task);
+
+  final Task task;
+}
+
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
@@ -82,6 +89,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
 
   /// At most one nudge per session about flashcards waiting for review.
   bool _dismissedStudy = false;
+
+  /// The energy suggestion the user closed this session.
+  String? _dismissedSuggestionId;
 
   /// Due flashcard count, loaded once on entry and refreshed after the
   /// review screen pops.
@@ -247,6 +257,37 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
 
   /// The one-tap bridge into the flashcards: shown only while cards are
   /// due, dismissible for the rest of the session.
+  Widget _suggestionBanner(Task task) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      color: colors.secondaryContainer.withValues(alpha: 0.6),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      child: ListTile(
+        leading: Icon(Icons.bolt_outlined, color: colors.onSecondaryContainer),
+        title: Text(
+          l10n.energySuggestion,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: colors.onSecondaryContainer,
+          ),
+        ),
+        subtitle: Text(
+          task.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: IconButton(
+          icon: Icon(Icons.close, color: colors.onSecondaryContainer),
+          tooltip: l10n.closeLabel,
+          onPressed: () => setState(() => _dismissedSuggestionId = task.id),
+        ),
+        onTap: () => _navigateToDetail(context, task.id),
+      ),
+    );
+  }
+
   Widget _studyBanner(AppLocalizations l10n) {
     final colors = Theme.of(context).colorScheme;
     return Card(
@@ -543,9 +584,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
           // task of every non empty section. A lazy ListView.builder walks
           // this, so a long list only lays out the cards on screen instead
           // of building every one of them on each rebuild.
+          final suggestion = suggestByEnergy(allTasks, now);
           final entries = <_Entry>[
             if (warning != null) _WarningEntry(warning),
             if (_dueCards > 0 && !_dismissedStudy) const _StudyEntry(),
+            if (suggestion != null &&
+                _dismissedSuggestionId != suggestion.id)
+              _SuggestionEntry(suggestion),
             for (final section in const [
               TodaySection.pinned,
               TodaySection.focus,
@@ -588,6 +633,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                   _StudyEntry() => KeyedSubtree(
                     key: const ValueKey('today-study'),
                     child: _studyBanner(l10n),
+                  ),
+                  _SuggestionEntry(:final task) => KeyedSubtree(
+                    key: ValueKey('today-suggestion:${task.id}'),
+                    child: _suggestionBanner(task),
                   ),
                   _TitleEntry(:final section, :final count) =>
                     TaskSectionHeader(

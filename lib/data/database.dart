@@ -93,6 +93,7 @@ class Tasks extends Table {
   TextColumn get type => text().nullable()();
   IntColumn get deadline => integer().nullable()();
   IntColumn get startAt => integer().nullable()();
+  TextColumn get energy => text().nullable()();
   IntColumn get priority => integer().withDefault(const Constant(1))();
   TextColumn get status => text().withDefault(const Constant('todo'))();
   RealColumn get weightPercent => real().nullable()();
@@ -483,7 +484,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   /// Creates the default semester of a fresh install, active, so every
   /// space has a home and the tab is never empty on first run.
@@ -650,6 +651,10 @@ class AppDatabase extends _$AppDatabase {
           if (from >= 11 && from < 12) {
             // Flashcards gain an explicit order within a deck (schema 12).
             await m.addColumn(flashCards, flashCards.sortOrder);
+          }
+          if (from >= 12 && from < 13) {
+            // Tasks carry an energy level for the Today suggestions (schema 13).
+            await m.addColumn(tasks, tasks.energy);
           }
         },
       );

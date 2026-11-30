@@ -108,18 +108,18 @@ void main() {
     await seed.close();
   }
 
-  test('upgrading a v1.0.0 schema 2 database to schema 12 succeeds', () async {
+  test('upgrading a v1.0.0 schema 2 database to schema 13 succeeds', () async {
     await createSchema2File();
 
-    // Reopen with the shipped database: onUpgrade(from: 2, to: 12) runs.
+    // Reopen with the shipped database: onUpgrade(from: 2, to: 13) runs.
     final db = AppDatabase(NativeDatabase(file));
     // A read forces the migration to complete before we assert.
     final tasks = await db.select(db.tasks).get();
     expect(tasks, isEmpty);
 
-    // The version is now 9.
+    // The version is now the current schema.
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 12);
+    expect(version.read<int>('user_version'), 13);
 
     // Every schema index was recreated by the upgrade, including schema 8.
     expect(await idxNames(db), schemaIndexes);
@@ -193,14 +193,14 @@ void main() {
     await db.close();
   });
 
-  test('a second open at schema 12 does not re-run the upgrade', () async {
+  test('a second open at schema 13 does not re-run the upgrade', () async {
     await createSchema2File();
     final first = AppDatabase(NativeDatabase(file));
     await first.select(first.tasks).get();
     expect(await idxNames(first), schemaIndexes);
     await first.close();
 
-    // Reopen at the same version 12: onUpgrade must not run again, so it must
+    // Reopen at the same version 13: onUpgrade must not run again, so it must
     // not try to recreate indexes or columns that already exist (which would
     // throw).
     final second = AppDatabase(NativeDatabase(file));
@@ -208,7 +208,7 @@ void main() {
     expect(tasks, isEmpty);
     final version =
         await second.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 12);
+    expect(version.read<int>('user_version'), 13);
     await second.close();
   });
 }

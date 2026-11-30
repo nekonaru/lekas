@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lekas/core/components/selection_bottom_bar.dart';
 import 'package:lekas/core/components/task_section.dart';
 import 'package:lekas/data/database.dart';
 import 'package:lekas/data/providers.dart';
@@ -53,6 +54,13 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: const TodayScreen(),
         ),
+      );
+
+  /// The energy suggestion banner repeats the suggested task's title, so
+  /// title lookups for a card must be scoped to the card itself.
+  Finder taskTitle(String title) => find.descendant(
+        of: find.byType(TaskCard),
+        matching: find.text(title),
       );
 
   Future<AppDatabase> seededDb() async {
@@ -116,9 +124,9 @@ void main() {
 
     // Three rows: pinned, the task due today, and the one without deadline.
     expect(find.byType(TaskCard), findsNWidgets(3));
-    expect(find.text('Pinned task'), findsOneWidget);
-    expect(find.text('Due task'), findsOneWidget);
-    expect(find.text('Someday task'), findsOneWidget);
+    expect(taskTitle('Pinned task'), findsOneWidget);
+    expect(taskTitle('Due task'), findsOneWidget);
+    expect(taskTitle('Someday task'), findsOneWidget);
 
     // Their groups keep the order of design section 5.9.
     final titles = tester
@@ -137,16 +145,19 @@ void main() {
     await tester.pumpWidget(host(db));
     await tester.pumpAndSettle();
 
-    await tester.longPress(find.text('Due task'));
+    await tester.longPress(taskTitle('Due task'));
     await tester.pumpAndSettle();
 
     // Multi select marks the card with the check icon of design 5.5.
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
 
     // Leaving multi select first: a plain tap then opens the detail screen.
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.descendant(
+      of: find.byType(SelectionBottomBar),
+      matching: find.byIcon(Icons.close),
+    ));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Due task'));
+    await tester.tap(taskTitle('Due task'));
     await tester.pumpAndSettle();
 
     expect(find.byType(TaskDetailScreen), findsOneWidget);
@@ -197,7 +208,7 @@ void main() {
         .toList();
     // The blocked task waits; its open prerequisite still shows normally.
     expect(sections(), [TodaySection.waiting, TodaySection.someday]);
-    expect(find.text('Blocked task'), findsOneWidget);
+    expect(taskTitle('Blocked task'), findsOneWidget);
 
     // Finishing the prerequisite frees the task into its date section and
     // the finished prerequisite itself leaves Today.
@@ -206,7 +217,7 @@ void main() {
 
     expect(find.text('Waiting'), findsNothing);
     expect(sections(), [TodaySection.today]);
-    expect(find.text('Blocked task'), findsOneWidget);
+    expect(taskTitle('Blocked task'), findsOneWidget);
 
     await unmountTree(tester);
   });

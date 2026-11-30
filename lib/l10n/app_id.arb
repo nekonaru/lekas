@@ -921,5 +921,10 @@
   "transcriptTitle": "Transkrip nilai",
   "weekPlannerTitle": "Rencana minggu ini",
   "weekPlannerPrevious": "Minggu sebelumnya",
-  "weekPlannerNext": "Minggu berikutnya"
+  "weekPlannerNext": "Minggu berikutnya",
+  "energyLabel": "Energi",
+  "energyLight": "Ringan",
+  "energyMedium": "Sedang",
+  "energyHeavy": "Berat",
+  "energySuggestion": "Cocok dikerjakan sekarang"
 }

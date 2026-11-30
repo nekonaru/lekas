@@ -5011,6 +5011,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Minggu berikutnya'**
   String get weekPlannerNext;
+
+  /// No description provided for @energyLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Energi'**
+  String get energyLabel;
+
+  /// No description provided for @energyLight.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringan'**
+  String get energyLight;
+
+  /// No description provided for @energyMedium.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang'**
+  String get energyMedium;
+
+  /// No description provided for @energyHeavy.
+  ///
+  /// In id, this message translates to:
+  /// **'Berat'**
+  String get energyHeavy;
+
+  /// No description provided for @energySuggestion.
+  ///
+  /// In id, this message translates to:
+  /// **'Cocok dikerjakan sekarang'**
+  String get energySuggestion;
 }
 
 class _AppLocalizationsDelegate

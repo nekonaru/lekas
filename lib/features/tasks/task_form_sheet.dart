@@ -21,6 +21,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   final _notesController = TextEditingController();
   String? _spaceId;
   int _priority = 1;
+  String _energy = 'medium';
   DateTime? _deadline;
 
   @override
@@ -31,6 +32,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       _notesController.text = widget.task!.notes ?? '';
       _spaceId = widget.task!.spaceId;
       _priority = widget.task!.priority;
+      _energy = widget.task!.energy ?? 'medium';
       _deadline = widget.task!.deadline != null
           ? DateTime.fromMillisecondsSinceEpoch(widget.task!.deadline!)
           : null;
@@ -107,6 +109,17 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                   onChanged: (v) => setState(() => _spaceId = v),
                 );
               },
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              initialValue: _energy,
+              decoration: InputDecoration(labelText: l10n.energyLabel),
+              items: [
+                DropdownMenuItem(value: 'light', child: Text(l10n.energyLight)),
+                DropdownMenuItem(value: 'medium', child: Text(l10n.energyMedium)),
+                DropdownMenuItem(value: 'heavy', child: Text(l10n.energyHeavy)),
+              ],
+              onChanged: (value) => setState(() => _energy = value ?? 'medium'),
             ),
             const SizedBox(height: 16),
             // Deadline with date and time: one chip for the date, one for
@@ -255,6 +268,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             title: _titleController.text,
             notes: _notesController.text.isEmpty ? null : _notesController.text,
             priority: _priority,
+            energy: _energy,
             status: 'todo',
             isGroup: false,
             pinned: false,
@@ -270,6 +284,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                 : _notesController.text),
             spaceId: Value(_spaceId),
             priority: _priority,
+            energy: Value(_energy),
             deadline: Value(_deadline?.millisecondsSinceEpoch),
             inbox: _spaceId == null,
             updatedAt: now,

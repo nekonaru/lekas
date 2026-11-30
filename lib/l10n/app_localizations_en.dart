@@ -2744,4 +2744,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weekPlannerNext => 'Next week';
+
+  @override
+  String get energyLabel => 'Energy';
+
+  @override
+  String get energyLight => 'Light';
+
+  @override
+  String get energyMedium => 'Medium';
+
+  @override
+  String get energyHeavy => 'Heavy';
+
+  @override
+  String get energySuggestion => 'Good fit right now';
 }

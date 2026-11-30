@@ -2746,4 +2746,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get weekPlannerNext => 'Minggu berikutnya';
+
+  @override
+  String get energyLabel => 'Energi';
+
+  @override
+  String get energyLight => 'Ringan';
+
+  @override
+  String get energyMedium => 'Sedang';
+
+  @override
+  String get energyHeavy => 'Berat';
+
+  @override
+  String get energySuggestion => 'Cocok dikerjakan sekarang';
 }

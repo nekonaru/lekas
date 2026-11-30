@@ -2055,6 +2055,15 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _energyMeta = const VerificationMeta('energy');
+  @override
+  late final GeneratedColumn<String> energy = GeneratedColumn<String>(
+    'energy',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _priorityMeta = const VerificationMeta(
     'priority',
   );
@@ -2328,6 +2337,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     type,
     deadline,
     startAt,
+    energy,
     priority,
     status,
     weightPercent,
@@ -2405,6 +2415,12 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
       context.handle(
         _startAtMeta,
         startAt.isAcceptableOrUnknown(data['start_at']!, _startAtMeta),
+      );
+    }
+    if (data.containsKey('energy')) {
+      context.handle(
+        _energyMeta,
+        energy.isAcceptableOrUnknown(data['energy']!, _energyMeta),
       );
     }
     if (data.containsKey('priority')) {
@@ -2613,6 +2629,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         DriftSqlType.int,
         data['${effectivePrefix}start_at'],
       ),
+      energy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}energy'],
+      ),
       priority: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}priority'],
@@ -2722,6 +2742,7 @@ class Task extends DataClass implements Insertable<Task> {
   final String? type;
   final int? deadline;
   final int? startAt;
+  final String? energy;
   final int priority;
   final String status;
   final double? weightPercent;
@@ -2753,6 +2774,7 @@ class Task extends DataClass implements Insertable<Task> {
     this.type,
     this.deadline,
     this.startAt,
+    this.energy,
     required this.priority,
     required this.status,
     this.weightPercent,
@@ -2796,6 +2818,9 @@ class Task extends DataClass implements Insertable<Task> {
     }
     if (!nullToAbsent || startAt != null) {
       map['start_at'] = Variable<int>(startAt);
+    }
+    if (!nullToAbsent || energy != null) {
+      map['energy'] = Variable<String>(energy);
     }
     map['priority'] = Variable<int>(priority);
     map['status'] = Variable<String>(status);
@@ -2872,6 +2897,9 @@ class Task extends DataClass implements Insertable<Task> {
       startAt: startAt == null && nullToAbsent
           ? const Value.absent()
           : Value(startAt),
+      energy: energy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(energy),
       priority: Value(priority),
       status: Value(status),
       weightPercent: weightPercent == null && nullToAbsent
@@ -2943,6 +2971,7 @@ class Task extends DataClass implements Insertable<Task> {
       type: serializer.fromJson<String?>(json['type']),
       deadline: serializer.fromJson<int?>(json['deadline']),
       startAt: serializer.fromJson<int?>(json['startAt']),
+      energy: serializer.fromJson<String?>(json['energy']),
       priority: serializer.fromJson<int>(json['priority']),
       status: serializer.fromJson<String>(json['status']),
       weightPercent: serializer.fromJson<double?>(json['weightPercent']),
@@ -2979,6 +3008,7 @@ class Task extends DataClass implements Insertable<Task> {
       'type': serializer.toJson<String?>(type),
       'deadline': serializer.toJson<int?>(deadline),
       'startAt': serializer.toJson<int?>(startAt),
+      'energy': serializer.toJson<String?>(energy),
       'priority': serializer.toJson<int>(priority),
       'status': serializer.toJson<String>(status),
       'weightPercent': serializer.toJson<double?>(weightPercent),
@@ -3013,6 +3043,7 @@ class Task extends DataClass implements Insertable<Task> {
     Value<String?> type = const Value.absent(),
     Value<int?> deadline = const Value.absent(),
     Value<int?> startAt = const Value.absent(),
+    Value<String?> energy = const Value.absent(),
     int? priority,
     String? status,
     Value<double?> weightPercent = const Value.absent(),
@@ -3044,6 +3075,7 @@ class Task extends DataClass implements Insertable<Task> {
     type: type.present ? type.value : this.type,
     deadline: deadline.present ? deadline.value : this.deadline,
     startAt: startAt.present ? startAt.value : this.startAt,
+    energy: energy.present ? energy.value : this.energy,
     priority: priority ?? this.priority,
     status: status ?? this.status,
     weightPercent: weightPercent.present
@@ -3085,6 +3117,7 @@ class Task extends DataClass implements Insertable<Task> {
       type: data.type.present ? data.type.value : this.type,
       deadline: data.deadline.present ? data.deadline.value : this.deadline,
       startAt: data.startAt.present ? data.startAt.value : this.startAt,
+      energy: data.energy.present ? data.energy.value : this.energy,
       priority: data.priority.present ? data.priority.value : this.priority,
       status: data.status.present ? data.status.value : this.status,
       weightPercent: data.weightPercent.present
@@ -3145,6 +3178,7 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('type: $type, ')
           ..write('deadline: $deadline, ')
           ..write('startAt: $startAt, ')
+          ..write('energy: $energy, ')
           ..write('priority: $priority, ')
           ..write('status: $status, ')
           ..write('weightPercent: $weightPercent, ')
@@ -3181,6 +3215,7 @@ class Task extends DataClass implements Insertable<Task> {
     type,
     deadline,
     startAt,
+    energy,
     priority,
     status,
     weightPercent,
@@ -3216,6 +3251,7 @@ class Task extends DataClass implements Insertable<Task> {
           other.type == this.type &&
           other.deadline == this.deadline &&
           other.startAt == this.startAt &&
+          other.energy == this.energy &&
           other.priority == this.priority &&
           other.status == this.status &&
           other.weightPercent == this.weightPercent &&
@@ -3249,6 +3285,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<String?> type;
   final Value<int?> deadline;
   final Value<int?> startAt;
+  final Value<String?> energy;
   final Value<int> priority;
   final Value<String> status;
   final Value<double?> weightPercent;
@@ -3281,6 +3318,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.type = const Value.absent(),
     this.deadline = const Value.absent(),
     this.startAt = const Value.absent(),
+    this.energy = const Value.absent(),
     this.priority = const Value.absent(),
     this.status = const Value.absent(),
     this.weightPercent = const Value.absent(),
@@ -3314,6 +3352,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.type = const Value.absent(),
     this.deadline = const Value.absent(),
     this.startAt = const Value.absent(),
+    this.energy = const Value.absent(),
     this.priority = const Value.absent(),
     this.status = const Value.absent(),
     this.weightPercent = const Value.absent(),
@@ -3350,6 +3389,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<String>? type,
     Expression<int>? deadline,
     Expression<int>? startAt,
+    Expression<String>? energy,
     Expression<int>? priority,
     Expression<String>? status,
     Expression<double>? weightPercent,
@@ -3383,6 +3423,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (type != null) 'type': type,
       if (deadline != null) 'deadline': deadline,
       if (startAt != null) 'start_at': startAt,
+      if (energy != null) 'energy': energy,
       if (priority != null) 'priority': priority,
       if (status != null) 'status': status,
       if (weightPercent != null) 'weight_percent': weightPercent,
@@ -3418,6 +3459,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Value<String?>? type,
     Value<int?>? deadline,
     Value<int?>? startAt,
+    Value<String?>? energy,
     Value<int>? priority,
     Value<String>? status,
     Value<double?>? weightPercent,
@@ -3451,6 +3493,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       type: type ?? this.type,
       deadline: deadline ?? this.deadline,
       startAt: startAt ?? this.startAt,
+      energy: energy ?? this.energy,
       priority: priority ?? this.priority,
       status: status ?? this.status,
       weightPercent: weightPercent ?? this.weightPercent,
@@ -3501,6 +3544,9 @@ class TasksCompanion extends UpdateCompanion<Task> {
     }
     if (startAt.present) {
       map['start_at'] = Variable<int>(startAt.value);
+    }
+    if (energy.present) {
+      map['energy'] = Variable<String>(energy.value);
     }
     if (priority.present) {
       map['priority'] = Variable<int>(priority.value);
@@ -3587,6 +3633,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('type: $type, ')
           ..write('deadline: $deadline, ')
           ..write('startAt: $startAt, ')
+          ..write('energy: $energy, ')
           ..write('priority: $priority, ')
           ..write('status: $status, ')
           ..write('weightPercent: $weightPercent, ')
@@ -16130,6 +16177,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<String?> type,
   Value<int?> deadline,
   Value<int?> startAt,
+  Value<String?> energy,
   Value<int> priority,
   Value<String> status,
   Value<double?> weightPercent,
@@ -16163,6 +16211,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<String?> type,
   Value<int?> deadline,
   Value<int?> startAt,
+  Value<String?> energy,
   Value<int> priority,
   Value<String> status,
   Value<double?> weightPercent,
@@ -16373,6 +16422,11 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<int> get startAt => $composableBuilder(
     column: $table.startAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get energy => $composableBuilder(
+    column: $table.energy,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16722,6 +16776,11 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get energy => $composableBuilder(
+    column: $table.energy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get priority => $composableBuilder(
     column: $table.priority,
     builder: (column) => ColumnOrderings(column),
@@ -16905,6 +16964,9 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumn<int> get startAt =>
       $composableBuilder(column: $table.startAt, builder: (column) => column);
+
+  GeneratedColumn<String> get energy =>
+      $composableBuilder(column: $table.energy, builder: (column) => column);
 
   GeneratedColumn<int> get priority =>
       $composableBuilder(column: $table.priority, builder: (column) => column);
@@ -17237,6 +17299,7 @@ class $$TasksTableTableManager
                 Value<String?> type = const Value.absent(),
                 Value<int?> deadline = const Value.absent(),
                 Value<int?> startAt = const Value.absent(),
+                Value<String?> energy = const Value.absent(),
                 Value<int> priority = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<double?> weightPercent = const Value.absent(),
@@ -17269,6 +17332,7 @@ class $$TasksTableTableManager
                 type: type,
                 deadline: deadline,
                 startAt: startAt,
+                energy: energy,
                 priority: priority,
                 status: status,
                 weightPercent: weightPercent,
@@ -17303,6 +17367,7 @@ class $$TasksTableTableManager
                 Value<String?> type = const Value.absent(),
                 Value<int?> deadline = const Value.absent(),
                 Value<int?> startAt = const Value.absent(),
+                Value<String?> energy = const Value.absent(),
                 Value<int> priority = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<double?> weightPercent = const Value.absent(),
@@ -17335,6 +17400,7 @@ class $$TasksTableTableManager
                 type: type,
                 deadline: deadline,
                 startAt: startAt,
+                energy: energy,
                 priority: priority,
                 status: status,
                 weightPercent: weightPercent,

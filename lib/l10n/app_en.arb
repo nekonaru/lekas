@@ -921,5 +921,10 @@
   "transcriptTitle": "Transcript",
   "weekPlannerTitle": "Weekly plan",
   "weekPlannerPrevious": "Previous week",
-  "weekPlannerNext": "Next week"
+  "weekPlannerNext": "Next week",
+  "energyLabel": "Energy",
+  "energyLight": "Light",
+  "energyMedium": "Medium",
+  "energyHeavy": "Heavy",
+  "energySuggestion": "Good fit right now"
 }
