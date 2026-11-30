@@ -88,8 +88,11 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Tugas berulang** | Berulang harian, mingguan, bulanan, atau pada hari tertentu; mencentang selesai di Hari Ini membuat tugas berikutnya dengan ritme yang sama |
 | **Tampilan pencarian tersimpan** | Simpan query, kategori, jenis, status, dan urutan sebagai tampilan dan buka kembali dengan satu ketukan dari Tampilan Tersimpan |
 | **Tautan cepat** | Tautan buatanmu di drawer ke situs yang biasa kamu buka (portal, e-learning, perpustakaan), tersimpan dan terbuka lewat channel platform |
-| **Rencana belajar** | Satu ketukan pada ujian membuat tugas ulasan tujuh, tiga, dan satu hari sebelum deadline |
-| **Proyeksi IPK** | Mata kuliah Kuliah menyimpan nilai akhir numerik dan menyumbang ke proyeksi IPK semester di samping rapor SMA |
+| **Rencana belajar** | Satu ketukan pada ujian membuat tugas ulasan tujuh, tiga, dan satu hari sebelum deadline, dengan meter cakupan dari topik ulasan yang selesai dan kartu yang ditinjau |
+| **Placeholder templat** | Memakai templat menanyakan tanggal dan mengisi `{title}`, `{date}`, `{time}`, `{category}`, dan `{weekday}` pada judul serta subtugasnya |
+| **Undo edit massal** | Edit massal menampilkan banner undo yang memulihkan semua tugas dan tag yang tersentuh dalam satu ketukan |
+| **Naik kelas** | Promosikan tahun ajaran dengan menyalin struktur mata pelajaran ke semester baru tanpa mengubah nilai atau tugas lama |
+| **Target IPK** | Atur target IPK di rapor Kuliah dan lihat proyeksi skala 4,0 berbobot SKS beserta progres menuju target |
 
 ### Hari Ini dan Fokus
 
@@ -100,12 +103,17 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Mode fokus** | Maksimal tiga tugas per hari, timer fokus dan istirahat yang bisa diatur dengan jeda otomatis, dan yang tidak muat dibawa ke hari berikutnya (5.24) |
 | **Pelacak kebiasaan** | Kebiasaan: centang kebiasaan harian dengan grid 7 hari, hari libur tekan-lama yang menjaga streak, heatmap centangan 90 hari, pengingat harian opsional dengan jam pilihan, dan total mingguan di bagian Belajar pada drawer |
 | **Kartu belajar di Hari Ini** | Banner yang bisa ditutup muncul di Hari Ini saat kartu jatuh tempo |
+| **Saran energi** | Tugas memiliki tingkat energi ringan, sedang, atau berat; Hari Ini menyarankan tugas yang cocok dengan jam saat ini lewat banner yang bisa ditutup |
 
 ### Belajar
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| **Kartu Belajar** | Deck umum plus satu deck per mata pelajaran dengan pengulangan berjeda (SM-2); ketuk untuk membalik, nilai Lupa, Sulit, atau Mudah, jumlah jatuh tempo terlihat per deck, ekspor/impor CSV per deck, pengingat ulasan harian opsional, serta kartu tanya-jawab, isian, dan pilihan ganda |
+| **Kartu Belajar** | Deck umum plus satu deck per mata pelajaran dengan pengulangan berjeda (SM-2); ketuk untuk membalik, nilai Lupa, Sulit, atau Mudah, jumlah jatuh tempo terlihat per deck, ekspor/impor CSV per deck, pengingat ulasan harian opsional, serta kartu tanya-jawab, isian, pilihan ganda, urutan, dan pasangan |
+| **Tag dan filter kartu** | Beri tag kartu dengan label dipisah koma dan saring deck berdasarkan semua, jatuh tempo, sering lupa, belum dikuasai, siap diuji, atau tag tertentu |
+| **Kartu bergambar** | Lampirkan gambar lokal yang disalin ke penyimpanan aplikasi; gambar muncul di atas kartu saat ulasan dan ikut bersama cadangan |
+| **Laporan penguasaan** | Statistik Belajar mengelompokkan kartu menjadi dikuasai, sedang dipelajari, dan perlu ulang, lalu menyarankan fokus sesi berikutnya |
+| **Riwayat simulasi** | Setiap simulasi ujian yang selesai disimpan, dengan skor per deck dari waktu ke waktu, bukan hanya hasil terakhir |
 | **Timer fokus** | Timer kerja dan istirahat yang bisa diatur di dalam mode Fokus, mencatat setiap sesi, dengan log per hari dan total menit |
 | **Statistik Belajar** | Menit fokus hari ini dan 7 hari terakhir, hari beruntun dengan tugas selesai, grafik batang 14 hari, peta aktivitas 90 hari, fokus per mata pelajaran, dan total kartu |
 | **Ekspor CSV nilai** | Bagikan log nilai mata pelajaran sebagai file CSV untuk spreadsheet |
@@ -116,15 +124,15 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| **Kalender** | Grid bulan dengan penanda kelas dan tugas; ketuk hari mana pun untuk melihat agendanya di bawah: kelas dengan jam dan ruang, tugas yang jatuh tempo, satu ketukan ke daftar lengkap atau ke detail tugas |
-| **Jadwal kelas** | Jadwal terkelompok per hari dengan entri yang bisa diedit, ruang, dan jenis (kuliah atau praktikum), terhubung dengan penanda kalender |
+| **Kalender** | Grid bulan dengan penanda kelas dan tugas; ketuk hari mana pun untuk melihat agendanya di bawah: kelas dengan jam dan ruang, tugas yang jatuh tempo, satu ketukan ke daftar lengkap atau ke detail tugas; geser tugas di agenda ke hari lain untuk menjadwalkannya ulang, dengan undo |
+| **Jadwal kelas** | Jadwal terkelompok per hari dengan entri yang bisa diedit, ruang, dan jenis (kuliah atau praktikum), terhubung dengan penanda kalender; kelas yang bertabrakan dengan mata kuliah lain ditandai sebagai konflik |
 | **Statistik semester** | Statistik per mata kuliah dan rekap semester di balik drawer |
 
 ### Pengingat
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| **Pengingat lokal** | H-3, H-1, 3 jam, 30 menit, jam tenang pukul 22.00 sampai 06.00, plus ringkasan pagi, malam, dan mingguan |
+| **Pengingat lokal** | H-3, H-1, 3 jam, 30 menit, jam tenang pukul 22.00 sampai 06.00, plus ringkasan pagi, malam, dan mingguan; ujian mendapat pengingat awal H-7 |
 | **Rangkuman terlambat** | Satu notifikasi per hari pukul 09:00 yang mendaftar setiap tugas yang lewat deadline |
 | **Pemeriksa pengingat** | Layar Cek Pengingat menjalankan pemeriksaan yang sama dengan layanan pengingat saat notifikasi terasa hilang |
 
@@ -132,17 +140,18 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| **Empat widget layar utama** | Daftar tugas dengan checkbox, kelas hari ini, hitung mundur ujian, fokus hari ini, disuplai lewat `home_widget` dan diperbarui dengan debounce 400 ms |
+| **Lima widget layar utama** | Daftar tugas dengan checkbox, kelas hari ini, hitung mundur ujian, fokus hari ini, dan kartu jatuh tempo, disuplai lewat `home_widget` dan diperbarui dengan debounce 400 ms |
 
 ### Data dan Cadangan
 
 | Fitur | Deskripsi |
 |-------|-----------|
 | **Ekspor kalender (.ics)** | Setiap tugas yang belum selesai menjadi event sehari penuh dan setiap kelas mingguan menjadi event berulang; filenya bisa dibuka di Google Calendar, Apple Calendar, Outlook, atau aplikasi apa pun yang membaca .ics |
-| **Impor kalender (.ics)** | File .ics berubah menjadi tugas di inbox, ditinjau dulu sebelum diimpor, dibatasi 500 kejadian |
+| **Impor kalender (.ics)** | File .ics berubah menjadi tugas di inbox, ditinjau dulu sebelum diimpor, dibatasi 500 kejadian; aturan mingguan yang didukung (FREQ=WEEKLY dengan BYDAY serta INTERVAL, COUNT, atau UNTIL opsional) diuraikan menjadi tugas bertanggal tersendiri |
 | **Ekspor spreadsheet (.csv)** | Setiap tugas sebagai baris spreadsheet dengan judul, deadline, prioritas, status, ruang, bobot, dan tag |
 | **Impor spreadsheet (.csv)** | Impor CSV dengan kolom title; tag yang dipisah titik koma dibuat saat impor, dibatasi 1000 baris |
-| **Cadangkan dan pulihkan** | Ekspor dan impor JSON, semuanya disimpan lokal dengan Drift (SQLite) |
+| **Cadangkan dan pulihkan** | Ekspor dan impor JSON, semuanya disimpan lokal dengan Drift (SQLite), termasuk riwayat simulasi |
+| **Ekspor paket belajar** | Bagikan satu file JSON berisi tugas, subtugas, kartu, kebiasaan, nilai, jadwal kelas, dan riwayat simulasi, aman dikirim ke teman |
 | **Impor dan gabung** | Gabungkan cadangan ke database saat ini tanpa kehilangan yang sudah ada |
 | **Periksa pembaruan** | Settings menampilkan versi terpasang; ketuk untuk memeriksa rilis terbaru di GitHub. Pemeriksaan senyap sekali sehari berjalan saat membuka aplikasi (bisa dimatikan di Pengaturan) dan hanya berbicara saat ada versi baru |
 | **Dukung Lekas** | Tautan sponsor di Pengaturan: GitHub Sponsors, Saweria, SociaBuzz, dan BagiBagi, semua https, semuanya terbuka lewat channel platform |
@@ -154,6 +163,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Antarmuka Indonesia dan Inggris** | Indonesia secara default; ganti ke English di Pengaturan |
 | **Pengaturan terkelompok** | Pengaturan terbuka dengan header brand (mark, tagline, chip versi) dan kartu membulat dengan ikon berwarna: Tampilan, Pengingat, Cadangan, Alat, Pintasan, Sekolah, Sponsor, dan Tentang |
 | **Tema** | Terang, gelap, atau ikuti sistem |
+| **Aksesibilitas** | Setiap aksi berikon memiliki label pembaca layar, tombol ikon menjaga target sentuh 48dp, teks mengikuti skala teks sistem plus pengaturan ukuran di aplikasi, dan gerakan berkurang dihormati |
 
 ---
 

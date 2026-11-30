@@ -2,6 +2,27 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v4.0.0
+
+Rilis alur besar: Hari Ini sadar energi, perencanaan lebih dalam, kartu lebih kaya, serta alat sekolah, kuliah, dan data, semuanya offline.
+
+### Fitur baru
+
+- **Tingkat energi tugas.** Tugas memiliki level ringan, sedang, atau berat dan Hari Ini menyarankan tugas yang cocok dengan jam saat ini; ujian mendapat pengingat awal H-7.
+- **Geser kalender dan konflik jadwal.** Geser tugas di agenda ke hari lain dengan undo, dan kelas yang bertabrakan dengan mata kuliah lain ditandai di jadwal.
+- **Placeholder templat.** Memakai templat menanyakan tanggal dan mengisi placeholder judul, tanggal, jam, kategori, dan hari pada judul serta subtugasnya.
+- **Cakupan ujian.** Layar ujian menampilkan meter cakupan dari topik belajar yang selesai dan kartu yang ditinjau.
+- **Tag kartu dan kartu bergambar.** Beri tag kartu dengan label dipisah koma, saring deck berdasarkan sering lupa, belum dikuasai, atau siap diuji, dan lampirkan gambar lokal yang disalin ke penyimpanan aplikasi.
+- **Laporan penguasaan.** Statistik Belajar mengelompokkan kartu menjadi dikuasai, sedang dipelajari, dan perlu ulang, lalu menyarankan sesi berikutnya.
+- **Riwayat simulasi.** Setiap simulasi ujian yang selesai disimpan agar skor bisa dibandingkan dari waktu ke waktu.
+- **Naik kelas dan target IPK.** Salin struktur mata pelajaran ke semester baru tanpa kehilangan nilai lama, dan pantau proyeksi IPK skala 4,0 berbobot SKS terhadap target.
+- **Undo dan ekspor belajar.** Edit massal memulihkan semua tugas dan tag yang tersentuh dalam satu ketukan, dan paket belajar JSON bisa dibagikan dengan aman.
+- **Impor .ics mingguan penuh.** Aturan mingguan yang didukung diuraikan menjadi tugas bertanggal tersendiri, dan aksesibilitas membaik lewat tombol ikon berlabel, target 48dp, serta dukungan gerakan berkurang.
+
+### Peningkatan
+
+- **Skema 13 dan 14** menambah energi tugas, tag dan gambar kartu, serta riwayat simulasi, dengan cakupan migrasi.
+
 ## v3.0.0
 
 Rilis ruang belajar lengkap: ubah banyak tugas, deep link, lima widget, rencana mingguan, dan transkrip lintas semester.

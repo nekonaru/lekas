@@ -2,6 +2,27 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v4.0.0
+
+The big workflow release: energy-aware Today, deeper planning, richer flashcards, and school, college and data tools, all offline.
+
+### New features
+
+- **Task energy levels.** Tasks carry a light, medium or heavy level and Today suggests a task that fits the time of day; exams get an early H-7 reminder.
+- **Calendar drag and schedule conflicts.** Drag an agenda task onto another day with undo, and overlapping classes with another course are flagged in the schedule.
+- **Template placeholders.** Applying a template asks for a date and fills title, date, time, category and weekday placeholders in its title and subtasks.
+- **Exam coverage.** The exam screen shows a coverage meter of finished study topics and reviewed cards.
+- **Card tags and image cards.** Tag cards with comma separated labels, filter a deck by forgotten, not mastered or ready, and attach a local image copied into app storage.
+- **Mastery report.** Study Stats groups cards into mastered, learning and needs review and recommends the next session.
+- **Simulation history.** Every finished exam simulation is saved so scores can be compared over time.
+- **Class promotion and GPA target.** Copy the course structure into a new semester without losing old grades, and track an SKS-weighted 4.0 GPA against a target.
+- **Undo and study export.** Mass edits restore every touched task and tag in one tap, and a study package JSON can be shared safely.
+- **Full weekly .ics import.** Supported weekly rules expand into individual dated tasks, and accessibility improves with labelled icon buttons, 48dp targets and reduced motion support.
+
+### Improvements
+
+- **Schemas 13 and 14** add task energy, card tags and images, and simulation history, with migration coverage.
+
 ## v3.0.0
 
 The full study workspace release: bulk editing, deep links, five widgets, a weekly plan and a transcript across semesters.

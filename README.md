@@ -88,8 +88,11 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Recurring tasks** | Daily, weekly, monthly or named weekdays; completing one in Today creates the next with the same rhythm |
 | **Saved search views** | Save the current query, category, type, status and sort as a view and reopen it in one tap from Saved Views |
 | **Quick links** | Your own drawer links to the sites you open every day (portal, e-learning, library), stored and opened through the platform channel |
-| **Study plans** | One tap on an exam creates review tasks seven, three and one days before the deadline |
-| **GPA projection** | College courses carry a numeric final grade and contribute to a semester GPA projection alongside the SMA report card |
+| **Study plans** | One tap on an exam creates review tasks seven, three and one days before the deadline, with a coverage meter of finished review topics and reviewed cards |
+| **Template placeholders** | Applying a template asks for a date and fills `{title}`, `{date}`, `{time}`, `{category}` and `{weekday}` in its title and subtasks |
+| **Batch edit undo** | A mass edit shows an undo banner that restores every touched task and tag in one tap |
+| **Class promotion** | Promote a school year by copying the course structure into a new semester without touching old grades or tasks |
+| **GPA target** | Set a GPA target on the college report card and see an SKS-weighted 4.0 projection with progress towards the target |
 
 ### Today and Focus
 
@@ -100,12 +103,17 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Focus mode** | At most three tasks a day, an adjustable focus/break timer with an automatic break, and what did not fit carries over (5.24) |
 | **Habit tracker** | Kebiasaan: check-off habits with a 7-day grid, long-press rest days that protect the streak, a 90-day check-in heatmap, an optional daily reminder with a chosen time and the weekly total in the drawer's Study section |
 | **Flashcards on Today** | A dismissible banner on Today opens the deck whenever cards are due |
+| **Energy suggestion** | Tasks carry a light, medium or heavy energy level; Today suggests a task that fits the time of day in a dismissible banner |
 
 ### Study
 
 | Feature | Description |
 |---------|-------------|
-| **Flashcards** | A general deck plus one deck per subject with spaced repetition (SM-2); tap to flip, grade Again, Hard or Easy, due counts visible per deck, per-deck CSV share and import, an optional daily review reminder, and question-answer, cloze and multiple-choice cards |
+| **Flashcards** | A general deck plus one deck per subject with spaced repetition (SM-2); tap to flip, grade Again, Hard or Easy, due counts visible per deck, per-deck CSV share and import, an optional daily review reminder, and question-answer, cloze, multiple-choice, ordering and matching-pair cards |
+| **Card tags and filters** | Tag a card with comma separated labels and filter a deck by all, due, often forgotten, not mastered, ready to test or a chosen tag |
+| **Image cards** | Attach a local image copied into app storage; it shows above the card during review and travels with a backup |
+| **Mastery report** | Study Stats groups cards into mastered, learning and needs review, and recommends what the next session should focus on |
+| **Simulation history** | Every finished exam simulation is saved, with per-deck scores over time instead of only the last result |
 | **Focus timer** | An adjustable work and break timer inside Focus mode that records every session, with a day-grouped session log and total minutes |
 | **Study Stats** | Focus minutes today and this week, the day streak of completed tasks, a 14-day bar chart, a 90-day activity heatmap, focus per subject and flashcard totals |
 | **CSV grade export** | Share a subject's score log as a CSV file for spreadsheets |
@@ -116,15 +124,15 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 
 | Feature | Description |
 |---------|-------------|
-| **Calendar** | Month view with class and task markers; tap any day to see its agenda below: classes with times and rooms, tasks due, one tap to the full list or a task |
-| **Class schedule** | Weekday grouped schedule with editable entries, rooms and kinds (lecture or lab), synced to the calendar markers |
+| **Calendar** | Month view with class and task markers; tap any day to see its agenda below: classes with times and rooms, tasks due, one tap to the full list or a task; drag a task in the agenda onto another day to reschedule it, with undo |
+| **Class schedule** | Weekday grouped schedule with editable entries, rooms and kinds (lecture or lab), synced to the calendar markers; overlapping classes with another course are flagged as a conflict |
 | **Semester statistics** | Per-course statistics and a semester recap behind the drawer |
 
 ### Reminders
 
 | Feature | Description |
 |---------|-------------|
-| **Local reminders** | H-3, H-1, 3 hours, 30 minutes, quiet hours from 22.00 to 06.00, plus morning, night and weekly summaries |
+| **Local reminders** | H-3, H-1, 3 hours, 30 minutes, quiet hours from 22.00 to 06.00, plus morning, night and weekly summaries; exams get an early H-7 reminder |
 | **Overdue digest** | One notification a day at 09:00 listing every task that passed its deadline |
 | **Reminder checker** | The Cek Pengingat screen runs the same checks as the reminder service when a notification seems missing |
 
@@ -132,17 +140,18 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 
 | Feature | Description |
 |---------|-------------|
-| **Four home widgets** | Task list with checkboxes, today's classes, exam countdown, today's focus, fed through `home_widget` and refreshed by a 400 ms debounce |
+| **Five home widgets** | Task list with checkboxes, today's classes, exam countdown, today's focus and due flashcards, fed through `home_widget` and refreshed by a 400 ms debounce |
 
 ### Data and Backup
 
 | Feature | Description |
 |---------|-------------|
 | **Calendar export (.ics)** | Every open task becomes an all-day event and every weekly class becomes a recurring event; the file loads into Google Calendar, Apple Calendar, Outlook or any app that reads .ics |
-| **Calendar import (.ics)** | A .ics file turns into inbox tasks, previewed before importing, capped at 500 events |
+| **Calendar import (.ics)** | A .ics file turns into inbox tasks, previewed before importing, capped at 500 events; supported weekly rules (FREQ=WEEKLY with BYDAY and optional INTERVAL, COUNT or UNTIL) expand into individual dated tasks |
 | **Spreadsheet export (.csv)** | Every task as a spreadsheet row with title, deadline, priority, status, space, weight and tags |
 | **Spreadsheet import (.csv)** | Import a CSV with a title column; tags split by semicolons are created on the fly, capped at 1000 rows |
-| **Backup and restore** | JSON export and import, everything stored locally with Drift (SQLite) |
+| **Backup and restore** | JSON export and import, everything stored locally with Drift (SQLite), including simulation history |
+| **Study package export** | Share one JSON file with tasks, subtasks, cards, habits, grades, class slots and simulation history, safe to send to a friend |
 | **Import and merge** | Merge a backup into the current database without losing what is already there |
 | **Update check** | Settings shows the installed version; tap to check the latest GitHub release. A quiet once-a-day check runs on launch (disableable in Settings) and only speaks up when a newer version exists |
 | **Support Lekas** | Sponsor links under Settings: GitHub Sponsors, Saweria, SociaBuzz and BagiBagi, all https, all opening via the platform channel |
@@ -154,6 +163,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **English and Indonesian UI** | Indonesian by default; switch to English in Settings |
 | **Grouped Settings** | Settings opens with a brand header (mark, tagline, version chip) and grouped rounded cards with tinted icons: Appearance, Reminders, Backup, Tools, Shortcuts, School, Sponsors and About |
 | **Themes** | Light, dark, or follow system |
+| **Accessibility** | Every icon-only action carries a screen reader label, icon buttons keep a 48dp tap target, text follows the system text scale plus an in-app size setting, and reduced motion is respected |
 
 ---
 
