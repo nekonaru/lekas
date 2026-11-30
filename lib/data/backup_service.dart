@@ -97,6 +97,7 @@ class BackupService {
     data['scores'] = (await db.select(db.scores).get()).map((e) => e.toJson()).toList();
     data['habits'] = (await db.select(db.habits).get()).map((e) => e.toJson()).toList();
     data['habit_checks'] = (await db.select(db.habitChecks).get()).map((e) => e.toJson()).toList();
+    data['simulation_results'] = (await db.select(db.simulationResults).get()).map((e) => e.toJson()).toList();
 
     // Compact encoding: a backup is machine data, and indentation roughly
     // doubles the size of a large database.
@@ -185,6 +186,8 @@ class BackupService {
     final scores = _decode<Score>(data, 'scores', Score.fromJson);
     final habits = _decode<Habit>(data, 'habits', Habit.fromJson);
     final habitChecks = _decode<HabitCheck>(data, 'habit_checks', HabitCheck.fromJson);
+    final simulations =
+        _decode<SimulationResult>(data, 'simulation_results', SimulationResult.fromJson);
 
     final stats = <String, int>{};
     void count(String key, List<dynamic> rows) {
@@ -220,6 +223,7 @@ class BackupService {
     count('scores', scores);
     count('habits', habits);
     count('habit_checks', habitChecks);
+    count('simulation_results', simulations);
 
     Future<void> putAll<D>(List<D> rows, Future<void> Function(D) write) async {
       for (final row in rows) {
@@ -230,6 +234,7 @@ class BackupService {
     await db.transaction(() async {
       if (mode == 'replace') {
         // Children first: delete everything this app owns.
+        await db.delete(db.simulationResults).go();
         await db.delete(db.habitChecks).go();
         await db.delete(db.habits).go();
         await db.delete(db.scores).go();
@@ -268,6 +273,7 @@ class BackupService {
       await putAll(scores, (row) => db.into(db.scores).insert(row, mode: InsertMode.insertOrReplace));
       await putAll(habits, (row) => db.into(db.habits).insert(row, mode: InsertMode.insertOrReplace));
       await putAll(habitChecks, (row) => db.into(db.habitChecks).insert(row, mode: InsertMode.insertOrReplace));
+      await putAll(simulations, (row) => db.into(db.simulationResults).insert(row, mode: InsertMode.insertOrReplace));
       await putAll(aliases, (row) => db.into(db.spaceAliases).insert(row, mode: InsertMode.insertOrReplace));
       await putAll(spaceMeta, (row) => db.into(db.spaceMeta).insert(row, mode: InsertMode.insertOrReplace));
       await putAll(tasks, (row) => db.into(db.tasks).insert(row, mode: InsertMode.insertOrReplace));

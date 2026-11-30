@@ -5203,6 +5203,90 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Sesi berikutnya: pertahankan kartu yang dikuasai'**
   String get masteryNextMaintain;
+
+  /// No description provided for @gpaTargetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Target IPK'**
+  String get gpaTargetTitle;
+
+  /// No description provided for @gpaTargetLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Target IPK (0,0 - 4,0)'**
+  String get gpaTargetLabel;
+
+  /// No description provided for @gpaProjectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Proyeksi IPK'**
+  String get gpaProjectionTitle;
+
+  /// No description provided for @gpaProjectionValue.
+  ///
+  /// In id, this message translates to:
+  /// **'{current} dari {target}'**
+  String gpaProjectionValue(String current, String target);
+
+  /// No description provided for @gpaTargetReached.
+  ///
+  /// In id, this message translates to:
+  /// **'Target tercapai'**
+  String get gpaTargetReached;
+
+  /// No description provided for @gpaTargetPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Terus menuju target'**
+  String get gpaTargetPending;
+
+  /// No description provided for @promoteSemesterAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Naik kelas'**
+  String get promoteSemesterAction;
+
+  /// No description provided for @promoteNextYear.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahun depan'**
+  String get promoteNextYear;
+
+  /// No description provided for @promoteSemesterBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyalin mata pelajaran {name} ke semester baru. Nilai dan tugas lama tetap tersimpan.'**
+  String promoteSemesterBody(String name);
+
+  /// No description provided for @promoteSemesterCreated.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} mata pelajaran disalin'**
+  String promoteSemesterCreated(int count);
+
+  /// No description provided for @confirmLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi'**
+  String get confirmLabel;
+
+  /// No description provided for @batchEditApplied.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} tugas diperbarui'**
+  String batchEditApplied(int count);
+
+  /// No description provided for @studyPackageExport.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor paket belajar'**
+  String get studyPackageExport;
+
+  /// No description provided for @studyPackageHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan tugas, kartu, nilai dan riwayat ulasan dalam satu file'**
+  String get studyPackageHint;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show Value;
 
+import '../../core/components/undo_snackbar.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../domain/batch_edit.dart';
@@ -51,6 +52,9 @@ class _BatchEditScreenState extends ConsumerState<BatchEditScreen> {
     );
     final repo = ref.read(taskRepositoryProvider);
     final tagRepo = ref.read(tagRepositoryProvider);
+    // Keep the old state of every touched task so one undo tap restores the
+    // whole batch instead of leaving half the edit behind.
+    final before = <({Task task, List<String> tags})>[];
     try {
       for (final id in _selected) {
         Task task;
@@ -59,6 +63,10 @@ class _BatchEditScreenState extends ConsumerState<BatchEditScreen> {
         } catch (_) {
           continue;
         }
+        before.add((
+          task: task,
+          tags: (await tagRepo.tagsForTask(id)).map((tag) => tag.name).toList(),
+        ));
         final next = task.copyWith(
           spaceId: edit.spaceId == null
               ? const Value.absent()
@@ -81,6 +89,21 @@ class _BatchEditScreenState extends ConsumerState<BatchEditScreen> {
       }
       if (!mounted) return;
       Navigator.pop(context, true);
+      // The messenger outlives this screen, so the undo banner survives the
+      // pop just like the other bulk actions (design section 5.5).
+      if (before.isNotEmpty) {
+        UndoSnackbar.showOnMessenger(
+          messenger,
+          l10n.undo,
+          l10n.batchEditApplied(before.length),
+          () async {
+            for (final snapshot in before) {
+              await repo.updateTask(snapshot.task);
+              await tagRepo.setTaskTags(snapshot.task.id, snapshot.tags);
+            }
+          },
+        );
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);

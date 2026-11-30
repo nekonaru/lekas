@@ -54,6 +54,43 @@ void main() {
     expect(semesters.single.isActive, isTrue);
   });
 
+  test('promotion copies courses into a new semester and leaves old data alone',
+      () async {
+    final semesters = SemesterRepository(db);
+    final spaces = SpaceRepository(db);
+    final source = (await semesters.getSemesters()).single;
+    await spaces.insertSpace(spaceFixture('s1', 'Kalkulus'));
+    await spaces.insertSpace(spaceFixture('s2', 'Biologi'));
+    await spaces.insertSpace(spaceFixture('cat', 'Kategori')
+        .copyWith(kind: 'category'));
+    await db
+        .into(db.scores)
+        .insert(Score(
+          id: 'score1',
+          spaceId: 's1',
+          label: 'UTS',
+          value: 90,
+          takenAt: now,
+          createdAt: now,
+          updatedAt: now,
+        ));
+
+    final result = await semesters.promoteSemester(source.id, 'Kelas 11');
+
+    expect(result.copied, 2);
+    expect(result.semester.isActive, isTrue);
+    final promoted =
+        (await spaces.getSpaces()).where((s) => s.semesterId == result.semester.id).toList();
+    expect(promoted.map((s) => s.name), containsAll(['Kalkulus', 'Biologi']));
+    expect(promoted.map((s) => s.name), isNot(contains('Kategori')));
+    for (final course in promoted) {
+      expect(course.id, isNot(anyOf(['s1', 's2'])));
+    }
+    // The old course and its grade are still there, unchanged.
+    expect((await spaces.getSpace('s1')).semesterId, source.id);
+    expect((await db.select(db.scores).get()).single.spaceId, 's1');
+  });
+
   test('a new space lands in the active semester', () async {
     await SpaceRepository(db).insertSpace(spaceFixture('s1', 'Kalkulus'));
     final space = await SpaceRepository(db).getSpace('s1');

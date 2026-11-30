@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../data/providers.dart';
+import '../../domain/study_package.dart';
 import '../../l10n/app_localizations.dart';
 
 class BackupScreen extends ConsumerStatefulWidget {
@@ -85,6 +87,27 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       if (mounted) setState(() => _isImporting = false);
                     }
                   },
+          ),
+          ListTile(
+            title: Text(l10n.studyPackageExport),
+            subtitle: Text(l10n.studyPackageHint),
+            trailing: const Icon(Icons.school_outlined),
+            onTap: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              try {
+                final file = await buildStudyPackage(
+                  ref.read(appDatabaseProvider),
+                );
+                await Share.shareXFiles(
+                  [XFile(file.path)],
+                  subject: l10n.studyPackageExport,
+                );
+              } catch (_) {
+                messenger.showSnackBar(
+                  SnackBar(content: Text(l10n.exportFailed)),
+                );
+              }
+            },
           ),
           const Divider(),
           ListTile(

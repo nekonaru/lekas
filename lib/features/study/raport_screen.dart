@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../domain/attendance.dart';
+import '../../domain/gpa.dart';
 import '../../domain/grades.dart';
 import '../../l10n/app_localizations.dart';
 import 'buku_nilai_screen.dart';
@@ -40,6 +41,8 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
     _isSchool = isSchool;
     final settings = ref.read(settingsRepositoryProvider);
     final kkm = int.tryParse(await settings.get('kkm') ?? '') ?? 75;
+    final gpaTarget =
+        double.tryParse(await settings.get('gpa_target') ?? '') ?? 3.5;
     final active = await ref.read(semesterRepositoryProvider).activeSemester();
     final spaces = await ref.read(spaceRepositoryProvider).getSpaces();
     final subjects = spaces
@@ -84,6 +87,17 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
     final semesterAverage = averages.isEmpty
         ? null
         : averages.reduce((a, b) => a + b) / averages.length;
+    // IPK uses the 4.0 scale and SKS weights. School subjects have no SKS,
+    // so the projection is only meaningful in college mode.
+    final gpa = isSchool
+        ? null
+        : weightedGpa([
+            for (final subject in subjects)
+              (
+                sks: subject.sks ?? 0,
+                finalGrade: double.tryParse(subject.finalGrade ?? ''),
+              ),
+          ]);
 
     return _RaportData(
       semesterName: active?.name,
@@ -91,6 +105,8 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
       rows: rows,
       average: semesterAverage,
       isSchool: isSchool,
+      gpa: gpa,
+      gpaTarget: gpaTarget,
     );
   }
 
@@ -121,6 +137,40 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
     );
   }
 
+  Future<void> _editGpaTarget(double current) async {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = TextEditingController(text: '$current');
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.gpaTargetTitle),
+        content: TextField(
+          controller: controller,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: l10n.gpaTargetLabel,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    final parsed = double.tryParse(controller.text.trim());
+    controller.dispose();
+    if (saved != true || parsed == null || !mounted) return;
+    await ref.read(settingsRepositoryProvider).set('gpa_target', '$parsed');
+    _reload();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -131,6 +181,16 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
           _isSchool ? l10n.raportTitle : l10n.transcriptTitle,
         ),
         actions: [
+          if (!_isSchool)
+            IconButton(
+              tooltip: l10n.gpaTargetTitle,
+              icon: const Icon(Icons.flag_outlined),
+              onPressed: () async {
+                final data = await _data;
+                if (!mounted) return;
+                await _editGpaTarget(data.gpaTarget);
+              },
+            ),
           IconButton(
             tooltip: l10n.raportShare,
             icon: const Icon(Icons.share_outlined),
@@ -215,6 +275,51 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
+                if (!data.isSchool && data.gpa != null)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.gpaProjectionTitle,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.gpaProjectionValue(
+                              data.gpa!.toStringAsFixed(2),
+                              data.gpaTarget.toStringAsFixed(2),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(
+                            value: gpaProgress(
+                              current: data.gpa!,
+                              target: data.gpaTarget,
+                            ).percent /
+                                100,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            gpaProgress(
+                              current: data.gpa!,
+                              target: data.gpaTarget,
+                            ).reached
+                                ? l10n.gpaTargetReached
+                                : l10n.gpaTargetPending,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (!data.isSchool && data.gpa != null)
+                  const SizedBox(height: 14),
                 for (final row in data.rows)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
@@ -252,6 +357,8 @@ class _RaportData {
     required this.rows,
     required this.average,
     required this.isSchool,
+    required this.gpa,
+    required this.gpaTarget,
   });
 
   final String? semesterName;
@@ -259,6 +366,8 @@ class _RaportData {
   final List<_RaportRow> rows;
   final double? average;
   final bool isSchool;
+  final double? gpa;
+  final double gpaTarget;
 }
 
 class _RaportRow {

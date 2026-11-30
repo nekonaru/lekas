@@ -2853,4 +2853,55 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get masteryNextMaintain =>
       'Sesi berikutnya: pertahankan kartu yang dikuasai';
+
+  @override
+  String get gpaTargetTitle => 'Target IPK';
+
+  @override
+  String get gpaTargetLabel => 'Target IPK (0,0 - 4,0)';
+
+  @override
+  String get gpaProjectionTitle => 'Proyeksi IPK';
+
+  @override
+  String gpaProjectionValue(String current, String target) {
+    return '$current dari $target';
+  }
+
+  @override
+  String get gpaTargetReached => 'Target tercapai';
+
+  @override
+  String get gpaTargetPending => 'Terus menuju target';
+
+  @override
+  String get promoteSemesterAction => 'Naik kelas';
+
+  @override
+  String get promoteNextYear => 'Tahun depan';
+
+  @override
+  String promoteSemesterBody(String name) {
+    return 'Menyalin mata pelajaran $name ke semester baru. Nilai dan tugas lama tetap tersimpan.';
+  }
+
+  @override
+  String promoteSemesterCreated(int count) {
+    return '$count mata pelajaran disalin';
+  }
+
+  @override
+  String get confirmLabel => 'Konfirmasi';
+
+  @override
+  String batchEditApplied(int count) {
+    return '$count tugas diperbarui';
+  }
+
+  @override
+  String get studyPackageExport => 'Ekspor paket belajar';
+
+  @override
+  String get studyPackageHint =>
+      'Bagikan tugas, kartu, nilai dan riwayat ulasan dalam satu file';
 }

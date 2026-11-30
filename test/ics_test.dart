@@ -110,3 +110,4 @@ void main() {
     expect(parseIcs('BEGIN:VCALENDAR\nEND:VCALENDAR\n'), isEmpty);
   });
 }
+

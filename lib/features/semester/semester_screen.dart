@@ -78,6 +78,8 @@ class SemesterScreen extends ConsumerWidget {
                               _renameSemester(context, ref, active),
                           onDelete: () =>
                               _deleteSemester(context, ref, active),
+                          onPromote: () =>
+                              _promoteSemester(context, ref, active),
                           onManage: () => Navigator.push(
                             context,
                             MaterialPageRoute<void>(
@@ -245,6 +247,7 @@ class _ActiveSemesterHero extends StatelessWidget {
     required this.stats,
     required this.onRename,
     required this.onDelete,
+    required this.onPromote,
     required this.onManage,
     required this.level,
     this.onRaport,
@@ -254,6 +257,7 @@ class _ActiveSemesterHero extends StatelessWidget {
   final _Stats stats;
   final VoidCallback onRename;
   final VoidCallback onDelete;
+  final VoidCallback onPromote;
   final VoidCallback onManage;
   final String level;
   final VoidCallback? onRaport;
@@ -285,6 +289,12 @@ class _ActiveSemesterHero extends StatelessWidget {
                 ),
               ),
               const Spacer(),
+              IconButton(
+                icon: const Icon(Icons.school_outlined, size: 20),
+                color: Colors.white.withValues(alpha: 0.9),
+                tooltip: l10n.promoteSemesterAction,
+                onPressed: onPromote,
+              ),
               IconButton(
                 icon: const Icon(Icons.edit_outlined, size: 20),
                 color: Colors.white.withValues(alpha: 0.9),
@@ -673,6 +683,67 @@ Future<void> _createSemester(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Text(l10n.semesterCreated)),
+  );
+}
+
+/// Copies the course structure of the active semester into a new one, so a
+/// class promotion keeps every old grade and task in place. The new semester
+/// is created active and can be undone from the banner.
+Future<void> _promoteSemester(
+  BuildContext context,
+  WidgetRef ref,
+  Semester source,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  final controller = TextEditingController(
+    text: '${source.name} - ${l10n.promoteNextYear}',
+  );
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.promoteSemesterAction),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.promoteSemesterBody(source.name)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: l10n.semesterPeriodExample,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (controller.text.trim().isEmpty) return;
+            Navigator.pop(dialogContext, true);
+          },
+          child: Text(l10n.confirmLabel),
+        ),
+      ],
+    ),
+  );
+  final name = controller.text.trim();
+  Future<void>.delayed(const Duration(milliseconds: 400), controller.dispose);
+  if (confirmed != true || name.isEmpty) return;
+  final repo = ref.read(semesterRepositoryProvider);
+  final result = await repo.promoteSemester(source.id, name);
+  if (!context.mounted) return;
+  HapticFeedback.lightImpact();
+  UndoSnackbar.show(
+    context,
+    l10n.promoteSemesterCreated(result.copied),
+    () => repo.deleteSemester(result.semester.id),
   );
 }
 

@@ -12,6 +12,7 @@ import '../../core/components/nav_action_tile.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../domain/ics.dart';
+import '../../domain/ics_rrule.dart';
 import '../../l10n/app_localizations.dart';
 
 /// The .ics bridge: export classes and deadlines as a calendar file any
@@ -120,9 +121,43 @@ class _IcsScreenState extends ConsumerState<IcsScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.icsImportInvalid)));
       return;
     }
-    final parsed = parseIcs(content)
+    final rawEvents = parseIcs(content)
         .where((event) => event.summary.trim().isNotEmpty)
         .toList();
+    // A weekly RRULE used to import as a single task. Expand the supported
+    // rules (FREQ=WEEKLY, BYDAY, optional INTERVAL/COUNT/UNTIL) into the
+    // individual occurrences inside the next year; unsupported rules stay
+    // a single event so nothing is silently lost.
+    final horizon = DateTime.now().add(const Duration(days: 365));
+    final parsed = <IcsEvent>[];
+    for (final event in rawEvents) {
+      final rule = parseWeeklyRRule(event.rrule);
+      if (rule == null) {
+        parsed.add(event);
+        continue;
+      }
+      for (final day in expandWeeklyRRule(
+        rule,
+        start: DateTime.now(),
+        end: horizon,
+        max: kMaxIcsImport,
+      )) {
+        parsed.add(IcsEvent(
+          uid: '${event.uid}-${day.millisecondsSinceEpoch}',
+          start: DateTime(
+            day.year,
+            day.month,
+            day.day,
+            event.start.hour,
+            event.start.minute,
+          ),
+          summary: event.summary,
+          description: event.description,
+          location: event.location,
+          isAllDay: event.isAllDay,
+        ));
+      }
+    }
     if (parsed.isEmpty) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.icsImportInvalid)));
       return;

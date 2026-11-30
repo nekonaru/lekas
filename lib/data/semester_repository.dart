@@ -131,6 +131,40 @@ class SemesterRepository {
     );
   }
 
+  /// Promotes a school year by copying the course structure into a new
+  /// semester. Old spaces, grades and tasks stay untouched, so nothing from
+  /// the previous year is lost. Only course spaces are copied; categories
+  /// and archived or deleted courses are left behind.
+  Future<({Semester semester, int copied})> promoteSemester(
+    String sourceId,
+    String name,
+  ) async {
+    final source = await (db.select(db.semesters)
+          ..where((t) => t.id.equals(sourceId)))
+        .getSingleOrNull();
+    if (source == null) throw StateError('semester not found: $sourceId');
+    final courses = await (db.select(db.spaces)
+          ..where((t) => t.semesterId.equals(sourceId) &
+              t.deletedAt.isNull() &
+              t.kind.equals('course')))
+        .get();
+    final created = await createSemester(name);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.transaction(() async {
+      for (final course in courses) {
+        await db.into(db.spaces).insert(course.copyWith(
+              id: const Uuid().v4(),
+              semesterId: Value(created.id),
+              archived: false,
+              createdAt: now,
+              updatedAt: now,
+              deletedAt: const Value(null),
+            ));
+      }
+    });
+    return (semester: created, copied: courses.length);
+  }
+
   Future<void> setActive(String id) async {
     await db.transaction(() async {
       await db.update(db.semesters).write(

@@ -2851,4 +2851,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get masteryNextMaintain =>
       'Next session: maintain your mastered cards';
+
+  @override
+  String get gpaTargetTitle => 'GPA target';
+
+  @override
+  String get gpaTargetLabel => 'Target GPA (0.0 - 4.0)';
+
+  @override
+  String get gpaProjectionTitle => 'GPA projection';
+
+  @override
+  String gpaProjectionValue(String current, String target) {
+    return '$current of $target';
+  }
+
+  @override
+  String get gpaTargetReached => 'Target reached';
+
+  @override
+  String get gpaTargetPending => 'Keep working towards the target';
+
+  @override
+  String get promoteSemesterAction => 'Promote to next year';
+
+  @override
+  String get promoteNextYear => 'Next year';
+
+  @override
+  String promoteSemesterBody(String name) {
+    return 'Copies the courses of $name into a new semester. Old grades and tasks stay where they are.';
+  }
+
+  @override
+  String promoteSemesterCreated(int count) {
+    return '$count courses copied';
+  }
+
+  @override
+  String get confirmLabel => 'Confirm';
+
+  @override
+  String batchEditApplied(int count) {
+    return 'Updated $count tasks';
+  }
+
+  @override
+  String get studyPackageExport => 'Export study package';
+
+  @override
+  String get studyPackageHint =>
+      'Share tasks, cards, grades and review history as one file';
 }
