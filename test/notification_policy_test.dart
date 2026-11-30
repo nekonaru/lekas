@@ -33,6 +33,26 @@ void main() {
       expect(heavy.first, 'd7');
     });
 
+    test('an exam gets the H-7 lead time without a heavy weight', () {
+      final exam = specsForIntensity(
+        ReminderIntensity.normal,
+        isExam: isExamType('midterm'),
+      ).map((s) => s.kind);
+      expect(exam.first, 'd7');
+      expect(exam, ['d7', 'd3', 'd1', 'h3', 'm30']);
+
+      // A calm user keeps the short ladder even for an exam.
+      expect(
+        specsForIntensity(ReminderIntensity.calm, isExam: true)
+            .map((s) => s.kind),
+        ['d1', 'h3'],
+      );
+      expect(isExamType('quiz'), isTrue);
+      expect(isExamType('final'), isTrue);
+      expect(isExamType('task'), isFalse);
+      expect(isExamType(null), isFalse);
+    });
+
     test('eager adds every six hours of the deadline day', () {
       final specs = specsForIntensity(ReminderIntensity.eager);
       expect(specs.map((s) => s.kind), ['d3', 'd1', 'h3', 'm30', 'h6', 'h12', 'h18']);

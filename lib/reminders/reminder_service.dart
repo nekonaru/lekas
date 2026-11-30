@@ -1359,7 +1359,11 @@ class ReminderService {
 
   /// The ladder for this task under the chosen intensity (design 5.21).
   List<ReminderSpec> _specsFor(Task task, ReminderIntensity intensity) {
-    return specsForIntensity(intensity, weightPercent: task.weightPercent);
+    return specsForIntensity(
+      intensity,
+      weightPercent: task.weightPercent,
+      isExam: isExamType(task.type),
+    );
   }
 
   Future<void> _scheduleRow(_Desired desired, int notifId, AppLocalizations l10n) {

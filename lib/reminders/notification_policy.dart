@@ -29,6 +29,12 @@ const List<ReminderSpec> kReminderSpecs = [
 const ReminderSpec kHeavyTaskSpec = ReminderSpec('d7', Duration(days: 7));
 const double kHeavyTaskWeight = 60;
 
+/// Task types that represent an exam (quiz, midterm or final). Exams get the
+/// early H-7 reminder even when their weight is not marked heavy.
+const Set<String> kExamTypes = {'quiz', 'midterm', 'final'};
+
+bool isExamType(String? type) => type != null && kExamTypes.contains(type);
+
 /// The quiet ladder of design 5.21: only H-1 and 3 hours.
 const List<ReminderSpec> kCalmSpecs = [
   ReminderSpec('d1', Duration(days: 1)),
@@ -61,12 +67,14 @@ ReminderIntensity intensityFromSetting(String? raw) {
 List<ReminderSpec> specsForIntensity(
   ReminderIntensity intensity, {
   double? weightPercent,
+  bool isExam = false,
 }) {
   if (intensity == ReminderIntensity.calm) {
     return [...kCalmSpecs];
   }
   final specs = <ReminderSpec>[...kReminderSpecs];
-  if (weightPercent != null && weightPercent >= kHeavyTaskWeight) {
+  if (isExam ||
+      (weightPercent != null && weightPercent >= kHeavyTaskWeight)) {
     specs.insert(0, kHeavyTaskSpec);
   }
   if (intensity == ReminderIntensity.eager) {
