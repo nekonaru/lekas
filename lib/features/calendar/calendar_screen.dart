@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../data/providers.dart';
 import '../../data/models.dart';
+import '../../core/components/undo_snackbar.dart';
 import '../../core/date_util.dart';
 import '../../l10n/app_localizations.dart';
 import '../spaces/space_detail_screen.dart';
@@ -164,7 +165,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                             .length;
                         final hasClass = classWeekdays.contains(date.weekday);
                         final scheme = Theme.of(context).colorScheme;
-                        return InkWell(
+                        return DragTarget<String>(
+                          onAcceptWithDetails: (details) =>
+                              _moveTaskToDay(details.data, date),
+                          builder: (context, candidate, rejected) => InkWell(
                           borderRadius: BorderRadius.circular(12),
                           onTap: () => setState(() => _selectedDate = date),
                           child: Container(
@@ -224,6 +228,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                               ],
                             ),
                           ),
+                          ),
                         );
                       },
                     ),
@@ -249,6 +254,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                 );
                               },
                         onToggleDone: (task) => _toggleTask(task),
+                        onMoveTask: (id, date) => _moveTaskToDay(id, date),
                         onOpenTask: (task) {
                           Navigator.push(
                             context,
@@ -287,6 +293,42 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     );
   }
 
+  /// Moves a dragged task to a day cell, keeping its time of day. The old
+  /// deadline is kept in the undo banner so a misdrop is one tap to fix.
+  Future<void> _moveTaskToDay(String taskId, DateTime date) async {
+    final repo = ref.read(taskRepositoryProvider);
+    Task task;
+    try {
+      task = await repo.getTask(taskId);
+    } catch (_) {
+      return;
+    }
+    final previous = task.deadline;
+    final oldTime = previous == null
+        ? const TimeOfDay(hour: 9, minute: 0)
+        : TimeOfDay.fromDateTime(
+            DateTime.fromMillisecondsSinceEpoch(previous));
+    final next =
+        DateTime(date.year, date.month, date.day, oldTime.hour, oldTime.minute);
+    await repo.updateTask(task.copyWith(
+      deadline: Value(next.millisecondsSinceEpoch),
+      updatedAt: DateTime.now().millisecondsSinceEpoch,
+    ));
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
+    UndoSnackbar.show(
+      context,
+      l10n.taskRescheduled(DateUtil.formatDate(next, locale)),
+      () {
+        repo.updateTask(task.copyWith(
+          deadline: Value(previous),
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
+        ));
+      },
+    );
+  }
+
   Future<void> _toggleTask(Task task) async {
     final repo = ref.read(taskRepositoryProvider);
     if (task.status == 'done') {
@@ -314,6 +356,7 @@ class _AgendaPreview extends StatelessWidget {
     required this.spaces,
     required this.onOpenAll,
     required this.onToggleDone,
+    required this.onMoveTask,
     required this.onOpenTask,
     required this.onOpenCourse,
   });
@@ -324,6 +367,7 @@ class _AgendaPreview extends StatelessWidget {
   final List<Space> spaces;
   final VoidCallback? onOpenAll;
   final Future<void> Function(Task) onToggleDone;
+  final void Function(String, DateTime) onMoveTask;
   final void Function(Task) onOpenTask;
   final void Function(Space) onOpenCourse;
 
@@ -365,6 +409,10 @@ class _AgendaPreview extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              DragTarget<String>(
+                onAcceptWithDetails: (details) =>
+                    onMoveTask(details.data, date),
+                builder: (context, candidate, rejected) =>
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 8, 4),
                 child: Row(
@@ -392,6 +440,7 @@ class _AgendaPreview extends StatelessWidget {
                       ),
                   ],
                 ),
+              ),
               ),
               Expanded(
                 child: classes.isEmpty && tasks.isEmpty
@@ -428,7 +477,25 @@ class _AgendaPreview extends StatelessWidget {
                               },
                             ),
                           for (final task in tasks)
-                            ListTile(
+                            Draggable<String>(
+                              data: task.id,
+                              feedback: Material(
+                                elevation: 4,
+                                borderRadius: BorderRadius.circular(12),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: colors.secondaryContainer,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(task.title),
+                                ),
+                              ),
+                              childWhenDragging: const SizedBox(height: 56),
+                              child: ListTile(
                               dense: true,
                               leading: IconButton(
                                 icon: Icon(
@@ -459,6 +526,7 @@ class _AgendaPreview extends StatelessWidget {
                                     )),
                               trailing: const Icon(Icons.chevron_right),
                               onTap: () => onOpenTask(task),
+                            ),
                             ),
                         ],
                       ),

@@ -5041,6 +5041,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Cocok dikerjakan sekarang'**
   String get energySuggestion;
+
+  /// No description provided for @scheduleConflictTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal kelas bentrok'**
+  String get scheduleConflictTitle;
+
+  /// No description provided for @scheduleConflictBody.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} jadwal kelas bertabrakan dengan mata kuliah lain'**
+  String scheduleConflictBody(int count);
+
+  /// No description provided for @examCoverage.
+  ///
+  /// In id, this message translates to:
+  /// **'Cakupan belajar {percent}%'**
+  String examCoverage(int percent);
+
+  /// No description provided for @taskRescheduled.
+  ///
+  /// In id, this message translates to:
+  /// **'Dipindah ke {date}'**
+  String taskRescheduled(String date);
 }
 
 class _AppLocalizationsDelegate

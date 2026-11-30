@@ -926,5 +926,12 @@
   "energyLight": "Light",
   "energyMedium": "Medium",
   "energyHeavy": "Heavy",
-  "energySuggestion": "Good fit right now"
+  "energySuggestion": "Good fit right now",
+  "scheduleConflictTitle": "Class schedule conflict",
+  "scheduleConflictBody": "{count} overlapping class period(s) with another course",
+  "@scheduleConflictBody": { "placeholders": { "count": { "type": "int" } } },
+  "examCoverage": "Study coverage {percent}%",
+  "@examCoverage": { "placeholders": { "percent": { "type": "int" } } },
+  "taskRescheduled": "Moved to {date}",
+  "@taskRescheduled": { "placeholders": { "date": { "type": "String" } } }
 }

@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../data/providers.dart';
 import '../../data/models.dart';
 import '../../core/date_util.dart';
+import '../../domain/exam_coverage.dart';
 import '../../l10n/app_localizations.dart';
 
 class ExamScreen extends ConsumerStatefulWidget {
@@ -15,13 +16,21 @@ class ExamScreen extends ConsumerStatefulWidget {
 }
 
 class _ExamScreenState extends ConsumerState<ExamScreen> {
-  late Future<List<Task>> _examsFuture;
+  late Future<(List<Task>, List<FlashCard>)> _dataFuture;
   bool _planning = false;
 
   @override
   void initState() {
     super.initState();
-    _examsFuture = ref.read(taskRepositoryProvider).getTasks(spaceId: widget.spaceId);
+    _dataFuture = () async {
+      final tasks = await ref
+          .read(taskRepositoryProvider)
+          .getTasks(spaceId: widget.spaceId);
+      final cards = await ref
+          .read(flashcardRepositoryProvider)
+          .cardsOf(widget.spaceId);
+      return (tasks, cards);
+    }();
   }
 
   Future<void> _createPlan(Task exam) async {
@@ -71,18 +80,35 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.examStudyMaterialsTitle)),
-      body: FutureBuilder<List<Task>>(
-        future: _examsFuture,
+      body: FutureBuilder<(List<Task>, List<FlashCard>)>(
+        future: _dataFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-          final exams = snapshot.data?.where((t) =>
-              t.type == 'quiz' || t.type == 'midterm' || t.type == 'final').toList() ?? [];
+          final allTasks = snapshot.data?.$1 ?? const <Task>[];
+          final cards = snapshot.data?.$2 ?? const <FlashCard>[];
+          final exams = allTasks.where((t) =>
+              t.type == 'quiz' || t.type == 'midterm' || t.type == 'final').toList();
 
           if (exams.isEmpty) {
             return Center(child: Text(l10n.noExamsYet));
           }
+
+          final coverage = buildExamCoverage(
+            tasks: [
+              for (final task in allTasks)
+                (
+                  id: task.id,
+                  status: task.status,
+                  sourceText: task.sourceText,
+                ),
+            ],
+            cards: [
+              for (final card in cards)
+                (repetitions: card.repetitions, lapses: card.lapses),
+            ],
+          );
 
           return ListView.builder(
             itemCount: exams.length,
@@ -95,12 +121,16 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
 
               return Card(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: ListTile(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                ListTile(
                   title: Text(exam.title),
                   subtitle: Text(
-                    deadline != null
+                    '${deadline != null
                         ? '${DateUtil.formatDate(deadline, locale)}\n${l10n.daysRemaining(daysLeft!)}'
-                        : l10n.examNoDeadline,
+                        : l10n.examNoDeadline}\n'
+                    '${l10n.examCoverage(coverage.percent)}',
                   ),
                   trailing: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -123,6 +153,14 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
                       ),
                     ],
                   ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: LinearProgressIndicator(
+                    value: coverage.percent / 100,
+                  ),
+                ),
+                  ],
                 ),
               );
             },

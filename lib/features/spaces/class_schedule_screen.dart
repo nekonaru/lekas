@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../data/providers.dart';
 import '../../data/models.dart';
 import '../../core/date_util.dart';
+import '../../domain/schedule_conflicts.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Minutes since midnight of a TimeOfDay (used by the schedule form).
@@ -142,16 +143,36 @@ class _ClassScheduleScreenState extends ConsumerState<ClassScheduleScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.classScheduleTitle)),
       body: FutureBuilder<List<ClassSlot>>(
-        future: repo.getClassSlots(widget.spaceId),
+        future: repo.getAllClassSlots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-          final slots = (snapshot.data ?? <ClassSlot>[]).toList()
+          final all = (snapshot.data ?? <ClassSlot>[])
+              .where((slot) => slot.deletedAt == null)
+              .toList();
+          final slots = all
+              .where((slot) => slot.spaceId == widget.spaceId)
+              .toList()
             ..sort((a, b) {
               final byDay = a.weekday.compareTo(b.weekday);
               return byDay != 0 ? byDay : a.startMin.compareTo(b.startMin);
             });
+
+          // A clash with any course matters here, not only a clash inside
+          // this one, so the warning looks at every slot of the week.
+          final conflicts = findScheduleConflicts([
+            for (final slot in all)
+              (
+                id: slot.id,
+                spaceId: slot.spaceId,
+                weekday: slot.weekday,
+                startMin: slot.startMin,
+                endMin: slot.endMin,
+              ),
+          ]).where((conflict) =>
+              conflict.a.spaceId == widget.spaceId ||
+              conflict.b.spaceId == widget.spaceId);
 
           // Group by weekday, keeping only the days that have classes.
           final byWeekday = <int, List<ClassSlot>>{};
@@ -168,6 +189,30 @@ class _ClassScheduleScreenState extends ConsumerState<ClassScheduleScreen> {
                   onAdd: () => _openSlotDialog(),
                 ),
               ),
+              if (conflicts.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  child: Card(
+                    color: colors.errorContainer,
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.warning_amber_rounded,
+                        color: colors.onErrorContainer,
+                      ),
+                      title: Text(
+                        l10n.scheduleConflictTitle,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: colors.onErrorContainer,
+                        ),
+                      ),
+                      subtitle: Text(
+                        l10n.scheduleConflictBody(conflicts.length),
+                        style: TextStyle(color: colors.onErrorContainer),
+                      ),
+                    ),
+                  ),
+                ),
               if (slots.isEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),

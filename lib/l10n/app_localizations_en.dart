@@ -2759,4 +2759,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get energySuggestion => 'Good fit right now';
+
+  @override
+  String get scheduleConflictTitle => 'Class schedule conflict';
+
+  @override
+  String scheduleConflictBody(int count) {
+    return '$count overlapping class period(s) with another course';
+  }
+
+  @override
+  String examCoverage(int percent) {
+    return 'Study coverage $percent%';
+  }
+
+  @override
+  String taskRescheduled(String date) {
+    return 'Moved to $date';
+  }
 }

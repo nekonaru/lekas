@@ -926,5 +926,12 @@
   "energyLight": "Ringan",
   "energyMedium": "Sedang",
   "energyHeavy": "Berat",
-  "energySuggestion": "Cocok dikerjakan sekarang"
+  "energySuggestion": "Cocok dikerjakan sekarang",
+  "scheduleConflictTitle": "Jadwal kelas bentrok",
+  "scheduleConflictBody": "{count} jadwal kelas bertabrakan dengan mata kuliah lain",
+  "@scheduleConflictBody": { "placeholders": { "count": { "type": "int" } } },
+  "examCoverage": "Cakupan belajar {percent}%",
+  "@examCoverage": { "placeholders": { "percent": { "type": "int" } } },
+  "taskRescheduled": "Dipindah ke {date}",
+  "@taskRescheduled": { "placeholders": { "date": { "type": "String" } } }
 }

@@ -2761,4 +2761,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get energySuggestion => 'Cocok dikerjakan sekarang';
+
+  @override
+  String get scheduleConflictTitle => 'Jadwal kelas bentrok';
+
+  @override
+  String scheduleConflictBody(int count) {
+    return '$count jadwal kelas bertabrakan dengan mata kuliah lain';
+  }
+
+  @override
+  String examCoverage(int percent) {
+    return 'Cakupan belajar $percent%';
+  }
+
+  @override
+  String taskRescheduled(String date) {
+    return 'Dipindah ke $date';
+  }
 }

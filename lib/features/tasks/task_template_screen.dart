@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../data/task_template_repository.dart' show decodeSubtaskTitles;
+import '../../domain/template_placeholders.dart';
 import '../../l10n/app_localizations.dart';
 import 'task_detail_screen.dart';
 
@@ -63,11 +64,36 @@ class TaskTemplateScreen extends ConsumerWidget {
     WidgetRef ref,
     TaskTemplate template,
   ) async {
-    final task = await ref
-        .read(taskRepositoryProvider)
-        .createFromTemplate(template);
-    if (!context.mounted) return;
     final l10n = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 2),
+      helpText: l10n.pickDate,
+    );
+    if (picked == null || !context.mounted) return;
+    final at = DateTime(picked.year, picked.month, picked.day, 9);
+    final contextValues = TemplateContext.from(
+      title: template.name,
+      at: at,
+      weekdayNames: [
+        l10n.monday,
+        l10n.tuesday,
+        l10n.wednesday,
+        l10n.thursday,
+        l10n.friday,
+        l10n.saturday,
+        l10n.sunday,
+      ],
+    );
+    final task = await ref.read(taskRepositoryProvider).createFromTemplate(
+          template,
+          deadline: at.millisecondsSinceEpoch,
+          placeholders: contextValues,
+        );
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l10n.templateUsedToast)));
     Navigator.push(

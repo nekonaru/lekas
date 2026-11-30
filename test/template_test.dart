@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lekas/data/database.dart';
 import 'package:lekas/data/task_repository.dart';
 import 'package:lekas/data/task_template_repository.dart';
+import 'package:lekas/domain/template_placeholders.dart';
 
 void main() {
   group('template payload (design section 5.9)', () {
@@ -98,6 +99,47 @@ void main() {
           .get();
       expect(subtasks.map((subtask) => subtask.title), ['bab 1', 'revisi']);
       expect(subtasks.every((subtask) => !subtask.done), isTrue);
+    });
+
+    test('placeholders fill from the chosen moment', () async {
+      final template = TaskTemplate(
+        id: 'tpl-ph',
+        name: 'Review {title} {date}',
+        subtasksJson: encodeSubtaskTitles(['Baca {category}', 'Ringkas {weekday}']),
+      );
+      await templates.insertTaskTemplate(template);
+      final at = DateTime(2026, 11, 30, 9);
+      final context = TemplateContext.from(
+        title: 'Kalkulus',
+        at: at,
+        category: 'UTS',
+        weekdayNames: [
+          'Senin',
+          'Selasa',
+          'Rabu',
+          'Kamis',
+          'Jumat',
+          'Sabtu',
+          'Minggu',
+        ],
+      );
+
+      final task = await tasks.createFromTemplate(
+        template,
+        deadline: at.millisecondsSinceEpoch,
+        placeholders: context,
+      );
+
+      expect(task.title, 'Review Kalkulus 2026-11-30');
+      expect(task.deadline, at.millisecondsSinceEpoch);
+      final subtasks = await (db.select(db.subtasks)
+            ..where((t) => t.taskId.equals(task.id))
+            ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+          .get();
+      expect(subtasks.map((subtask) => subtask.title), [
+        'Baca UTS',
+        'Ringkas Senin',
+      ]);
     });
   });
 }

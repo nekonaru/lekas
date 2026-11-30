@@ -3,6 +3,7 @@ import 'dart:async' show StreamController;
 import 'package:drift/drift.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:uuid/uuid.dart';
+import '../domain/template_placeholders.dart';
 import 'database.dart';
 import 'task_dep_repository.dart';
 import 'task_template_repository.dart' show decodeSubtaskTitles;
@@ -277,12 +278,16 @@ class TaskRepository {
     TaskTemplate template, {
     String? spaceId,
     int? deadline,
+    TemplateContext? placeholders,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
+    final title = placeholders == null
+        ? template.name
+        : resolvePlaceholders(template.name, placeholders);
     final task = Task(
       id: const Uuid().v4(),
       spaceId: spaceId,
-      title: template.name,
+      title: title,
       type: template.type,
       estimateMinutes: template.estimateMinutes,
       deadline: deadline,
@@ -299,7 +304,11 @@ class TaskRepository {
     // A template either fills the task completely or not at all.
     await db.transaction(() async {
       var order = 0;
-      for (final title in decodeSubtaskTitles(template.subtasksJson)) {
+      final subtaskTitles = placeholders == null
+          ? decodeSubtaskTitles(template.subtasksJson)
+          : resolvePlaceholderList(
+              decodeSubtaskTitles(template.subtasksJson), placeholders);
+      for (final title in subtaskTitles) {
         await db.into(db.subtasks).insert(
               Subtask(
                 id: const Uuid().v4(),
