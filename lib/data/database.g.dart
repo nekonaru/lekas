@@ -11629,6 +11629,26 @@ class $FlashCardsTable extends FlashCards
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _tagsMeta = const VerificationMeta('tags');
+  @override
+  late final GeneratedColumn<String> tags = GeneratedColumn<String>(
+    'tags',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
+  @override
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sortOrderMeta = const VerificationMeta(
     'sortOrder',
   );
@@ -11687,6 +11707,8 @@ class $FlashCardsTable extends FlashCards
     lapses,
     kind,
     options,
+    tags,
+    imagePath,
     sortOrder,
     createdAt,
     updatedAt,
@@ -11781,6 +11803,18 @@ class $FlashCardsTable extends FlashCards
         options.isAcceptableOrUnknown(data['options']!, _optionsMeta),
       );
     }
+    if (data.containsKey('tags')) {
+      context.handle(
+        _tagsMeta,
+        tags.isAcceptableOrUnknown(data['tags']!, _tagsMeta),
+      );
+    }
+    if (data.containsKey('image_path')) {
+      context.handle(
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+      );
+    }
     if (data.containsKey('sort_order')) {
       context.handle(
         _sortOrderMeta,
@@ -11862,6 +11896,14 @@ class $FlashCardsTable extends FlashCards
         DriftSqlType.string,
         data['${effectivePrefix}options'],
       ),
+      tags: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tags'],
+      ),
+      imagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_path'],
+      ),
       sortOrder: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
@@ -11899,6 +11941,8 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
   final int lapses;
   final String kind;
   final String? options;
+  final String? tags;
+  final String? imagePath;
   final int sortOrder;
   final int createdAt;
   final int updatedAt;
@@ -11915,6 +11959,8 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
     required this.lapses,
     required this.kind,
     this.options,
+    this.tags,
+    this.imagePath,
     required this.sortOrder,
     required this.createdAt,
     required this.updatedAt,
@@ -11937,6 +11983,12 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
     map['kind'] = Variable<String>(kind);
     if (!nullToAbsent || options != null) {
       map['options'] = Variable<String>(options);
+    }
+    if (!nullToAbsent || tags != null) {
+      map['tags'] = Variable<String>(tags);
+    }
+    if (!nullToAbsent || imagePath != null) {
+      map['image_path'] = Variable<String>(imagePath);
     }
     map['sort_order'] = Variable<int>(sortOrder);
     map['created_at'] = Variable<int>(createdAt);
@@ -11964,6 +12016,10 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
       options: options == null && nullToAbsent
           ? const Value.absent()
           : Value(options),
+      tags: tags == null && nullToAbsent ? const Value.absent() : Value(tags),
+      imagePath: imagePath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imagePath),
       sortOrder: Value(sortOrder),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -11990,6 +12046,8 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
       lapses: serializer.fromJson<int>(json['lapses']),
       kind: serializer.fromJson<String>(json['kind']),
       options: serializer.fromJson<String?>(json['options']),
+      tags: serializer.fromJson<String?>(json['tags']),
+      imagePath: serializer.fromJson<String?>(json['imagePath']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
@@ -12011,6 +12069,8 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
       'lapses': serializer.toJson<int>(lapses),
       'kind': serializer.toJson<String>(kind),
       'options': serializer.toJson<String?>(options),
+      'tags': serializer.toJson<String?>(tags),
+      'imagePath': serializer.toJson<String?>(imagePath),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
@@ -12030,6 +12090,8 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
     int? lapses,
     String? kind,
     Value<String?> options = const Value.absent(),
+    Value<String?> tags = const Value.absent(),
+    Value<String?> imagePath = const Value.absent(),
     int? sortOrder,
     int? createdAt,
     int? updatedAt,
@@ -12046,6 +12108,8 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
     lapses: lapses ?? this.lapses,
     kind: kind ?? this.kind,
     options: options.present ? options.value : this.options,
+    tags: tags.present ? tags.value : this.tags,
+    imagePath: imagePath.present ? imagePath.value : this.imagePath,
     sortOrder: sortOrder ?? this.sortOrder,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -12070,6 +12134,8 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
       lapses: data.lapses.present ? data.lapses.value : this.lapses,
       kind: data.kind.present ? data.kind.value : this.kind,
       options: data.options.present ? data.options.value : this.options,
+      tags: data.tags.present ? data.tags.value : this.tags,
+      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -12091,6 +12157,8 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
           ..write('lapses: $lapses, ')
           ..write('kind: $kind, ')
           ..write('options: $options, ')
+          ..write('tags: $tags, ')
+          ..write('imagePath: $imagePath, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -12112,6 +12180,8 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
     lapses,
     kind,
     options,
+    tags,
+    imagePath,
     sortOrder,
     createdAt,
     updatedAt,
@@ -12132,6 +12202,8 @@ class FlashCard extends DataClass implements Insertable<FlashCard> {
           other.lapses == this.lapses &&
           other.kind == this.kind &&
           other.options == this.options &&
+          other.tags == this.tags &&
+          other.imagePath == this.imagePath &&
           other.sortOrder == this.sortOrder &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -12150,6 +12222,8 @@ class FlashCardsCompanion extends UpdateCompanion<FlashCard> {
   final Value<int> lapses;
   final Value<String> kind;
   final Value<String?> options;
+  final Value<String?> tags;
+  final Value<String?> imagePath;
   final Value<int> sortOrder;
   final Value<int> createdAt;
   final Value<int> updatedAt;
@@ -12167,6 +12241,8 @@ class FlashCardsCompanion extends UpdateCompanion<FlashCard> {
     this.lapses = const Value.absent(),
     this.kind = const Value.absent(),
     this.options = const Value.absent(),
+    this.tags = const Value.absent(),
+    this.imagePath = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -12185,6 +12261,8 @@ class FlashCardsCompanion extends UpdateCompanion<FlashCard> {
     this.lapses = const Value.absent(),
     this.kind = const Value.absent(),
     this.options = const Value.absent(),
+    this.tags = const Value.absent(),
+    this.imagePath = const Value.absent(),
     this.sortOrder = const Value.absent(),
     required int createdAt,
     required int updatedAt,
@@ -12208,6 +12286,8 @@ class FlashCardsCompanion extends UpdateCompanion<FlashCard> {
     Expression<int>? lapses,
     Expression<String>? kind,
     Expression<String>? options,
+    Expression<String>? tags,
+    Expression<String>? imagePath,
     Expression<int>? sortOrder,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -12226,6 +12306,8 @@ class FlashCardsCompanion extends UpdateCompanion<FlashCard> {
       if (lapses != null) 'lapses': lapses,
       if (kind != null) 'kind': kind,
       if (options != null) 'options': options,
+      if (tags != null) 'tags': tags,
+      if (imagePath != null) 'image_path': imagePath,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -12246,6 +12328,8 @@ class FlashCardsCompanion extends UpdateCompanion<FlashCard> {
     Value<int>? lapses,
     Value<String>? kind,
     Value<String?>? options,
+    Value<String?>? tags,
+    Value<String?>? imagePath,
     Value<int>? sortOrder,
     Value<int>? createdAt,
     Value<int>? updatedAt,
@@ -12264,6 +12348,8 @@ class FlashCardsCompanion extends UpdateCompanion<FlashCard> {
       lapses: lapses ?? this.lapses,
       kind: kind ?? this.kind,
       options: options ?? this.options,
+      tags: tags ?? this.tags,
+      imagePath: imagePath ?? this.imagePath,
       sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -12308,6 +12394,12 @@ class FlashCardsCompanion extends UpdateCompanion<FlashCard> {
     if (options.present) {
       map['options'] = Variable<String>(options.value);
     }
+    if (tags.present) {
+      map['tags'] = Variable<String>(tags.value);
+    }
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
+    }
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
@@ -12340,6 +12432,8 @@ class FlashCardsCompanion extends UpdateCompanion<FlashCard> {
           ..write('lapses: $lapses, ')
           ..write('kind: $kind, ')
           ..write('options: $options, ')
+          ..write('tags: $tags, ')
+          ..write('imagePath: $imagePath, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -13616,6 +13710,368 @@ class HabitChecksCompanion extends UpdateCompanion<HabitCheck> {
   }
 }
 
+class $SimulationResultsTable extends SimulationResults
+    with TableInfo<$SimulationResultsTable, SimulationResult> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SimulationResultsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _spaceIdMeta = const VerificationMeta(
+    'spaceId',
+  );
+  @override
+  late final GeneratedColumn<String> spaceId = GeneratedColumn<String>(
+    'space_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctMeta = const VerificationMeta(
+    'correct',
+  );
+  @override
+  late final GeneratedColumn<int> correct = GeneratedColumn<int>(
+    'correct',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalMeta = const VerificationMeta('total');
+  @override
+  late final GeneratedColumn<int> total = GeneratedColumn<int>(
+    'total',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    spaceId,
+    correct,
+    total,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'simulation_results';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SimulationResult> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('space_id')) {
+      context.handle(
+        _spaceIdMeta,
+        spaceId.isAcceptableOrUnknown(data['space_id']!, _spaceIdMeta),
+      );
+    }
+    if (data.containsKey('correct')) {
+      context.handle(
+        _correctMeta,
+        correct.isAcceptableOrUnknown(data['correct']!, _correctMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_correctMeta);
+    }
+    if (data.containsKey('total')) {
+      context.handle(
+        _totalMeta,
+        total.isAcceptableOrUnknown(data['total']!, _totalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SimulationResult map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SimulationResult(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      spaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}space_id'],
+      ),
+      correct: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}correct'],
+      )!,
+      total: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SimulationResultsTable createAlias(String alias) {
+    return $SimulationResultsTable(attachedDatabase, alias);
+  }
+}
+
+class SimulationResult extends DataClass
+    implements Insertable<SimulationResult> {
+  final String id;
+  final String? spaceId;
+  final int correct;
+  final int total;
+  final int createdAt;
+  const SimulationResult({
+    required this.id,
+    this.spaceId,
+    required this.correct,
+    required this.total,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || spaceId != null) {
+      map['space_id'] = Variable<String>(spaceId);
+    }
+    map['correct'] = Variable<int>(correct);
+    map['total'] = Variable<int>(total);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  SimulationResultsCompanion toCompanion(bool nullToAbsent) {
+    return SimulationResultsCompanion(
+      id: Value(id),
+      spaceId: spaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(spaceId),
+      correct: Value(correct),
+      total: Value(total),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SimulationResult.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SimulationResult(
+      id: serializer.fromJson<String>(json['id']),
+      spaceId: serializer.fromJson<String?>(json['spaceId']),
+      correct: serializer.fromJson<int>(json['correct']),
+      total: serializer.fromJson<int>(json['total']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'spaceId': serializer.toJson<String?>(spaceId),
+      'correct': serializer.toJson<int>(correct),
+      'total': serializer.toJson<int>(total),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  SimulationResult copyWith({
+    String? id,
+    Value<String?> spaceId = const Value.absent(),
+    int? correct,
+    int? total,
+    int? createdAt,
+  }) => SimulationResult(
+    id: id ?? this.id,
+    spaceId: spaceId.present ? spaceId.value : this.spaceId,
+    correct: correct ?? this.correct,
+    total: total ?? this.total,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SimulationResult copyWithCompanion(SimulationResultsCompanion data) {
+    return SimulationResult(
+      id: data.id.present ? data.id.value : this.id,
+      spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
+      correct: data.correct.present ? data.correct.value : this.correct,
+      total: data.total.present ? data.total.value : this.total,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SimulationResult(')
+          ..write('id: $id, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('correct: $correct, ')
+          ..write('total: $total, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, spaceId, correct, total, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SimulationResult &&
+          other.id == this.id &&
+          other.spaceId == this.spaceId &&
+          other.correct == this.correct &&
+          other.total == this.total &&
+          other.createdAt == this.createdAt);
+}
+
+class SimulationResultsCompanion extends UpdateCompanion<SimulationResult> {
+  final Value<String> id;
+  final Value<String?> spaceId;
+  final Value<int> correct;
+  final Value<int> total;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const SimulationResultsCompanion({
+    this.id = const Value.absent(),
+    this.spaceId = const Value.absent(),
+    this.correct = const Value.absent(),
+    this.total = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SimulationResultsCompanion.insert({
+    required String id,
+    this.spaceId = const Value.absent(),
+    required int correct,
+    required int total,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       correct = Value(correct),
+       total = Value(total),
+       createdAt = Value(createdAt);
+  static Insertable<SimulationResult> custom({
+    Expression<String>? id,
+    Expression<String>? spaceId,
+    Expression<int>? correct,
+    Expression<int>? total,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (spaceId != null) 'space_id': spaceId,
+      if (correct != null) 'correct': correct,
+      if (total != null) 'total': total,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SimulationResultsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? spaceId,
+    Value<int>? correct,
+    Value<int>? total,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return SimulationResultsCompanion(
+      id: id ?? this.id,
+      spaceId: spaceId ?? this.spaceId,
+      correct: correct ?? this.correct,
+      total: total ?? this.total,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (spaceId.present) {
+      map['space_id'] = Variable<String>(spaceId.value);
+    }
+    if (correct.present) {
+      map['correct'] = Variable<int>(correct.value);
+    }
+    if (total.present) {
+      map['total'] = Variable<int>(total.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SimulationResultsCompanion(')
+          ..write('id: $id, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('correct: $correct, ')
+          ..write('total: $total, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -13652,6 +14108,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ScoresTable scores = $ScoresTable(this);
   late final $HabitsTable habits = $HabitsTable(this);
   late final $HabitChecksTable habitChecks = $HabitChecksTable(this);
+  late final $SimulationResultsTable simulationResults =
+      $SimulationResultsTable(this);
   late final Index idxSpacesDeleted = Index(
     'idx_spaces_deleted',
     'CREATE INDEX idx_spaces_deleted ON spaces (deleted_at)',
@@ -13778,6 +14236,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     scores,
     habits,
     habitChecks,
+    simulationResults,
     idxSpacesDeleted,
     idxTasksDeadline,
     idxTasksStatus,
@@ -24130,6 +24589,8 @@ typedef $$FlashCardsTableCreateCompanionBuilder = FlashCardsCompanion Function({
   Value<int> lapses,
   Value<String> kind,
   Value<String?> options,
+  Value<String?> tags,
+  Value<String?> imagePath,
   Value<int> sortOrder,
   required int createdAt,
   required int updatedAt,
@@ -24148,6 +24609,8 @@ typedef $$FlashCardsTableUpdateCompanionBuilder = FlashCardsCompanion Function({
   Value<int> lapses,
   Value<String> kind,
   Value<String?> options,
+  Value<String?> tags,
+  Value<String?> imagePath,
   Value<int> sortOrder,
   Value<int> createdAt,
   Value<int> updatedAt,
@@ -24233,6 +24696,16 @@ class $$FlashCardsTableFilterComposer
 
   ColumnFilters<String> get options => $composableBuilder(
     column: $table.options,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tags => $composableBuilder(
+    column: $table.tags,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -24339,6 +24812,16 @@ class $$FlashCardsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get tags => $composableBuilder(
+    column: $table.tags,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
@@ -24428,6 +24911,12 @@ class $$FlashCardsTableAnnotationComposer
   GeneratedColumn<String> get options =>
       $composableBuilder(column: $table.options, builder: (column) => column);
 
+  GeneratedColumn<String> get tags =>
+      $composableBuilder(column: $table.tags, builder: (column) => column);
+
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
+
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
@@ -24503,6 +24992,8 @@ class $$FlashCardsTableTableManager
                 Value<int> lapses = const Value.absent(),
                 Value<String> kind = const Value.absent(),
                 Value<String?> options = const Value.absent(),
+                Value<String?> tags = const Value.absent(),
+                Value<String?> imagePath = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
@@ -24520,6 +25011,8 @@ class $$FlashCardsTableTableManager
                 lapses: lapses,
                 kind: kind,
                 options: options,
+                tags: tags,
+                imagePath: imagePath,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -24539,6 +25032,8 @@ class $$FlashCardsTableTableManager
                 Value<int> lapses = const Value.absent(),
                 Value<String> kind = const Value.absent(),
                 Value<String?> options = const Value.absent(),
+                Value<String?> tags = const Value.absent(),
+                Value<String?> imagePath = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
@@ -24556,6 +25051,8 @@ class $$FlashCardsTableTableManager
                 lapses: lapses,
                 kind: kind,
                 options: options,
+                tags: tags,
+                imagePath: imagePath,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -25631,6 +26128,228 @@ typedef $$HabitChecksTableProcessedTableManager =
       HabitCheck,
       PrefetchHooks Function({bool habitId})
     >;
+typedef $$SimulationResultsTableCreateCompanionBuilder =
+    SimulationResultsCompanion Function({
+      required String id,
+      Value<String?> spaceId,
+      required int correct,
+      required int total,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$SimulationResultsTableUpdateCompanionBuilder =
+    SimulationResultsCompanion Function({
+      Value<String> id,
+      Value<String?> spaceId,
+      Value<int> correct,
+      Value<int> total,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+class $$SimulationResultsTableFilterComposer
+    extends Composer<_$AppDatabase, $SimulationResultsTable> {
+  $$SimulationResultsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get correct => $composableBuilder(
+    column: $table.correct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get total => $composableBuilder(
+    column: $table.total,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SimulationResultsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SimulationResultsTable> {
+  $$SimulationResultsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get correct => $composableBuilder(
+    column: $table.correct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get total => $composableBuilder(
+    column: $table.total,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SimulationResultsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SimulationResultsTable> {
+  $$SimulationResultsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get spaceId =>
+      $composableBuilder(column: $table.spaceId, builder: (column) => column);
+
+  GeneratedColumn<int> get correct =>
+      $composableBuilder(column: $table.correct, builder: (column) => column);
+
+  GeneratedColumn<int> get total =>
+      $composableBuilder(column: $table.total, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$SimulationResultsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SimulationResultsTable,
+          SimulationResult,
+          $$SimulationResultsTableFilterComposer,
+          $$SimulationResultsTableOrderingComposer,
+          $$SimulationResultsTableAnnotationComposer,
+          $$SimulationResultsTableCreateCompanionBuilder,
+          $$SimulationResultsTableUpdateCompanionBuilder,
+          (
+            SimulationResult,
+            BaseReferences<
+              _$AppDatabase,
+              $SimulationResultsTable,
+              SimulationResult
+            >,
+          ),
+          SimulationResult,
+          PrefetchHooks Function()
+        > {
+  $$SimulationResultsTableTableManager(
+    _$AppDatabase db,
+    $SimulationResultsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SimulationResultsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SimulationResultsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SimulationResultsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> spaceId = const Value.absent(),
+                Value<int> correct = const Value.absent(),
+                Value<int> total = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SimulationResultsCompanion(
+                id: id,
+                spaceId: spaceId,
+                correct: correct,
+                total: total,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> spaceId = const Value.absent(),
+                required int correct,
+                required int total,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SimulationResultsCompanion.insert(
+                id: id,
+                spaceId: spaceId,
+                correct: correct,
+                total: total,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SimulationResultsTable, SimulationResult>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SimulationResultsTable,
+                    SimulationResult
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SimulationResultsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SimulationResultsTable,
+      SimulationResult,
+      $$SimulationResultsTableFilterComposer,
+      $$SimulationResultsTableOrderingComposer,
+      $$SimulationResultsTableAnnotationComposer,
+      $$SimulationResultsTableCreateCompanionBuilder,
+      $$SimulationResultsTableUpdateCompanionBuilder,
+      (
+        SimulationResult,
+        BaseReferences<
+          _$AppDatabase,
+          $SimulationResultsTable,
+          SimulationResult
+        >,
+      ),
+      SimulationResult,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -25692,4 +26411,6 @@ class $AppDatabaseManager {
       $$HabitsTableTableManager(_db, _db.habits);
   $$HabitChecksTableTableManager get habitChecks =>
       $$HabitChecksTableTableManager(_db, _db.habitChecks);
+  $$SimulationResultsTableTableManager get simulationResults =>
+      $$SimulationResultsTableTableManager(_db, _db.simulationResults);
 }

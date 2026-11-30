@@ -10,6 +10,7 @@ import '../../core/date_util.dart';
 import '../../data/providers.dart';
 import '../../domain/daily_review.dart';
 import '../../domain/habits.dart';
+import '../../domain/mastery.dart';
 import '../../domain/study_stats.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -108,8 +109,17 @@ class _StatistikBelajarScreenState
     final start14 = today.subtract(const Duration(days: 13));
     final focusRepo = ref.read(focusSessionRepositoryProvider);
     final taskRepo = ref.read(taskRepositoryProvider);
-    final cards =
-        await ref.read(flashcardRepositoryProvider).totals();
+    final cardRepo = ref.read(flashcardRepositoryProvider);
+    final cards = await cardRepo.totals();
+    final mastery = buildMasteryReport([
+      for (final card in await cardRepo.allCards())
+        (
+          repetitions: card.repetitions,
+          lapses: card.lapses,
+          intervalDays: card.intervalDays,
+          easeFactor: card.easeFactor,
+        ),
+    ]);
     final sessions = await focusRepo.getFocusSessionsSince(
       start14.millisecondsSinceEpoch,
     );
@@ -194,6 +204,7 @@ class _StatistikBelajarScreenState
       taskGoal: taskGoal,
       focusGoal: focusGoal,
       accuracy: estimateAccuracy(tasks, sessions),
+      mastery: mastery,
     );
   }
 
@@ -281,6 +292,49 @@ class _StatistikBelajarScreenState
                             ),
                       )
                     : null,
+              ),
+              const SizedBox(height: 10),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.military_tech_outlined,
+                            color: colors.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.masteryReportTitle,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text('${l10n.masteryMastered}: ${data.mastery.mastered}'),
+                      Text('${l10n.masteryLearning}: ${data.mastery.learning}'),
+                      Text('${l10n.masteryReview}: ${data.mastery.review}'),
+                      const SizedBox(height: 8),
+                      Text(
+                        switch (data.mastery.recommendation) {
+                          'review' => l10n.masteryNextReview,
+                          'learning' => l10n.masteryNextLearning,
+                          _ => l10n.masteryNextMaintain,
+                        },
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
               if (data.accuracy.sampleCount > 0) ...[
                 const SizedBox(height: 10),
@@ -552,6 +606,7 @@ class _StatsData {
     required this.taskGoal,
     required this.focusGoal,
     required this.accuracy,
+    required this.mastery,
   });
 
   final List<int> buckets;
@@ -568,6 +623,7 @@ class _StatsData {
   final int taskGoal;
   final int focusGoal;
   final EstimateAccuracy accuracy;
+  final MasteryReport mastery;
 }
 
 class _SubjectMinutes {

@@ -2777,4 +2777,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String taskRescheduled(String date) {
     return 'Moved to $date';
   }
+
+  @override
+  String get cardTagsLabel => 'Tags';
+
+  @override
+  String get cardTagsHint => 'uts, bab 1';
+
+  @override
+  String get addCardImage => 'Add image';
+
+  @override
+  String get cardImageNone => 'No image';
+
+  @override
+  String get cardImageReady => 'Image attached';
+
+  @override
+  String get removeCardImage => 'Remove image';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterDue => 'Due';
+
+  @override
+  String get filterForgotten => 'Often forgotten';
+
+  @override
+  String get filterNotMastered => 'Not mastered';
+
+  @override
+  String get filterReady => 'Ready to test';
+
+  @override
+  String get filterAllTags => 'Any tag';
+
+  @override
+  String get filterByTag => 'Filter by tag';
+
+  @override
+  String get simulationHistoryTitle => 'Simulation history';
+
+  @override
+  String get simulationHistoryEmpty => 'No finished simulations yet';
+
+  @override
+  String simulationEntry(int correct, int total) {
+    return '$correct of $total correct';
+  }
+
+  @override
+  String get masteryReportTitle => 'Card mastery';
+
+  @override
+  String get masteryMastered => 'Mastered';
+
+  @override
+  String get masteryLearning => 'Learning';
+
+  @override
+  String get masteryReview => 'Needs review';
+
+  @override
+  String get masteryNextReview =>
+      'Next session: focus on cards that need review';
+
+  @override
+  String get masteryNextLearning =>
+      'Next session: strengthen cards still learning';
+
+  @override
+  String get masteryNextMaintain =>
+      'Next session: maintain your mastered cards';
 }

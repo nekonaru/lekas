@@ -1,13 +1,17 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import '../../core/date_util.dart';
 import '../../domain/card_types.dart';
 import '../../l10n/app_localizations.dart';
 
 /// A short exam simulation built from multiple-choice cards of one deck.
-/// No timer is started until the first answer, and the result stays local.
+/// No timer is started until the first answer. Each finished run is saved so
+/// the learner can see a score trend instead of only the latest result.
 class ExamSimulationScreen extends ConsumerStatefulWidget {
   const ExamSimulationScreen({super.key, required this.spaceId});
 
@@ -20,13 +24,29 @@ class ExamSimulationScreen extends ConsumerStatefulWidget {
 
 class _ExamSimulationScreenState extends ConsumerState<ExamSimulationScreen> {
   late Future<List<FlashCard>> _cards;
+  late Future<List<SimulationResult>> _history;
   int _index = 0;
   int _correct = 0;
+  bool _saved = false;
 
   @override
   void initState() {
     super.initState();
     _cards = _load();
+    _history = _loadHistory();
+  }
+
+  Future<List<SimulationResult>> _loadHistory() =>
+      ref.read(flashcardRepositoryProvider).simulations(spaceId: widget.spaceId);
+
+  Future<void> _persist(int total) async {
+    await ref.read(flashcardRepositoryProvider).saveSimulation(
+          spaceId: widget.spaceId,
+          correct: _correct,
+          total: total,
+        );
+    if (!mounted) return;
+    setState(() => _history = _loadHistory());
   }
 
   Future<List<FlashCard>> _load() async {
@@ -35,10 +55,21 @@ class _ExamSimulationScreenState extends ConsumerState<ExamSimulationScreen> {
     return cards.where((card) => card.kind == 'choice').take(20).toList();
   }
 
-  void _answer(FlashCard card, String option) {
+  void _answer(FlashCard card, String option, int total) {
     if (choiceMatches(card.options, card.back, option)) _correct += 1;
-    setState(() => _index += 1);
+    final next = _index + 1;
+    setState(() => _index = next);
+    if (next >= total && !_saved) {
+      _saved = true;
+      unawaited(_persist(total));
+    }
   }
+
+  void _restart() => setState(() {
+        _index = 0;
+        _correct = 0;
+        _saved = false;
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -53,31 +84,57 @@ class _ExamSimulationScreenState extends ConsumerState<ExamSimulationScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (cards.isEmpty || _index >= cards.length) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.grade_outlined,
-                    size: 56,
-                    color: Theme.of(context).colorScheme.primary,
+            return FutureBuilder<List<SimulationResult>>(
+              future: _history,
+              builder: (context, historySnapshot) => Center(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.grade_outlined,
+                        size: 56,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.examSimulationScore(_correct, cards.length),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: _restart,
+                        child: Text(l10n.retryLabel),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        l10n.simulationHistoryTitle,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: 8),
+                      if ((historySnapshot.data ?? const []).isEmpty)
+                        Text(l10n.simulationHistoryEmpty)
+                      else
+                        for (final row in historySnapshot.data!)
+                          ListTile(
+                            dense: true,
+                            leading: const Icon(Icons.history),
+                            title: Text(l10n.simulationEntry(
+                              row.correct,
+                              row.total,
+                            )),
+                            subtitle: Text(DateUtil.formatDate(
+                              DateTime.fromMillisecondsSinceEpoch(row.createdAt),
+                              Localizations.localeOf(context).languageCode,
+                            )),
+                          ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.examSimulationScore(_correct, cards.length),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: () => setState(() {
-                      _index = 0;
-                      _correct = 0;
-                    }),
-                    child: Text(l10n.retryLabel),
-                  ),
-                ],
+                ),
               ),
             );
           }
@@ -103,7 +160,7 @@ class _ExamSimulationScreenState extends ConsumerState<ExamSimulationScreen> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: OutlinedButton(
-                      onPressed: () => _answer(card, option),
+                      onPressed: () => _answer(card, option, cards.length),
                       child: Text(option),
                     ),
                   ),

@@ -108,7 +108,7 @@ void main() {
     await seed.close();
   }
 
-  test('upgrading a v1.0.0 schema 2 database to schema 13 succeeds', () async {
+  test('upgrading a v1.0.0 schema 2 database to schema 14 succeeds', () async {
     await createSchema2File();
 
     // Reopen with the shipped database: onUpgrade(from: 2, to: 13) runs.
@@ -119,7 +119,7 @@ void main() {
 
     // The version is now the current schema.
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 13);
+    expect(version.read<int>('user_version'), 14);
 
     // Every schema index was recreated by the upgrade, including schema 8.
     expect(await idxNames(db), schemaIndexes);
@@ -193,7 +193,7 @@ void main() {
     await db.close();
   });
 
-  test('a second open at schema 13 does not re-run the upgrade', () async {
+  test('a second open at schema 14 does not re-run the upgrade', () async {
     await createSchema2File();
     final first = AppDatabase(NativeDatabase(file));
     await first.select(first.tasks).get();
@@ -208,7 +208,7 @@ void main() {
     expect(tasks, isEmpty);
     final version =
         await second.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 13);
+    expect(version.read<int>('user_version'), 14);
     await second.close();
   });
 }

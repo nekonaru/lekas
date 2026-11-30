@@ -59,7 +59,7 @@ void main() {
   });
 
   test('the schema version is 9', () {
-    expect(db.schemaVersion, 13);
+    expect(db.schemaVersion, 14);
   });
 
   test('the database declares twenty three secondary indexes', () {

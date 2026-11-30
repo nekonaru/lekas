@@ -392,10 +392,26 @@ class FlashCards extends Table {
   IntColumn get lapses => integer().withDefault(const Constant(0))();
   TextColumn get kind => text().withDefault(const Constant('qa'))();
   TextColumn get options => text().nullable()();
+  TextColumn get tags => text().nullable()();
+  TextColumn get imagePath => text().nullable()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One finished exam simulation (schema 14). The score is kept so the
+/// learner can see progress per topic across sessions instead of only the
+/// last result.
+class SimulationResults extends Table {
+  TextColumn get id => text()();
+  TextColumn get spaceId => text().nullable()();
+  IntColumn get correct => integer()();
+  IntColumn get total => integer()();
+  IntColumn get createdAt => integer()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -479,12 +495,13 @@ class HabitChecks extends Table {
   Scores,
   Habits,
   HabitChecks,
+  SimulationResults,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   /// Creates the default semester of a fresh install, active, so every
   /// space has a home and the tab is never empty on first run.
@@ -655,6 +672,13 @@ class AppDatabase extends _$AppDatabase {
           if (from >= 12 && from < 13) {
             // Tasks carry an energy level for the Today suggestions (schema 13).
             await m.addColumn(tasks, tasks.energy);
+          }
+          if (from >= 13 && from < 14) {
+            // Cards gain tags and an optional local image, and simulation
+            // scores are kept so progress can be charted (schema 14).
+            await m.addColumn(flashCards, flashCards.tags);
+            await m.addColumn(flashCards, flashCards.imagePath);
+            await m.createTable(simulationResults);
           }
         },
       );

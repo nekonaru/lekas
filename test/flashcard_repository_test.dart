@@ -88,4 +88,35 @@ void main() {
     expect(await repo.dueCards(spaceId), isEmpty);
     expect((await repo.totals()).total, 0);
   });
+
+  test('tags and a local image path survive a card write', () async {
+    final (_, repo, spaceId) = await seeded();
+    await repo.addCard(
+      front: 'a',
+      back: 'b',
+      spaceId: spaceId,
+      tags: 'uts, bab 1',
+      imagePath: 'cards/kalkulus.png',
+    );
+    final card = (await repo.cardsOf(spaceId)).single;
+    expect(card.tags, 'uts, bab 1');
+    expect(card.imagePath, 'cards/kalkulus.png');
+  });
+
+  test('simulation history keeps newest first and scopes by deck', () async {
+    final (_, repo, spaceId) = await seeded();
+    await repo.saveSimulation(spaceId: spaceId, correct: 4, total: 10);
+    await Future<void>.delayed(const Duration(milliseconds: 2));
+    await repo.saveSimulation(spaceId: spaceId, correct: 7, total: 10);
+    await Future<void>.delayed(const Duration(milliseconds: 2));
+    await repo.saveSimulation(spaceId: null, correct: 2, total: 5);
+
+    final all = await repo.simulations();
+    expect(all.length, 3);
+    expect(all.map((row) => row.correct), [2, 7, 4]);
+
+    final deckOnly = await repo.simulations(spaceId: spaceId);
+    expect(deckOnly.length, 2);
+    expect(deckOnly.first.correct, 7);
+  });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lekas/domain/card_filters.dart';
 import 'package:lekas/domain/exam_coverage.dart';
 import 'package:lekas/domain/mastery.dart';
 
@@ -61,6 +62,46 @@ void main() {
     test('a fully mastered deck recommends maintenance', () {
       final report = buildMasteryReport([card(5, 0, 30)]);
       expect(report.recommendation, 'maintain');
+    });
+  });
+
+  group('card filters', () {
+    FilterCard filtered({
+      int repetitions = 4,
+      int lapses = 0,
+      int intervalDays = 10,
+      int dueAt = 100,
+      String? tags = 'UTS, Bab 1',
+    }) =>
+        (
+          repetitions: repetitions,
+          lapses: lapses,
+          intervalDays: intervalDays,
+          easeFactor: 2.5,
+          dueAt: dueAt,
+          tags: tags,
+        );
+
+    test('tags are normalised before matching', () {
+      expect(parseCardTags(' UTS, bab 1 ,'), ['uts', 'bab 1']);
+      expect(formatCardTags(['uts', 'bab 1']), 'uts, bab 1');
+      expect(hasCardTag(filtered(), 'uts'), isTrue);
+      expect(hasCardTag(filtered(), 'bab 2'), isFalse);
+    });
+
+    test('mastery filters pick the right cards', () {
+      final fresh = filtered();
+      final forgotten = filtered(lapses: 3, repetitions: 1, intervalDays: 1);
+      expect(matchesCardFilter(fresh, CardFilter.ready, nowMs: 50), isTrue);
+      expect(
+        matchesCardFilter(forgotten, CardFilter.forgotten, nowMs: 50),
+        isTrue,
+      );
+      expect(
+        matchesCardFilter(forgotten, CardFilter.notMastered, nowMs: 50),
+        isTrue,
+      );
+      expect(matchesCardFilter(fresh, CardFilter.due, nowMs: 200), isTrue);
     });
   });
 }

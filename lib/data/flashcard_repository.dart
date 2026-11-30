@@ -32,6 +32,8 @@ class FlashcardRepository {
     String? spaceId,
     String kind = 'qa',
     String? options,
+    String? tags,
+    String? imagePath,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final card = FlashCard(
@@ -46,6 +48,8 @@ class FlashcardRepository {
       lapses: 0,
       kind: kind,
       options: options,
+      tags: tags,
+      imagePath: imagePath,
       sortOrder: 0,
       createdAt: now,
       updatedAt: now,
@@ -127,6 +131,14 @@ class FlashcardRepository {
                   card.dueAt <= DateTime.now().millisecondsSinceEpoch)
               .length);
 
+  /// Every live card across all decks, for reports that need the whole set.
+  Future<List<FlashCard>> allCards() {
+    return (db.select(db.flashCards)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+  }
+
   /// Cards due right now across every deck.
   Future<List<FlashCard>> dueCardsAny() {
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -161,5 +173,33 @@ class FlashcardRepository {
     final all = await (db.select(db.flashCards)..where((t) => t.deletedAt.isNull())).get();
     final due = all.where((card) => card.dueAt <= now).length;
     return (total: all.length, due: due);
+  }
+
+  /// Saves one finished simulation so scores can be compared over time.
+  Future<SimulationResult> saveSimulation({
+    required String? spaceId,
+    required int correct,
+    required int total,
+  }) async {
+    final result = SimulationResult(
+      id: const Uuid().v4(),
+      spaceId: spaceId,
+      correct: correct,
+      total: total,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+    );
+    await db.into(db.simulationResults).insert(result);
+    return result;
+  }
+
+  /// Most recent simulations first, optionally limited to one deck.
+  Future<List<SimulationResult>> simulations({String? spaceId, int limit = 20}) {
+    final query = db.select(db.simulationResults)
+      ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+      ..limit(limit);
+    if (spaceId != null) {
+      query.where((t) => t.spaceId.equals(spaceId));
+    }
+    return query.get();
   }
 }

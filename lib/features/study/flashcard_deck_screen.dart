@@ -7,14 +7,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../core/components/empty_state.dart';
+import '../../core/file_rules.dart';
+import '../../domain/card_filters.dart';
 import '../../domain/card_types.dart';
 import '../../domain/csv.dart';
 import '../../l10n/app_localizations.dart';
 import 'flashcard_review_screen.dart';
+
+/// Images copied into app storage are capped so one card cannot bloat a
+/// backup. Five megabytes is enough for a photo of a page or a diagram.
+const int maxCardImageBytes = 5 * 1024 * 1024;
 
 /// One deck: the review call to action on top, the cards below, edit and
 /// delete per row. The subject name comes from the spaces table.
@@ -32,6 +39,8 @@ class FlashcardDeckScreen extends ConsumerStatefulWidget {
 class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
   late Future<List<FlashCard>> _cards;
   late Future<String> _title;
+  CardFilter _filter = CardFilter.all;
+  String? _tagFilter;
 
   @override
   void initState() {
@@ -295,6 +304,26 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
             final now = DateTime.now().millisecondsSinceEpoch;
             final due = cards.where((card) => card.dueAt <= now).length;
 
+            FilterCard view(FlashCard card) => (
+                  repetitions: card.repetitions,
+                  lapses: card.lapses,
+                  intervalDays: card.intervalDays,
+                  easeFactor: card.easeFactor,
+                  dueAt: card.dueAt,
+                  tags: card.tags,
+                );
+            final visible = cards.where((card) {
+              if (!matchesCardFilter(view(card), _filter, nowMs: now)) {
+                return false;
+              }
+              if (_tagFilter == null) return true;
+              return hasCardTag(view(card), _tagFilter!);
+            }).toList();
+            final tags = <String>{
+              for (final card in cards) ...parseCardTags(card.tags),
+            }.toList()
+              ..sort();
+
             if (cards.isEmpty) {
               return EmptyState(
                 message: l10n.emptyDeckBody,
@@ -330,13 +359,67 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
                       ),
                     ),
                   ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final option in [
+                        (CardFilter.all, l10n.filterAll),
+                        (CardFilter.due, l10n.filterDue),
+                        (CardFilter.forgotten, l10n.filterForgotten),
+                        (CardFilter.notMastered, l10n.filterNotMastered),
+                        (CardFilter.ready, l10n.filterReady),
+                      ])
+                        ChoiceChip(
+                          label: Text(option.$2),
+                          selected: _filter == option.$1,
+                          onSelected: (selected) {
+                            if (selected) {
+                              setState(() => _filter = option.$1);
+                            }
+                          },
+                        ),
+                      if (tags.isNotEmpty)
+                        ChoiceChip(
+                          avatar: const Icon(Icons.label_outline, size: 16),
+                          label: Text(_tagFilter ?? l10n.filterAllTags),
+                          selected: _tagFilter != null,
+                          onSelected: (selected) {
+                            if (!selected) {
+                              setState(() => _tagFilter = null);
+                              return;
+                            }
+                            showDialog<String>(
+                              context: context,
+                              builder: (dialogContext) => SimpleDialog(
+                                title: Text(l10n.filterByTag),
+                                children: [
+                                  for (final tag in tags)
+                                    SimpleDialogOption(
+                                      onPressed: () =>
+                                          Navigator.pop(dialogContext, tag),
+                                      child: Text(tag),
+                                    ),
+                                ],
+                              ),
+                            ).then((picked) {
+                              if (picked != null && mounted) {
+                                setState(() => _tagFilter = picked);
+                              }
+                            });
+                          },
+                        ),
+                    ],
+                  ),
+                ),
                 Expanded(
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
-                    itemCount: cards.length,
+                    itemCount: visible.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
-                      final card = cards[index];
+                      final card = visible[index];
                       final isDue = card.dueAt <= DateTime.now().millisecondsSinceEpoch;
                       return Material(
                         color: colors.surfaceContainerLow,
@@ -405,7 +488,9 @@ Future<bool> showFlashcardEditor(
   final backController = TextEditingController(text: existing?.back ?? '');
   final optionsController =
       TextEditingController(text: existing?.options ?? '');
+  final tagsController = TextEditingController(text: existing?.tags ?? '');
   var kind = existing?.kind ?? 'qa';
+  var imagePath = existing?.imagePath;
 
   final saved = await showDialog<bool>(
     context: context,
@@ -503,6 +588,58 @@ Future<bool> showFlashcardEditor(
                   ),
                   onChanged: (_) => setDialogState(() {}),
                 ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: tagsController,
+                  decoration: InputDecoration(
+                    labelText: l10n.cardTagsLabel,
+                    hintText: l10n.cardTagsHint,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final result = await FilePicker.platform.pickFiles(
+                          type: FileType.image,
+                        );
+                        final picked = result?.files.single.path;
+                        if (picked == null) return;
+                        final file = File(picked);
+                        if (await file.length() > maxCardImageBytes) return;
+                        final dir = Directory(
+                          '${(await getApplicationDocumentsDirectory()).path}/lekas_card_images',
+                        );
+                        await dir.create(recursive: true);
+                        final id = const Uuid().v4();
+                        final safe = sanitizeFileName(result!.files.single.name);
+                        await file.copy('${dir.path}/${id}_$safe');
+                        imagePath = 'cards/${id}_$safe';
+                        setDialogState(() {});
+                      },
+                      icon: const Icon(Icons.image_outlined),
+                      label: Text(l10n.addCardImage),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        imagePath == null
+                            ? l10n.cardImageNone
+                            : l10n.cardImageReady,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(dialogContext).textTheme.bodySmall,
+                      ),
+                    ),
+                    if (imagePath != null)
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: l10n.removeCardImage,
+                        onPressed: () => setDialogState(() => imagePath = null),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -526,6 +663,10 @@ Future<bool> showFlashcardEditor(
                           options: kind == 'choice'
                               ? optionsController.text.trim()
                               : null,
+                          tags: tagsController.text.trim().isEmpty
+                              ? null
+                              : tagsController.text.trim(),
+                          imagePath: imagePath,
                         );
                       } else {
                         await repo.updateCard(existing.copyWith(
@@ -535,6 +676,10 @@ Future<bool> showFlashcardEditor(
                           options: Value(kind == 'choice'
                               ? optionsController.text.trim()
                               : null),
+                          tags: Value(tagsController.text.trim().isEmpty
+                              ? null
+                              : tagsController.text.trim()),
+                          imagePath: Value(imagePath),
                         ));
                       }
                       if (dialogContext.mounted) Navigator.pop(dialogContext, true);

@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/components/flip_card.dart';
 import '../../data/models.dart';
@@ -33,6 +36,7 @@ class _FlashcardReviewScreenState
   bool _flipped = false;
   bool _loading = true;
   int _reviewed = 0;
+  Map<String, String> _imagePaths = const {};
 
   @override
   void initState() {
@@ -42,9 +46,20 @@ class _FlashcardReviewScreenState
 
   Future<void> _load() async {
     final cards = await ref.read(flashcardRepositoryProvider).dueCards(widget.spaceId);
+    // Card images are copied into app-owned storage when saved. Resolving
+    // the relative name here keeps a moved or deleted source file from
+    // breaking the review screen.
+    final base =
+        '${(await getApplicationDocumentsDirectory()).path}/lekas_card_images';
+    final imagePaths = <String, String>{
+      for (final card in cards)
+        if (card.imagePath != null)
+          card.id: '$base/${card.imagePath!.split('/').last}',
+    };
     if (!mounted) return;
     setState(() {
       _queue = cards;
+      _imagePaths = imagePaths;
       _loading = false;
     });
   }
@@ -199,6 +214,20 @@ class _FlashcardReviewScreenState
                       ),
                 ),
               ),
+              if (_imagePaths[card.id] != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.file(
+                      File(_imagePaths[card.id]!),
+                      height: 160,
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 12),
               // The card: a real 3D flip with the shared motion curve.
               Expanded(

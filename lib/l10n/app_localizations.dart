@@ -5065,6 +5065,144 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Dipindah ke {date}'**
   String taskRescheduled(String date);
+
+  /// No description provided for @cardTagsLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag'**
+  String get cardTagsLabel;
+
+  /// No description provided for @cardTagsHint.
+  ///
+  /// In id, this message translates to:
+  /// **'uts, bab 1'**
+  String get cardTagsHint;
+
+  /// No description provided for @addCardImage.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah gambar'**
+  String get addCardImage;
+
+  /// No description provided for @cardImageNone.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanpa gambar'**
+  String get cardImageNone;
+
+  /// No description provided for @cardImageReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar terlampir'**
+  String get cardImageReady;
+
+  /// No description provided for @removeCardImage.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus gambar'**
+  String get removeCardImage;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get filterAll;
+
+  /// No description provided for @filterDue.
+  ///
+  /// In id, this message translates to:
+  /// **'Jatuh tempo'**
+  String get filterDue;
+
+  /// No description provided for @filterForgotten.
+  ///
+  /// In id, this message translates to:
+  /// **'Sering lupa'**
+  String get filterForgotten;
+
+  /// No description provided for @filterNotMastered.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum dikuasai'**
+  String get filterNotMastered;
+
+  /// No description provided for @filterReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap diuji'**
+  String get filterReady;
+
+  /// No description provided for @filterAllTags.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua tag'**
+  String get filterAllTags;
+
+  /// No description provided for @filterByTag.
+  ///
+  /// In id, this message translates to:
+  /// **'Filter menurut tag'**
+  String get filterByTag;
+
+  /// No description provided for @simulationHistoryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat simulasi'**
+  String get simulationHistoryTitle;
+
+  /// No description provided for @simulationHistoryEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada simulasi selesai'**
+  String get simulationHistoryEmpty;
+
+  /// No description provided for @simulationEntry.
+  ///
+  /// In id, this message translates to:
+  /// **'{correct} dari {total} benar'**
+  String simulationEntry(int correct, int total);
+
+  /// No description provided for @masteryReportTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Penguasaan kartu'**
+  String get masteryReportTitle;
+
+  /// No description provided for @masteryMastered.
+  ///
+  /// In id, this message translates to:
+  /// **'Dikuasai'**
+  String get masteryMastered;
+
+  /// No description provided for @masteryLearning.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang dipelajari'**
+  String get masteryLearning;
+
+  /// No description provided for @masteryReview.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu ulang'**
+  String get masteryReview;
+
+  /// No description provided for @masteryNextReview.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi berikutnya: fokus kartu yang perlu diulang'**
+  String get masteryNextReview;
+
+  /// No description provided for @masteryNextLearning.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi berikutnya: kuatkan kartu yang masih dipelajari'**
+  String get masteryNextLearning;
+
+  /// No description provided for @masteryNextMaintain.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi berikutnya: pertahankan kartu yang dikuasai'**
+  String get masteryNextMaintain;
 }
 
 class _AppLocalizationsDelegate

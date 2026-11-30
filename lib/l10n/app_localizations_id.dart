@@ -2779,4 +2779,78 @@ class AppLocalizationsId extends AppLocalizations {
   String taskRescheduled(String date) {
     return 'Dipindah ke $date';
   }
+
+  @override
+  String get cardTagsLabel => 'Tag';
+
+  @override
+  String get cardTagsHint => 'uts, bab 1';
+
+  @override
+  String get addCardImage => 'Tambah gambar';
+
+  @override
+  String get cardImageNone => 'Tanpa gambar';
+
+  @override
+  String get cardImageReady => 'Gambar terlampir';
+
+  @override
+  String get removeCardImage => 'Hapus gambar';
+
+  @override
+  String get filterAll => 'Semua';
+
+  @override
+  String get filterDue => 'Jatuh tempo';
+
+  @override
+  String get filterForgotten => 'Sering lupa';
+
+  @override
+  String get filterNotMastered => 'Belum dikuasai';
+
+  @override
+  String get filterReady => 'Siap diuji';
+
+  @override
+  String get filterAllTags => 'Semua tag';
+
+  @override
+  String get filterByTag => 'Filter menurut tag';
+
+  @override
+  String get simulationHistoryTitle => 'Riwayat simulasi';
+
+  @override
+  String get simulationHistoryEmpty => 'Belum ada simulasi selesai';
+
+  @override
+  String simulationEntry(int correct, int total) {
+    return '$correct dari $total benar';
+  }
+
+  @override
+  String get masteryReportTitle => 'Penguasaan kartu';
+
+  @override
+  String get masteryMastered => 'Dikuasai';
+
+  @override
+  String get masteryLearning => 'Sedang dipelajari';
+
+  @override
+  String get masteryReview => 'Perlu ulang';
+
+  @override
+  String get masteryNextReview =>
+      'Sesi berikutnya: fokus kartu yang perlu diulang';
+
+  @override
+  String get masteryNextLearning =>
+      'Sesi berikutnya: kuatkan kartu yang masih dipelajari';
+
+  @override
+  String get masteryNextMaintain =>
+      'Sesi berikutnya: pertahankan kartu yang dikuasai';
 }
