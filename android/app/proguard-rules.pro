@@ -39,3 +39,10 @@
 -keepclassmembers class ** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# Play Core split-compat classes are referenced by Flutter's optional
+# deferred-components support but are not on the classpath; ignore them.
+-dontwarn com.google.android.play.core.splitcompat.**
+-dontwarn com.google.android.play.core.splitinstall.**
+-dontwarn com.google.android.play.core.**
+-dontwarn com.google.android.gms.**
