@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../domain/sm2.dart';
@@ -66,12 +69,32 @@ class FlashcardRepository {
   }
 
   Future<void> deleteCard(String id) async {
+    final existing = await (db.select(db.flashCards)
+          ..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
     await (db.update(db.flashCards)..where((t) => t.id.equals(id))).write(
       FlashCardsCompanion(
         deletedAt: Value(DateTime.now().millisecondsSinceEpoch),
         updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
       ),
     );
+    // A soft-deleted card cannot be restored, so its copied image is no
+    // longer reachable; reclaim the space. A missing file is harmless.
+    final imagePath = existing?.imagePath;
+    if (imagePath != null) {
+      try {
+        await _deleteCardImage(imagePath);
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _deleteCardImage(String relative) async {
+    final base =
+        '${(await getApplicationDocumentsDirectory()).path}/lekas_card_images';
+    final name = relative.split('/').last;
+    if (name.isEmpty) return;
+    final file = File('$base/$name');
+    if (await file.exists()) await file.delete();
   }
 
   /// All live cards of one deck, oldest first.

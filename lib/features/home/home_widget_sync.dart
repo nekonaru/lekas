@@ -208,6 +208,11 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
     input.whenData((_) {
       timer?.cancel();
       timer = Timer(const Duration(milliseconds: 400), () {
+        // Do no widget work while the app is in the background; a resumed
+        // app re-syncs on the next data change and on the widget callback.
+        if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+          return;
+        }
         unawaited(syncHomeWidgets(ref.read(appDatabaseProvider)).catchError(
           (Object error, StackTrace stack) {
             debugPrint('widget sync failed: $error\n$stack');

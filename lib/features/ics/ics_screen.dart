@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -121,7 +122,8 @@ class _IcsScreenState extends ConsumerState<IcsScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.icsImportInvalid)));
       return;
     }
-    final rawEvents = parseIcs(content)
+    // Parsing a large .ics file is pure CPU; run it off the UI thread.
+    final rawEvents = (await compute(parseIcs, content))
         .where((event) => event.summary.trim().isNotEmpty)
         .toList();
     // A weekly RRULE used to import as a single task. Expand the supported

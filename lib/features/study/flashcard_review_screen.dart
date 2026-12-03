@@ -224,6 +224,9 @@ class _FlashcardReviewScreenState
                       height: 160,
                       width: double.infinity,
                       fit: BoxFit.contain,
+                      // Bound the decoded image in memory; a 5 MB photo
+                      // still only needs a small bitmap for a 160dp slot.
+                      cacheWidth: 800,
                       errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
                   ),

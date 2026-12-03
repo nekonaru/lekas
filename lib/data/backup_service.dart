@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:uuid/uuid.dart';
@@ -101,7 +102,9 @@ class BackupService {
 
     // Compact encoding: a backup is machine data, and indentation roughly
     // doubles the size of a large database.
-    final jsonString = jsonEncode(data);
+    // A large backup is encoded off the UI thread so a 50 MB file does not
+    // freeze a frame. jsonEncode is a pure top-level function.
+    final jsonString = await compute(jsonEncode, data);
     final dir = await getApplicationDocumentsDirectory();
     final file = File('${dir.path}/lekas_backup_${DateTime.now().millisecondsSinceEpoch}.json');
     await file.writeAsString(jsonString);
@@ -127,7 +130,7 @@ class BackupService {
 
     final Object? decoded;
     try {
-      decoded = jsonDecode(await file.readAsString());
+      decoded = await compute(jsonDecode, await file.readAsString());
     } on FormatException catch (e) {
       throw BackupFormatException('Backup is not valid JSON: ${e.message}');
     } on FileSystemException {

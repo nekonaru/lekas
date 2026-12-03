@@ -405,7 +405,8 @@ class FlashCards extends Table {
 
 /// One finished exam simulation (schema 14). The score is kept so the
 /// learner can see progress per topic across sessions instead of only the
-/// last result.
+/// last result. History reads order by created_at, so schema 15 indexes it.
+@TableIndex(name: 'idx_simulations_created', columns: {#createdAt})
 class SimulationResults extends Table {
   TextColumn get id => text()();
   TextColumn get spaceId => text().nullable()();
@@ -501,7 +502,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   /// Creates the default semester of a fresh install, active, so every
   /// space has a home and the tab is never empty on first run.
@@ -680,6 +681,13 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(flashCards, flashCards.imagePath);
             await m.createTable(simulationResults);
           }
+          if (from < 15) {
+            // Simulation history is read newest first, so the sort column
+            // gets its own index (schema 15). A schema 2 file never had it.
+            await m.createIndex(idxSimulationsCreated);
+          }
+          // Refresh planner statistics after any schema change.
+          await m.database.customStatement('PRAGMA optimize');
         },
       );
 }

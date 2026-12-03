@@ -43,9 +43,21 @@ void main() {
 /// One time start up: notification plugin, channels and the reminder
 /// schedule for the current 14 day window.
 final appInitProvider = FutureProvider<void>((ref) async {
-  final service = ref.watch(reminderServiceProvider);
-  await service.init();
-  await service.syncAll();
+  // Run after the first frame so opening the plugin, loading the time zone
+  // and reconciling the 14 day window never delay the app being usable.
+  final completer = Completer<void>();
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    try {
+      final service = ref.watch(reminderServiceProvider);
+      await service.init();
+      await service.syncAll();
+      completer.complete();
+    } catch (error, stack) {
+      debugPrint('reminder start up failed: $error\n$stack');
+      completer.complete();
+    }
+  });
+  return completer.future;
 });
 
 class LekasApp extends ConsumerStatefulWidget {

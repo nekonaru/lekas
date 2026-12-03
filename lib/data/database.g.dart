@@ -14202,6 +14202,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_habit_checks_habit_date',
     'CREATE INDEX idx_habit_checks_habit_date ON habit_checks (habit_id, date)',
   );
+  late final Index idxSimulationsCreated = Index(
+    'idx_simulations_created',
+    'CREATE INDEX idx_simulations_created ON simulation_results (created_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14260,6 +14264,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxScoresSpace,
     idxHabitsDeleted,
     idxHabitChecksHabitDate,
+    idxSimulationsCreated,
   ];
 }
 
