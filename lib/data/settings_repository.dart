@@ -1,3 +1,4 @@
+import '../domain/settings_resolver.dart';
 import 'database.dart';
 
 class SettingsRepository {
@@ -19,7 +20,7 @@ class SettingsRepository {
 
   Future<String> getLanguage() async {
     final value = await get('language');
-    return value ?? 'id';
+    return resolveSetting('language', value);
   }
 
   Future<void> setLanguage(String language) async {
@@ -33,5 +34,20 @@ class SettingsRepository {
 
   Future<void> setDarkMode(bool enabled) async {
     await set('dark_mode', enabled ? 'true' : 'false');
+  }
+
+  /// Reads every key, applies versioned migrations and writes any renamed or
+  /// dropped keys back. Run once at startup; idempotent.
+  Future<void> migrateStoredSettings() async {
+    final rows = await db.select(db.settings).get();
+    final raw = {for (final row in rows) row.key: row.value ?? ''};
+    final fromVersion =
+        int.tryParse(raw[kSettingsVersionKey] ?? '') ?? 0;
+    final migrated = migrateSettings(raw, fromVersion);
+    for (final entry in migrated.entries) {
+      if (raw[entry.key] != entry.value) {
+        await set(entry.key, entry.value);
+      }
+    }
   }
 }

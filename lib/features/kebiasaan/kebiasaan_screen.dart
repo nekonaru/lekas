@@ -1,9 +1,11 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/components/activity_heatmap.dart';
+import '../../core/components/undo_snackbar.dart';
 import '../../core/components/motion.dart';
 import '../../core/components/empty_state.dart';
 import '../../data/models.dart';
@@ -250,6 +252,7 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
 
   Future<void> _deleteHabit(Habit habit) async {
     final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -268,8 +271,20 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
       ),
     );
     if (confirmed != true) return;
-    await ref.read(habitRepositoryProvider).deleteHabit(habit.id);
+    final repo = ref.read(habitRepositoryProvider);
+    await repo.deleteHabit(habit.id);
     if (mounted) _reload();
+    UndoSnackbar.showOnMessenger(
+      messenger,
+      l10n.undo,
+      l10n.habitDeletedUndo,
+      () async {
+        await repo.updateHabit(habit.copyWith(
+          deletedAt: const Value(null),
+        ));
+        if (mounted) _reload();
+      },
+    );
   }
 
   @override

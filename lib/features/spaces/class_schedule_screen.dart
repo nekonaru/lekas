@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../data/providers.dart';
 import '../../data/models.dart';
 import '../../core/date_util.dart';
+import '../../core/components/undo_snackbar.dart';
 import '../../domain/schedule_conflicts.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -129,8 +130,20 @@ class _ClassScheduleScreenState extends ConsumerState<ClassScheduleScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    await ref.read(classSlotRepositoryProvider).deleteClassSlot(slot.id);
-    if (mounted) setState(() {});
+    final messenger = ScaffoldMessenger.of(context);
+    final repo = ref.read(classSlotRepositoryProvider);
+    await repo.deleteClassSlot(slot.id);
+    if (!mounted) return;
+    setState(() {});
+    UndoSnackbar.showOnMessenger(
+      messenger,
+      l10n.undo,
+      l10n.slotDeletedUndo,
+      () async {
+        await repo.restoreClassSlot(slot.id);
+        if (mounted) setState(() {});
+      },
+    );
   }
 
   @override

@@ -28,7 +28,11 @@ class ProgressRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final progress = value.clamp(0.0, 1.0);
-    return SizedBox(
+    return Semantics(
+      value: '${(progress * 100).round()}%',
+      label: 'Progress',
+      readOnly: true,
+      child: SizedBox(
       width: size,
       height: size,
       child: Stack(
@@ -54,6 +58,7 @@ class ProgressRing extends StatelessWidget {
               ),
             ),
         ],
+      ),
       ),
     );
   }

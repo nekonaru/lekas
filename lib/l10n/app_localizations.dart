@@ -5287,6 +5287,108 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Bagikan tugas, kartu, nilai dan riwayat ulasan dalam satu file'**
   String get studyPackageHint;
+
+  /// No description provided for @healthTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kesehatan sistem'**
+  String get healthTitle;
+
+  /// No description provided for @healthRefresh.
+  ///
+  /// In id, this message translates to:
+  /// **'Segarkan'**
+  String get healthRefresh;
+
+  /// No description provided for @healthSchema.
+  ///
+  /// In id, this message translates to:
+  /// **'Skema database'**
+  String get healthSchema;
+
+  /// No description provided for @healthIndexes.
+  ///
+  /// In id, this message translates to:
+  /// **'Indeks sekunder'**
+  String get healthIndexes;
+
+  /// No description provided for @healthBackup.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangan terakhir'**
+  String get healthBackup;
+
+  /// No description provided for @healthNever.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum pernah'**
+  String get healthNever;
+
+  /// No description provided for @healthDaysAgo.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} hari lalu'**
+  String healthDaysAgo(int count);
+
+  /// No description provided for @healthNotifications.
+  ///
+  /// In id, this message translates to:
+  /// **'Notifikasi'**
+  String get healthNotifications;
+
+  /// No description provided for @healthExactAlarm.
+  ///
+  /// In id, this message translates to:
+  /// **'Alarm tepat'**
+  String get healthExactAlarm;
+
+  /// No description provided for @healthPendingRoute.
+  ///
+  /// In id, this message translates to:
+  /// **'Rute notifikasi tertunda'**
+  String get healthPendingRoute;
+
+  /// No description provided for @healthNone.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada'**
+  String get healthNone;
+
+  /// No description provided for @healthYes.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif'**
+  String get healthYes;
+
+  /// No description provided for @healthNo.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif'**
+  String get healthNo;
+
+  /// No description provided for @healthOfflineNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Semuanya berjalan di perangkat ini. Tidak ada data yang keluar dari ponsel.'**
+  String get healthOfflineNote;
+
+  /// No description provided for @cardDeletedUndo.
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu dihapus'**
+  String get cardDeletedUndo;
+
+  /// No description provided for @habitDeletedUndo.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebiasaan dihapus'**
+  String get habitDeletedUndo;
+
+  /// No description provided for @slotDeletedUndo.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal kelas dihapus'**
+  String get slotDeletedUndo;
 }
 
 class _AppLocalizationsDelegate

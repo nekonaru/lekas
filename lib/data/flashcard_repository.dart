@@ -88,6 +88,18 @@ class FlashcardRepository {
     }
   }
 
+  /// Restores a soft-deleted card. The undo banner on the delete action
+  /// restores it; a removed image file is not recoverable, which matches
+  /// what the user can see.
+  Future<void> restoreCard(String id) async {
+    await (db.update(db.flashCards)..where((t) => t.id.equals(id))).write(
+      FlashCardsCompanion(
+        deletedAt: const Value(null),
+        updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+      ),
+    );
+  }
+
   Future<void> _deleteCardImage(String relative) async {
     final base =
         '${(await getApplicationDocumentsDirectory()).path}/lekas_card_images';

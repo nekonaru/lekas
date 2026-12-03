@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../reminders/reminder_service.dart';
 import 'backup_screen.dart';
 import 'diagnostic_screen.dart';
+import 'system_health_screen.dart';
 import '../tasks/app_lock_screen.dart';
 import '../tasks/duplicate_detection_screen.dart';
 import '../tasks/export_gambar_pdf_screen.dart';
@@ -663,6 +664,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               l10n.checkReminder,
               trailing: _chevron,
               onTap: () => _push(const DiagnosticScreen()),
+            ),
+            _tintedTile(
+              Icons.monitor_heart_outlined,
+              Color(0xFF10B981),
+              l10n.healthTitle,
+              trailing: _chevron,
+              onTap: () => _push(const SystemHealthScreen()),
             ),
             _tintedTile(
               Icons.lock_outline,

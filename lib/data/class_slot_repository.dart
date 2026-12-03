@@ -45,4 +45,14 @@ class ClassSlotRepository {
       ),
     );
   }
+
+  /// Restores a soft-deleted slot for the undo banner on the delete action.
+  Future<void> restoreClassSlot(String id) async {
+    await (db.update(db.classSlots)..where((t) => t.id.equals(id))).write(
+      ClassSlotsCompanion(
+        updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+        deletedAt: const Value(null),
+      ),
+    );
+  }
 }

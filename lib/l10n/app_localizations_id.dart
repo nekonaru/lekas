@@ -2904,4 +2904,58 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get studyPackageHint =>
       'Bagikan tugas, kartu, nilai dan riwayat ulasan dalam satu file';
+
+  @override
+  String get healthTitle => 'Kesehatan sistem';
+
+  @override
+  String get healthRefresh => 'Segarkan';
+
+  @override
+  String get healthSchema => 'Skema database';
+
+  @override
+  String get healthIndexes => 'Indeks sekunder';
+
+  @override
+  String get healthBackup => 'Cadangan terakhir';
+
+  @override
+  String get healthNever => 'Belum pernah';
+
+  @override
+  String healthDaysAgo(int count) {
+    return '$count hari lalu';
+  }
+
+  @override
+  String get healthNotifications => 'Notifikasi';
+
+  @override
+  String get healthExactAlarm => 'Alarm tepat';
+
+  @override
+  String get healthPendingRoute => 'Rute notifikasi tertunda';
+
+  @override
+  String get healthNone => 'Tidak ada';
+
+  @override
+  String get healthYes => 'Aktif';
+
+  @override
+  String get healthNo => 'Nonaktif';
+
+  @override
+  String get healthOfflineNote =>
+      'Semuanya berjalan di perangkat ini. Tidak ada data yang keluar dari ponsel.';
+
+  @override
+  String get cardDeletedUndo => 'Kartu dihapus';
+
+  @override
+  String get habitDeletedUndo => 'Kebiasaan dihapus';
+
+  @override
+  String get slotDeletedUndo => 'Jadwal kelas dihapus';
 }

@@ -13,6 +13,7 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../core/components/empty_state.dart';
 import '../../core/components/motion.dart';
+import '../../core/components/undo_snackbar.dart';
 import '../../core/design_tokens.dart';
 import '../../core/file_rules.dart';
 import '../../domain/card_filters.dart';
@@ -70,6 +71,7 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
 
   Future<void> _confirmDelete(FlashCard card) async {
     final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -88,8 +90,19 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
       ),
     );
     if (confirmed != true) return;
-    await ref.read(flashcardRepositoryProvider).deleteCard(card.id);
-    if (mounted) setState(_reload);
+    final repo = ref.read(flashcardRepositoryProvider);
+    await repo.deleteCard(card.id);
+    if (!mounted) return;
+    setState(_reload);
+    UndoSnackbar.showOnMessenger(
+      messenger,
+      l10n.undo,
+      l10n.cardDeletedUndo,
+      () async {
+        await repo.restoreCard(card.id);
+        if (mounted) setState(_reload);
+      },
+    );
   }
 
   Future<void> _editCard(FlashCard card) async {

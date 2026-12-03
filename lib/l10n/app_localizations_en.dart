@@ -2902,4 +2902,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get studyPackageHint =>
       'Share tasks, cards, grades and review history as one file';
+
+  @override
+  String get healthTitle => 'System health';
+
+  @override
+  String get healthRefresh => 'Refresh';
+
+  @override
+  String get healthSchema => 'Database schema';
+
+  @override
+  String get healthIndexes => 'Secondary indexes';
+
+  @override
+  String get healthBackup => 'Last backup';
+
+  @override
+  String get healthNever => 'Never';
+
+  @override
+  String healthDaysAgo(int count) {
+    return '$count days ago';
+  }
+
+  @override
+  String get healthNotifications => 'Notifications';
+
+  @override
+  String get healthExactAlarm => 'Exact alarms';
+
+  @override
+  String get healthPendingRoute => 'Pending notification route';
+
+  @override
+  String get healthNone => 'None';
+
+  @override
+  String get healthYes => 'On';
+
+  @override
+  String get healthNo => 'Off';
+
+  @override
+  String get healthOfflineNote =>
+      'Everything runs on this device. No data leaves the phone.';
+
+  @override
+  String get cardDeletedUndo => 'Card removed';
+
+  @override
+  String get habitDeletedUndo => 'Habit removed';
+
+  @override
+  String get slotDeletedUndo => 'Class period removed';
 }
