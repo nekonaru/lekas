@@ -2,6 +2,24 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v5.0.0
+
+Rilis desain, motion, performa, sistem, dan native: satu sistem token, animasi bersama, daftar lebih cepat, diagnostik offline, dan integrasi Android lebih dalam, semuanya tetap offline.
+
+### Fitur baru
+
+- **Design system v5.** Token tiga lapis (primitif, semantik, komponen): skala tipe, radius dan elevation, warna status semantik, satu transisi halaman bersama, serta pemeriksaan kontras WCAG AA yang membuktikan kedua tema tetap terbaca.
+- **Motion terpadu.** Satu kurva dan durasi di semua layar, entrance daftar bertahap pada kartu, progress ring dan bar beranimasi, micro-interaction centang dan flip, loading skeleton yang selesai, selalu aman reduced motion dan bisa dites.
+- **Performa.** Kerja cadangan dan kalender berjalan di isolate terpisah dari UI, daftar di-window, stream dan query di-cache, schema 15 menambah indeks riwayat simulasi, gambar dibatasi memori dengan pembersihan, startup ditunda setelah frame pertama, kerja widget dijeda di background.
+- **System health.** Layar read-only menampilkan versi skema, jumlah indeks, umur cadangan, status notifikasi dan alarm, serta rute tertunda; kegagalan bertipe mengganti `catch (_)`, settings versi menyatukan resolusi default, undo dapat dipulihkan seragam.
+- **Aksesibilitas.** Target sentuh 48dp di semua tempat, label pembaca layar untuk aksi ikon dan progress, semantics pada widget kustom, tes teks 2x, reduced motion dihormati seluruh aplikasi, status tidak hanya lewat warna.
+- **Native Android.** App shortcuts (tambah cepat, hari ini, kartu), deep link `lekas://` termasuk task, bahasa per-aplikasi Android 13 (default Indonesia), R8 dan shrink resource dengan aturan aman, receiver export benar.
+- **Undo di mana pun.** Undo kini memulihkan kartu, kebiasaan, dan jadwal kelas yang dihapus serta edit massal.
+
+### Peningkatan
+
+- **Skema 15** menambah indeks riwayat simulasi dengan jalur upgrade aman dari versi lama mana pun.
+
 ## v4.0.0
 
 Rilis alur besar: Hari Ini sadar energi, perencanaan lebih dalam, kartu lebih kaya, serta alat sekolah, kuliah, dan data, semuanya offline.

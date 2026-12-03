@@ -2,6 +2,24 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v5.0.0
+
+The design, motion, performance, system and native release: one token system, shared animation, faster lists, offline diagnostics, and deeper Android integration, all still offline.
+
+### New features
+
+- **Design system v5.** Three layer tokens (primitive, semantic, component): type scale, radius and elevation scales, semantic status colours, one shared page transition, and a WCAG AA contrast check that proves both themes stay readable.
+- **Unified motion.** One curve and duration set across every screen, staggered list entrances on cards, animated progress ring and bar, check-off and flip micro-interactions, finite skeleton loading, always reduced motion safe and testable.
+- **Performance.** Backup and calendar work run off the UI thread in an isolate, lists are windowed, streams and queries are cached, schema 15 adds a simulation-history index, images are memory bounded with cleanup, startup is deferred past the first frame, widget work pauses in the background.
+- **System health.** A read-only screen shows schema version, index count, backup age, notification and alarm state, and pending route; typed failures replace bare `catch (_)`; versioned settings resolve defaults in one place; restorable undo is uniform.
+- **Accessibility.** 48dp targets everywhere, screen reader labels on icon-only actions and progress, semantics on custom widgets, a 2x text-scale test, reduced motion honoured app wide, status never colour alone.
+- **Native Android.** App shortcuts (quick add, today, cards), `lekas://` deep links including task, Android 13 per-app language (Indonesian default), R8 shrink and resource shrinking with safe keep rules, correct receiver exports.
+- **Undo everywhere.** Undo now restores removed cards, habits and class slots as well as mass edits.
+
+### Improvements
+
+- **Schema 15** adds a simulation-history index with a safe upgrade path from any older version.
+
 ## v4.0.0
 
 The big workflow release: energy-aware Today, deeper planning, richer flashcards, and school, college and data tools, all offline.
