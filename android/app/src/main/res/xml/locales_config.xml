@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Supported per-app languages on Android 13+. `in` is the Android
+     locale code for Bahasa Indonesia; Flutter uses `id`. The in-app
+     setting still decides the actual UI language. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="in" />
+    <locale android:name="id" />
+    <locale android:name="en" />
+</locale-config>

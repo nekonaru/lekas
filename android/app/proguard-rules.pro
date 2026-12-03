@@ -20,3 +20,22 @@
 
 # WorkManager keeps its own default rules too; these only add the
 # database and worker guarantees the release crash pointed at.
+
+# Flutter plugins are looked up reflectively; keep their entry points.
+-keep class io.flutter.plugin.** { *; }
+-keep class io.flutter.embedding.** { *; }
+
+# flutter_local_notifications schedules receivers reflectively.
+-keep class com.dexterous.flutterlocalnotifications.** { *; }
+
+# home_widget background callbacks are invoked reflectively.
+-keep class es.antonborri.home_widget.** { *; }
+
+# Drift / SQLite native bindings.
+-keep class app.cash.sqldelight.** { *; }
+-keep class org.sqlite.** { *; }
+
+# Kotlinx serialization keeps generated serializers.
+-keepclassmembers class ** {
+    kotlinx.serialization.KSerializer serializer(...);
+}

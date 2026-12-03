@@ -1,0 +1,40 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Quick Add opens the capture sheet; Today and cards land on the
+         matching screen. All routes are parsed by appShortcutRoute. -->
+    <shortcut
+        android:shortcutId="quickadd"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_quickadd"
+        android:shortcutLongLabel="@string/shortcut_quickadd"
+        android:icon="@mipmap/ic_launcher">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="lekas://quickadd"
+            android:targetPackage="com.lekas.lekas"
+            android:targetClass="com.lekas.lekas.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="today"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_today"
+        android:shortcutLongLabel="@string/shortcut_today"
+        android:icon="@mipmap/ic_launcher">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="lekas://today"
+            android:targetPackage="com.lekas.lekas"
+            android:targetClass="com.lekas.lekas.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="cards"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_cards"
+        android:shortcutLongLabel="@string/shortcut_cards"
+        android:icon="@mipmap/ic_launcher">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="lekas://cards"
+            android:targetPackage="com.lekas.lekas"
+            android:targetClass="com.lekas.lekas.MainActivity" />
+    </shortcut>
+</shortcuts>

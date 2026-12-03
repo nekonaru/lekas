@@ -53,6 +53,22 @@
             <intent-filter>
                 <action android:name="es.antonborri.home_widget.action.LAUNCH"/>
             </intent-filter>
+
+            <!-- App links: lekas://task/<id>, lekas://today, lekas://cards,
+                 lekas://quickadd, used by app shortcuts. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="lekas"/>
+            </intent-filter>
+
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="true"/>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts"/>
         </activity>
 
         <!-- The four home screen widgets (design section 7.8). -->
@@ -159,6 +175,10 @@
             </intent-filter>
         </receiver>
 
+        <!-- Android 13+ per-app language picker. -->
+        <meta-data
+            android:name="android.app.localeConfig"
+            android:resource="@xml/locales_config"/>
         <meta-data
             android:name="flutterEmbedding"
             android:value="2"/>

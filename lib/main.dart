@@ -13,7 +13,9 @@ import 'features/onboarding/onboarding_screen.dart';
 import 'features/onboarding/intro_splash.dart';
 import 'features/quick_add/quick_add_sheet.dart';
 import 'features/share_intake/share_intake_screen.dart';
+import 'domain/app_shortcuts.dart';
 import 'domain/deep_link.dart';
+import 'features/study/flashcards_screen.dart';
 import 'features/tasks/fokus_hari_ini_screen.dart';
 import 'features/tasks/task_detail_screen.dart';
 import 'features/tasks/attendance_screen.dart';
@@ -311,15 +313,27 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
         ];
       },
       onGenerateRoute: (settings) {
-        final taskId = taskIdFromLink(settings.name ?? '');
+        final name = settings.name ?? '';
+        final taskId = taskIdFromLink(name);
         if (taskId != null) {
           return MaterialPageRoute<void>(
             builder: (_) => TaskDetailScreen(taskId: taskId),
           );
         }
-        return MaterialPageRoute<void>(
-          builder: (_) => const _Home(),
-        );
+        // App shortcuts route through the same parser (design v5.3.0).
+        switch (appShortcutRoute(name)) {
+          case AppShortcutTarget.cards:
+            return MaterialPageRoute<void>(
+              builder: (_) => const FlashcardsScreen(),
+            );
+          case AppShortcutTarget.today:
+          case AppShortcutTarget.task:
+          case AppShortcutTarget.quickAdd:
+          case AppShortcutTarget.none:
+            return MaterialPageRoute<void>(
+              builder: (_) => const _Home(),
+            );
+        }
       },
       locale: locale.value ?? const Locale('id'),
       supportedLocales: AppLocalizations.supportedLocales,

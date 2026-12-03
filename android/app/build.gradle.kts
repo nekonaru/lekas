@@ -35,9 +35,13 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
-            // The release shrinker strips Room's generated WorkDatabase
-            // implementation, which WorkManager instantiates reflectively
-            // before the first frame; these rules keep the app alive.
+            // R8 shrinks unused code and resources; the shrinker can strip
+            // Room's generated WorkDatabase implementation, which
+            // WorkManager instantiates reflectively before the first frame,
+            // so proguard-rules.pro keeps those classes. CI verifies the
+            // shrunk APK builds.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

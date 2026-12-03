@@ -8,6 +8,8 @@
     <string name="channel_summary_desc">Ringkasan pagi dan malam</string>
     <string name="shortcut_add_task">Tambah Tugas</string>
     <string name="shortcut_today">Hari Ini</string>
+    <string name="shortcut_quickadd">Tambah Cepat</string>
+    <string name="shortcut_cards">Kartu Jatuh Tempo</string>
     <string name="shortcut_inbox">Inbox</string>
     <string name="quick_settings_tile">Quick Add</string>
     <string name="notification_permission">Izinkan notifikasi untuk pengingat tugas</string>
