@@ -5,6 +5,7 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../data/flashcard_repository.dart';
 import '../../core/components/empty_state.dart';
+import '../../core/components/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../../reminders/reminder_service.dart';
 import 'flashcard_deck_screen.dart';
@@ -203,7 +204,10 @@ class _FlashcardsScreenState extends ConsumerState<FlashcardsScreen> {
             future: _decks,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
+                return const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: SkeletonList(rows: 3),
+                );
               }
               final decks = snapshot.data ?? const <DeckSummary>[];
               final generalDeck =

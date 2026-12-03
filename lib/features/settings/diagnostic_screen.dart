@@ -4,6 +4,7 @@ import 'package:flutter/services.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import '../../core/design_tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../../reminders/reminder_service.dart';
 
@@ -176,7 +177,9 @@ class _StatusTile extends StatelessWidget {
     return ListTile(
       leading: Icon(
         ok ? Icons.check_circle : Icons.error_outline,
-        color: ok ? Colors.green : Colors.orange,
+        color: ok
+            ? AppSemantic.success(Theme.of(context).brightness == Brightness.dark)
+            : AppSemantic.warning(Theme.of(context).brightness == Brightness.dark),
       ),
       title: Text(title),
       subtitle: Text(status),

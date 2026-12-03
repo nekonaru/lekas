@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../data/providers.dart';
 import '../../data/models.dart';
 import '../../core/date_util.dart';
+import '../../core/design_tokens.dart';
 import '../../domain/exam_coverage.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -145,7 +146,12 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       if (daysLeft != null && daysLeft < 14)
-                        const Icon(Icons.warning, color: Colors.orange),
+                        Icon(
+                          Icons.warning,
+                          color: AppSemantic.warning(
+                            Theme.of(context).brightness == Brightness.dark,
+                          ),
+                        ),
                       IconButton(
                         icon: const Icon(Icons.event_available_outlined),
                         tooltip: l10n.examPlanAction,

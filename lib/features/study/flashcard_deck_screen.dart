@@ -12,6 +12,8 @@ import 'package:uuid/uuid.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../core/components/empty_state.dart';
+import '../../core/components/motion.dart';
+import '../../core/design_tokens.dart';
 import '../../core/file_rules.dart';
 import '../../domain/card_filters.dart';
 import '../../domain/card_types.dart';
@@ -421,9 +423,11 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
                     itemBuilder: (context, index) {
                       final card = visible[index];
                       final isDue = card.dueAt <= DateTime.now().millisecondsSinceEpoch;
-                      return Material(
+                      return FadeSlideIn(
+                        index: index,
+                        child: Material(
                         color: colors.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: AppRadius.cardGeometry,
                         clipBehavior: Clip.antiAlias,
                         child: ListTile(
                           contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
@@ -457,6 +461,7 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
                               ),
                             ],
                           ),
+                        ),
                         ),
                       );
                     },

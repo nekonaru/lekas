@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/components/bulk_action_bar.dart';
 import '../../core/components/empty_state.dart';
 import '../../core/components/selection_bottom_bar.dart';
+import '../../core/components/skeleton.dart';
 import '../../core/components/undo_snackbar.dart';
 import '../../data/providers.dart';
 import '../../data/models.dart';
@@ -242,7 +243,10 @@ class _SpacesScreenState extends ConsumerState<SpacesScreen> {
               stream: repo.watchSpaces(includeArchived: true),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: SkeletonList(rows: 4),
+                  );
                 }
                 final spaces = (snapshot.data ?? const <Space>[])
                     .where(_inScope)

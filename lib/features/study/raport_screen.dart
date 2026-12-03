@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/components/animated_progress.dart';
 import '../../core/components/empty_state.dart';
-import '../../core/components/progress_ring.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
@@ -264,7 +264,7 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      ProgressRing(
+                      AnimatedProgressRing(
                         value: progress,
                         size: 56,
                         strokeWidth: 7,
@@ -297,7 +297,7 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          LinearProgressIndicator(
+                          AnimatedProgressBar(
                             value: gpaProgress(
                               current: data.gpa!,
                               target: data.gpaTarget,
