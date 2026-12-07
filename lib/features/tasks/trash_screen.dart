@@ -75,9 +75,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     );
     if (confirmed != true || !mounted) return;
     setState(_selection.clear);
-    for (final task in picked) {
-      await repo.deletePermanently(task.id);
-    }
+    await repo.deletePermanentlyAll(picked.map((task) => task.id));
   }
 
   @override

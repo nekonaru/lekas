@@ -111,6 +111,9 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
             ],
           );
 
+          // One clock read for the whole list: per-row DateTime.now() can
+          // make two rows disagree within one frame.
+          final now = DateTime.now();
           return ListView.builder(
             itemCount: exams.length,
             itemBuilder: (context, index) {
@@ -118,7 +121,7 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
               final deadline = exam.deadline != null
                   ? DateTime.fromMillisecondsSinceEpoch(exam.deadline!)
                   : null;
-              final daysLeft = deadline?.difference(DateTime.now()).inDays;
+              final daysLeft = deadline?.difference(now).inDays;
 
               return Card(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

@@ -228,12 +228,6 @@ class BackupService {
     count('habit_checks', habitChecks);
     count('simulation_results', simulations);
 
-    Future<void> putAll<D>(List<D> rows, Future<void> Function(D) write) async {
-      for (final row in rows) {
-        await write(row);
-      }
-    }
-
     await db.transaction(() async {
       if (mode == 'replace') {
         // Children first: delete everything this app owns.
@@ -270,37 +264,40 @@ class BackupService {
         await db.delete(db.semesters).go();
       }
 
-      await putAll(semesters, (row) => db.into(db.semesters).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(spaces, (row) => db.into(db.spaces).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(flashCards, (row) => db.into(db.flashCards).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(scores, (row) => db.into(db.scores).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(habits, (row) => db.into(db.habits).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(habitChecks, (row) => db.into(db.habitChecks).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(simulations, (row) => db.into(db.simulationResults).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(aliases, (row) => db.into(db.spaceAliases).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(spaceMeta, (row) => db.into(db.spaceMeta).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(tasks, (row) => db.into(db.tasks).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(subtasks, (row) => db.into(db.subtasks).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(slots, (row) => db.into(db.classSlots).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(tags, (row) => db.into(db.tags).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(taskTags, (row) => db.into(db.taskTags).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(attachments, (row) => db.into(db.attachments).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(reminders, (row) => db.into(db.reminders).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(events, (row) => db.into(db.taskEvents).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(sessions, (row) => db.into(db.focusSessions).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(templates, (row) => db.into(db.taskTemplates).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(parserPrefs, (row) => db.into(db.parserPrefs).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(settings, (row) => db.into(db.settings).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(deps, (row) => db.into(db.taskDeps).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(exceptions, (row) => db.into(db.classExceptions).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(items, (row) => db.into(db.spaceItems).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(quickLinks, (row) => db.into(db.quickLinks).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(classNotes, (row) => db.into(db.classNotes).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(diagnostics, (row) => db.into(db.diagnostics).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(grades, (row) => db.into(db.gradeComponents).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(filters, (row) => db.into(db.savedFilters).insert(row, mode: InsertMode.insertOrReplace));
-      await putAll(attendance, (row) => db.into(db.attendance).insert(row, mode: InsertMode.insertOrReplace));
-
+      // One batched write per table: a large backup used to cost one
+      // round trip per row.
+      await db.batch((batch) {
+        batch.insertAll(db.semesters, semesters, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.spaces, spaces, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.flashCards, flashCards, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.scores, scores, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.habits, habits, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.habitChecks, habitChecks, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.simulationResults, simulations, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.spaceAliases, aliases, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.spaceMeta, spaceMeta, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.tasks, tasks, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.subtasks, subtasks, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.classSlots, slots, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.tags, tags, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.taskTags, taskTags, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.attachments, attachments, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.reminders, reminders, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.taskEvents, events, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.focusSessions, sessions, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.taskTemplates, templates, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.parserPrefs, parserPrefs, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.settings, settings, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.taskDeps, deps, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.classExceptions, exceptions, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.spaceItems, items, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.quickLinks, quickLinks, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.classNotes, classNotes, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.diagnostics, diagnostics, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.gradeComponents, grades, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.savedFilters, filters, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.attendance, attendance, mode: InsertMode.insertOrReplace);
+      });
       // A backup written before schema 5 carries no semesters, and a replace
       // import wipes them: give the imported rows a home anyway, so no
       // space is left pointing at nothing.

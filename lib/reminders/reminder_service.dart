@@ -824,16 +824,20 @@ class ReminderService {
 
     // The id counter travels with the inserts: a crash in between would
     // hand the same notification id to two different reminders later.
-    await _ref.read(appDatabaseProvider).transaction(() async {
-      for (final id in dropRows) {
-        await reminderRepository.deleteReminder(id);
-      }
-      for (final row in updateRows) {
-        await reminderRepository.updateReminder(row);
-      }
-      for (final row in insertRows) {
-        await reminderRepository.insertReminder(row);
-      }
+    // One batch instead of a round trip per row.
+    final db = _ref.read(appDatabaseProvider);
+    await db.transaction(() async {
+      await db.batch((batch) {
+        for (final id in dropRows) {
+          batch.deleteWhere(db.reminders, (row) => row.id.equals(id));
+        }
+        for (final row in updateRows) {
+          batch.update(db.reminders, row);
+        }
+        for (final row in insertRows) {
+          batch.insert(db.reminders, row);
+        }
+      });
       if (allocated) await settings.set('notif_id_seq', '$nextId');
     });
 
@@ -940,16 +944,19 @@ class ReminderService {
       }
     }
 
-    await _ref.read(appDatabaseProvider).transaction(() async {
-      for (final id in dropRows) {
-        await repository.deleteReminder(id);
-      }
-      for (final row in updateRows) {
-        await repository.updateReminder(row);
-      }
-      for (final row in insertRows) {
-        await repository.insertReminder(row);
-      }
+    final db = _ref.read(appDatabaseProvider);
+    await db.transaction(() async {
+      await db.batch((batch) {
+        for (final id in dropRows) {
+          batch.deleteWhere(db.reminders, (row) => row.id.equals(id));
+        }
+        for (final row in updateRows) {
+          batch.update(db.reminders, row);
+        }
+        for (final row in insertRows) {
+          batch.insert(db.reminders, row);
+        }
+      });
       if (allocated) await settings.set('notif_id_seq', '$nextId');
     });
 

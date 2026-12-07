@@ -365,6 +365,31 @@ class TaskRepository {
     });
   }
 
+  /// The tasks with the given ids, watched. Used where a screen resolves a
+  /// few references (dependencies) instead of loading the whole table.
+  Stream<List<Task>> watchTasksByIds(Iterable<String> ids) {
+    final sorted = ids.toSet().toList()..sort();
+    return _watch('byIds:${sorted.join(',')}', () {
+      return (db.select(db.tasks)..where((t) => t.id.isIn(sorted))).watch();
+    });
+  }
+
+  /// Tasks whose deadline falls in [start, end), sorted by deadline. The day
+  /// screen needs one day, not the whole table.
+  Stream<List<Task>> watchTasksBetween(DateTime start, DateTime end) {
+    final from = start.millisecondsSinceEpoch;
+    final to = end.millisecondsSinceEpoch;
+    return _watch('between:$from:$to', () {
+      return (db.select(db.tasks)
+            ..where((t) =>
+                t.deletedAt.isNull() &
+                t.deadline.isBiggerOrEqualValue(from) &
+                t.deadline.isSmallerThanValue(to))
+            ..orderBy([(t) => OrderingTerm.asc(t.deadline)]))
+          .watch();
+    });
+  }
+
   /// How many rows sit in the trash, counted in SQL for the drawer badge.
   Stream<int> watchTrashCount() {
     return _watch('trash-count', () {
@@ -392,33 +417,39 @@ class TaskRepository {
   /// The schema sets no `ON DELETE CASCADE`, so every child row has to go
   /// here or it is left behind as an orphan that still joins against a task
   /// that no longer exists.
-  Future<void> deletePermanently(String id) async {
+  Future<void> deletePermanently(String id) => deletePermanentlyAll([id]);
+
+  /// The bulk form of [deletePermanently]: one query for the alarms and one
+  /// transaction for the whole selection, instead of one of each per task.
+  Future<void> deletePermanentlyAll(Iterable<String> ids) async {
+    final list = ids.toSet().toList();
+    if (list.isEmpty) return;
     // The row deletion hides the reminders from the reconciler, so cancel
     // their plugin alarms here before the rows disappear.
     final alarmIds = (await (db.select(db.reminders)
-          ..where((t) => t.taskId.equals(id)))
+          ..where((t) => t.taskId.isIn(list)))
         .get())
         .map((row) => row.notifId)
         .toList();
     await db.transaction(() async {
-      await (db.delete(db.subtasks)..where((t) => t.taskId.equals(id))).go();
-      await (db.delete(db.taskTags)..where((t) => t.taskId.equals(id))).go();
-      await (db.delete(db.attachments)..where((t) => t.taskId.equals(id))).go();
-      await (db.delete(db.reminders)..where((t) => t.taskId.equals(id))).go();
-      await (db.delete(db.taskEvents)..where((t) => t.taskId.equals(id))).go();
-      await (db.delete(db.focusSessions)..where((t) => t.taskId.equals(id))).go();
+      await (db.delete(db.subtasks)..where((t) => t.taskId.isIn(list))).go();
+      await (db.delete(db.taskTags)..where((t) => t.taskId.isIn(list))).go();
+      await (db.delete(db.attachments)..where((t) => t.taskId.isIn(list))).go();
+      await (db.delete(db.reminders)..where((t) => t.taskId.isIn(list))).go();
+      await (db.delete(db.taskEvents)..where((t) => t.taskId.isIn(list))).go();
+      await (db.delete(db.focusSessions)..where((t) => t.taskId.isIn(list))).go();
       await (db.delete(db.taskDeps)
-            ..where((t) => t.taskId.equals(id) | t.dependsOn.equals(id)))
+            ..where((t) => t.taskId.isIn(list) | t.dependsOn.isIn(list)))
           .go();
       // A group task can hold children through `parent_id`; they move to the
       // inbox instead of dangling with a dead parent.
-      await (db.update(db.tasks)..where((t) => t.parentId.equals(id))).write(
+      await (db.update(db.tasks)..where((t) => t.parentId.isIn(list))).write(
         const TasksCompanion(
           parentId: Value(null),
           inbox: Value(true),
         ),
       );
-      await (db.delete(db.tasks)..where((t) => t.id.equals(id))).go();
+      await (db.delete(db.tasks)..where((t) => t.id.isIn(list))).go();
     });
     // Widget tests and desktop have no notification plugin; a cancellation
     // failure there is harmless because there is no alarm to ring.

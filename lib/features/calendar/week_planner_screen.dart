@@ -70,6 +70,7 @@ class _WeekPlannerScreenState extends ConsumerState<WeekPlannerScreen> {
           if (days == null) {
             return const Center(child: CircularProgressIndicator());
           }
+          final now = DateTime.now();
           return ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: days.length,
@@ -77,7 +78,7 @@ class _WeekPlannerScreenState extends ConsumerState<WeekPlannerScreen> {
             itemBuilder: (context, index) {
               final day = days[index];
               final date = _start.add(Duration(days: index));
-              final today = DateUtil.isSameDay(date, DateTime.now());
+              final today = DateUtil.isSameDay(date, now);
               return Material(
                 color: today
                     ? colors.primaryContainer.withValues(alpha: 0.6)

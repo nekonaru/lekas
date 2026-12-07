@@ -75,17 +75,13 @@ class _DayTasksScreenState extends ConsumerState<DayTasksScreen> {
         ],
       ),
       body: StreamBuilder<List<Task>>(
-        stream: repo.watchTasks(includeInbox: true),
+        // One day queried in SQL instead of the whole table filtered here.
+        stream: repo.watchTasksBetween(
+          DateTime(widget.date.year, widget.date.month, widget.date.day),
+          DateTime(widget.date.year, widget.date.month, widget.date.day + 1),
+        ),
         builder: (context, snapshot) {
-          final tasks = (snapshot.data ?? const <Task>[])
-              .where((task) =>
-                  task.deadline != null &&
-                  DateUtil.isSameDay(
-                    DateTime.fromMillisecondsSinceEpoch(task.deadline!),
-                    widget.date,
-                  ))
-              .toList()
-            ..sort((a, b) => a.deadline!.compareTo(b.deadline!));
+          final tasks = snapshot.data ?? const <Task>[];
           _tasks = tasks;
           if (tasks.isEmpty) {
             return EmptyState(

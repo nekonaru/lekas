@@ -34,7 +34,10 @@ class _DependensiTugasScreenState extends ConsumerState<DependensiTugasScreen> {
           final deps = depSnapshot.data ?? const <TaskDep>[];
 
           return StreamBuilder<List<Task>>(
-            stream: taskRepo.watchTasks(includeInbox: true),
+            // Only the prerequisite rows this screen names, not every task.
+            stream: taskRepo.watchTasksByIds(
+              [for (final dep in deps) dep.dependsOn],
+            ),
             builder: (context, taskSnapshot) {
               if (taskSnapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());

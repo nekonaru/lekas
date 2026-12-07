@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show InsertMode;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -265,12 +266,20 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
 
     setState(() => _busy = true);
     final now = DateTime.now().millisecondsSinceEpoch;
-    final taskRepo = ref.read(taskRepositoryProvider);
+    final db = ref.read(appDatabaseProvider);
     final tagRepo = ref.read(tagRepositoryProvider);
-    var created = 0;
+    // Resolve each distinct tag once, then write every task and link in one
+    // batch: the per-row insert plus per-row tag scan made a 1000 row import
+    // thousands of isolate round trips.
+    final tagIds = <String, String>{};
+    for (final name in {for (final row in batch) ...row.tags}) {
+      tagIds[name] = (await tagRepo.ensureTag(name)).id;
+    }
+    final tasks = <Task>[];
+    final links = <TaskTag>[];
     for (final row in batch) {
       final taskId = const Uuid().v4();
-      await taskRepo.insertTask(Task(
+      tasks.add(Task(
         id: taskId,
         spaceId: row.spaceId,
         title: row.title,
@@ -287,11 +296,20 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
         updatedAt: now,
         completedAt: row.done ? now : null,
       ));
-      if (row.tags.isNotEmpty) {
-        await tagRepo.setTaskTags(taskId, row.tags);
+      for (final tag in row.tags) {
+        links.add(TaskTag(taskId: taskId, tagId: tagIds[tag]!));
       }
-      created += 1;
     }
+    await db.batch((batchWriter) {
+      batchWriter.insertAll(db.tasks, tasks);
+      batchWriter.insertAll(
+        db.taskTags,
+        links,
+        mode: InsertMode.insertOrIgnore,
+      );
+    });
+    await tagRepo.pruneEmptyTags();
+    final created = tasks.length;
     if (!mounted) return;
     setState(() => _busy = false);
     messenger.showSnackBar(SnackBar(content: Text(l10n.csvImported(created))));

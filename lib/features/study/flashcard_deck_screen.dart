@@ -435,7 +435,7 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final card = visible[index];
-                      final isDue = card.dueAt <= DateTime.now().millisecondsSinceEpoch;
+                      final isDue = card.dueAt <= now;
                       return FadeSlideIn(
                         index: index,
                         child: Material(
