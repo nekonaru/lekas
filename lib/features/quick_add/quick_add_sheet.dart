@@ -107,28 +107,30 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   }
 
   Future<void> _load() async {
+    // Repositories are captured before the first await: touching ref after
+    // an await can run after the sheet was closed (StateError in Riverpod).
     final repository = ref.read(spaceRepositoryProvider);
+    final taskRepository = ref.read(taskRepositoryProvider);
+    final subtaskRepository = ref.read(subtaskRepositoryProvider);
     final spaces = await repository.getSpaces();
-    final loaded = <Map<String, String>>[];
-    for (final space in spaces) {
-      final aliases = await repository.getAliases(space.id);
-      loaded.add({
-        'id': space.id,
-        'name': space.name,
-        'code': space.code ?? '',
-        'aliases': aliases.join(','),
-      });
-    }
+    final aliasesBySpace = await repository.getAllAliases();
+    final loaded = <Map<String, String>>[
+      for (final space in spaces)
+        {
+          'id': space.id,
+          'name': space.name,
+          'code': space.code ?? '',
+          'aliases': (aliasesBySpace[space.id] ?? const <String>[]).join(','),
+        },
+    ];
     // Design section 7.16: the chip is only offered when the newest task
     // actually carries a space, a type or a deadline time to copy.
-    final latest = await ref.read(taskRepositoryProvider).getLatestTask();
+    final latest = await taskRepository.getLatestTask();
     // Design section 7.16: old tasks that carry subtasks or an estimate,
     // the raw material of the "saran dari riwayat" chip, read once here
     // instead of on every keystroke.
-    final historyTasks =
-        await ref.read(taskRepositoryProvider).getTasks(includeInbox: true);
-    final subtaskTitles =
-        await ref.read(subtaskRepositoryProvider).getSubtaskTitlesByTask();
+    final historyTasks = await taskRepository.getTasks(includeInbox: true);
+    final subtaskTitles = await subtaskRepository.getSubtaskTitlesByTask();
     final history = <_HistoryTask>[];
     for (final task in historyTasks) {
       final subtasks = subtaskTitles[task.id] ?? const <String>[];

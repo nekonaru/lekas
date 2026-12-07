@@ -19,16 +19,21 @@ void main() {
   // warning about multiple databases does not apply here.
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  /// The channels of the app and of the notifications plugin.
+  /// The channels of the app and of the notifications plugin. The time zone
+  /// is answered on `lekas/platform`, the only native channel that exists.
   const channels = <String>[
     'dexterous.com/flutter/local_notifications',
-    'lekas/timezone',
     'lekas/platform',
     'lekas/boot',
   ];
 
   late int initializeCalls;
   late bool failInitialize;
+
+  /// Which channel answered `getID`. The service must ask the one native
+  /// channel that exists, `lekas/platform`; a separate `lekas/timezone` name
+  /// never had a native handler, so users outside WIB silently fell back.
+  late List<String> getIDChannels;
 
   void stub(String name) {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -41,7 +46,10 @@ void main() {
         // The plugin declares `Future<bool>`, so null would be a type error.
         return true;
       }
-      if (call.method == 'getID') return 'Asia/Jakarta';
+      if (call.method == 'getID') {
+        getIDChannels.add(name);
+        return 'Asia/Jakarta';
+      }
       return null;
     });
   }
@@ -49,6 +57,7 @@ void main() {
   setUp(() {
     initializeCalls = 0;
     failInitialize = false;
+    getIDChannels = [];
     // On a device the plugin registrant does this; in a test the platform
     // instance has to be registered by hand or every call throws.
     AndroidFlutterLocalNotificationsPlugin.registerWith();
@@ -88,6 +97,15 @@ void main() {
     await service.init();
 
     expect(initializeCalls, 1);
+  });
+
+  test('the device time zone is read from the native platform channel',
+      () async {
+    // The channel answers with the device zone; the service must apply it
+    // instead of silently keeping the Asia/Jakarta fallback.
+    final service = makeContainer().read(reminderServiceProvider);
+    await service.init();
+    expect(getIDChannels, ['lekas/platform']);
   });
 
   test('a failed init is forgotten so the next caller retries', () async {

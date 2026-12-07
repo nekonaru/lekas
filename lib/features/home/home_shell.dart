@@ -33,6 +33,7 @@ import '../semester/semester_screen.dart';
 import '../settings/settings_screen.dart';
 import '../spaces/spaces_screen.dart';
 import '../today/today_screen.dart';
+import '../../core/shell_intents.dart';
 import '../../core/theme.dart';
 import '../../core/constants.dart';
 import '../../core/components/lekas_logo.dart';
@@ -51,6 +52,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   int _i = 0;
   late final List<Widget> _pages;
 
+  @override
+  void dispose() {
+    shellIntent.removeListener(_consumeShellIntent);
+    super.dispose();
+  }
+
   /// The drawer lives inside this state's own Scaffold, and a lookup with
   /// [Scaffold.maybeOf] from this context walks above it, where there is no
   /// Scaffold to find: the old check always came back null and the drawer
@@ -61,6 +68,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   void initState() {
     super.initState();
+    // A shortcut or deep link that arrived while the shell was alive asks
+    // for one action here instead of pushing a second shell.
+    shellIntent.addListener(_consumeShellIntent);
     _pages = const [
       TodayScreen(),
       SpacesScreen(view: SpaceView.free, embedded: true),
@@ -73,6 +83,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       // only then, offer the download. Off via the settings switch.
       _maybeCheckForUpdate();
     });
+    // An intent set before the shell existed (cold start from a shortcut)
+    // is applied too, not only later changes.
+    _consumeShellIntent();
   }
 
   /// The background half of the update check: silent unless an update is
@@ -102,6 +115,28 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     } catch (_) {
       // No network, no GitHub, no permission: the check stays silent.
     }
+  }
+
+  /// Applies a pending shortcut intent once, after the next frame so the
+  /// shell is laid out before a sheet or a push needs its context.
+  void _consumeShellIntent() {
+    final intent = shellIntent.value;
+    if (intent == null) return;
+    shellIntent.value = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      switch (intent) {
+        case ShellIntent.today:
+          setState(() => _i = 0);
+        case ShellIntent.cards:
+          _push(const FlashcardsScreen());
+        case ShellIntent.quickAdd:
+          _openQuickAdd();
+      }
+    });
+    // addPostFrameCallback does not schedule a frame by itself: an intent
+    // arriving while the app is idle would otherwise wait forever.
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   /// Closes the navigation drawer when it is open, so a push does not leave

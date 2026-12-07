@@ -17,6 +17,10 @@ class GradeComponentRepository {
         .get();
   }
 
+  /// Every component in one read, for the report card.
+  Future<List<GradeComponent>> getAllGradeComponents() =>
+      db.select(db.gradeComponents).get();
+
   Future<void> insertGradeComponent(GradeComponent component) async {
     await db.into(db.gradeComponents).insert(component);
   }

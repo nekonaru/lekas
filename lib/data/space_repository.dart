@@ -148,6 +148,17 @@ class SpaceRepository {
     return rows.map((r) => r.alias).toList();
   }
 
+  /// Every alias grouped by space in one read, so screens that build a
+  /// parser for all spaces do not run one query per space.
+  Future<Map<String, List<String>>> getAllAliases() async {
+    final rows = await db.select(db.spaceAliases).get();
+    final grouped = <String, List<String>>{};
+    for (final row in rows) {
+      (grouped[row.spaceId] ??= <String>[]).add(row.alias);
+    }
+    return grouped;
+  }
+
   /// Attendance settings of one course (design section 5.19): planned
   /// meetings, absence limit in percent, how izin and sick days count and
   /// whether the prompt after class is on.

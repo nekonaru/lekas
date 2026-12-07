@@ -63,11 +63,11 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       // The stream keeps the rows in step with writes, so bulk actions and
       // their undo both refresh the list without a spinner flash.
       body: StreamBuilder<List<Task>>(
-        stream: repo.watchTasks(includeInbox: true),
+        // Filtered in SQL: watching every task just to keep the inbox ones
+        // shipped notes and source text of the whole table on each write.
+        stream: repo.watchInbox(),
         builder: (context, snapshot) {
-          var tasks = (snapshot.data ?? const <Task>[])
-              .where((t) => t.inbox)
-              .toList();
+          final tasks = snapshot.data ?? const <Task>[];
           _tasks = tasks;
 
           if (tasks.isEmpty) {

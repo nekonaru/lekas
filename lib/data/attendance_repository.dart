@@ -96,6 +96,19 @@ class AttendanceRepository {
     );
   }
 
+  /// Every live record in one read, grouped by course, for screens that
+  /// summarize all courses at once.
+  Future<Map<String, List<AttendanceData>>> recordsBySpace() async {
+    final records = await (db.select(db.attendance)
+          ..where((t) => t.deletedAt.isNull()))
+        .get();
+    final grouped = <String, List<AttendanceData>>{};
+    for (final record in records) {
+      (grouped[record.spaceId] ??= <AttendanceData>[]).add(record);
+    }
+    return grouped;
+  }
+
   /// The quota numbers of one course (design section 5.19).
   Future<AttendanceSummary> summaryFor(Space space) async {
     final records = await getForSpace(space.id);
@@ -113,9 +126,25 @@ class AttendanceRepository {
     final spaces = await (db.select(db.spaces)
           ..where((t) => t.deletedAt.isNull() & t.archived.equals(false)))
         .get();
+    if (spaces.isEmpty) return const [];
+    // One read of every live record, grouped in memory: the reminder sync
+    // runs this after every task write, so a query per course would turn
+    // one write into S round trips.
+    final records = await (db.select(db.attendance)
+          ..where((t) => t.deletedAt.isNull()))
+        .get();
+    final statusesBySpace = <String, List<String>>{};
+    for (final record in records) {
+      (statusesBySpace[record.spaceId] ??= <String>[]).add(record.status);
+    }
     final result = <({String spaceId, int remaining})>[];
     for (final space in spaces) {
-      final summary = await summaryFor(space);
+      final summary = summarizeAttendance(
+        totalMeetings: space.totalMeetings,
+        maxAbsentPercent: space.maxAbsentPercent,
+        excusedCountsAbsent: space.excusedCountsAbsent ?? false,
+        statuses: statusesBySpace[space.id] ?? const <String>[],
+      );
       if (summary.lastOne || summary.exhausted) {
         result.add((spaceId: space.id, remaining: summary.remaining));
       }

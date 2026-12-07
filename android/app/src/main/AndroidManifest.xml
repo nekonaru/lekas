@@ -16,6 +16,7 @@
     </queries>
 
     <application
+        android:enableOnBackInvokedCallback="true"
         android:label="Lekas"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"

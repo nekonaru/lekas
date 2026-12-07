@@ -55,10 +55,25 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
     final gradeRepo = ref.read(gradeComponentRepositoryProvider);
     final attendanceRepo = ref.read(attendanceRepositoryProvider);
 
+    // Three bulk reads instead of three queries per subject: ten subjects
+    // used to mean thirty isolate round trips before the report painted.
+    final allScores = await scoreRepo.getAllScores();
+    final allComponents = await gradeRepo.getAllGradeComponents();
+    final recordsBySpace = await attendanceRepo.recordsBySpace();
+    final scoresBySpace = <String, List<Score>>{};
+    for (final score in allScores) {
+      (scoresBySpace[score.spaceId] ??= <Score>[]).add(score);
+    }
+    final componentsBySpace = <String, List<GradeComponent>>{};
+    for (final component in allComponents) {
+      (componentsBySpace[component.spaceId] ??= <GradeComponent>[]).add(component);
+    }
+
     final rows = <_RaportRow>[];
     for (final subject in subjects) {
-      final scores = await scoreRepo.getScores(subject.id);
-      final components = await gradeRepo.getGradeComponents(subject.id);
+      final scores = scoresBySpace[subject.id] ?? const <Score>[];
+      final components =
+          componentsBySpace[subject.id] ?? const <GradeComponent>[];
       final average = isSchool
           ? averageScore(
               [
@@ -71,7 +86,15 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
               },
             )
           : double.tryParse(subject.finalGrade ?? '');
-      final attendance = await attendanceRepo.summaryFor(subject);
+      final attendance = summarizeAttendance(
+        totalMeetings: subject.totalMeetings,
+        maxAbsentPercent: subject.maxAbsentPercent,
+        excusedCountsAbsent: subject.excusedCountsAbsent ?? false,
+        statuses: [
+          for (final record in recordsBySpace[subject.id] ?? const [])
+            record.status,
+        ],
+      );
       rows.add(_RaportRow(
         subject: subject,
         average: average,

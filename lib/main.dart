@@ -13,6 +13,7 @@ import 'features/onboarding/onboarding_screen.dart';
 import 'features/onboarding/intro_splash.dart';
 import 'features/quick_add/quick_add_sheet.dart';
 import 'features/share_intake/share_intake_screen.dart';
+import 'core/shell_intents.dart';
 import 'domain/app_shortcuts.dart';
 import 'domain/deep_link.dart';
 import 'features/study/flashcards_screen.dart';
@@ -305,6 +306,23 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
             ),
           ];
         }
+        // A shortcut cold start lands on the shell, with the requested
+        // screen (cards) or action (quick add) on top.
+        final shortcut = appShortcutRoute(initial);
+        if (shortcut == AppShortcutTarget.cards) {
+          return [
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: '/'),
+              builder: (_) => const _Home(),
+            ),
+            MaterialPageRoute<void>(
+              builder: (_) => const FlashcardsScreen(),
+            ),
+          ];
+        }
+        if (shortcut == AppShortcutTarget.quickAdd) {
+          shellIntent.value = ShellIntent.quickAdd;
+        }
         return [
           MaterialPageRoute<void>(
             settings: const RouteSettings(name: '/'),
@@ -320,15 +338,22 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
             builder: (_) => TaskDetailScreen(taskId: taskId),
           );
         }
-        // App shortcuts route through the same parser (design v5.3.0).
+        // App shortcuts route through the same parser. While the shell is
+        // already running, today and quick add only ask it for an action:
+        // a transparent route is pushed and removed at once so the back
+        // stack stays exactly as it was.
         switch (appShortcutRoute(name)) {
           case AppShortcutTarget.cards:
             return MaterialPageRoute<void>(
               builder: (_) => const FlashcardsScreen(),
             );
           case AppShortcutTarget.today:
-          case AppShortcutTarget.task:
+            shellIntent.value = ShellIntent.today;
+            return _ShellIntentRoute();
           case AppShortcutTarget.quickAdd:
+            shellIntent.value = ShellIntent.quickAdd;
+            return _ShellIntentRoute();
+          case AppShortcutTarget.task:
           case AppShortcutTarget.none:
             return MaterialPageRoute<void>(
               builder: (_) => const _Home(),
@@ -411,4 +436,40 @@ class _HomeState extends ConsumerState<_Home> {
       skipLoadingOnReload: true,
     );
   }
+}
+
+/// A transparent route that removes itself on the next frame. Used when a
+/// shortcut was fully handled by [shellIntent]: the navigator still needs a
+/// route to push, but the back stack must come out unchanged.
+class _ShellIntentRoute extends PageRouteBuilder<void> {
+  _ShellIntentRoute()
+      : super(
+          opaque: false,
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              const _ImmediatePop(),
+        );
+}
+
+class _ImmediatePop extends StatefulWidget {
+  const _ImmediatePop();
+
+  @override
+  State<_ImmediatePop> createState() => _ImmediatePopState();
+}
+
+class _ImmediatePopState extends State<_ImmediatePop> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final navigator = Navigator.of(context);
+      if (navigator.canPop()) navigator.pop();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

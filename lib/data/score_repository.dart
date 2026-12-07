@@ -59,4 +59,8 @@ class ScoreRepository {
           ..orderBy([(t) => OrderingTerm.desc(t.takenAt)]))
         .watch();
   }
+
+  /// Every score in one read, for the report card that needs all subjects
+  /// at once instead of one query per subject.
+  Future<List<Score>> getAllScores() => db.select(db.scores).get();
 }

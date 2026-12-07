@@ -47,6 +47,14 @@ class HabitRepository {
         .watch();
   }
 
+  /// One-shot version of [watchActiveHabits] for screens that load once.
+  Future<List<Habit>> getActiveHabits() {
+    return (db.select(db.habits)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+  }
+
   /// One habit by id, or null when it is gone or deleted.
   Future<Habit?> getHabit(String id) {
     return (db.select(db.habits)
@@ -126,4 +134,9 @@ class HabitRepository {
           ..where((t) => t.date.isBiggerOrEqualValue(from)))
         .get();
   }
+
+  /// Every check-off row in one read, for screens that draw the full
+  /// history of all habits (the habit grid). One query instead of one per
+  /// habit, which used to run again after every toggle.
+  Future<List<HabitCheck>> allChecks() => db.select(db.habitChecks).get();
 }

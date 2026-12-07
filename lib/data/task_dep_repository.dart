@@ -90,28 +90,32 @@ class TaskDepRepository {
     final waitingOn = await (db.select(db.taskDeps)
           ..where((t) => t.dependsOn.equals(completedId)))
         .get();
-    final checked = <String>{};
-    final free = <String>[];
-    for (final row in waitingOn) {
-      if (!checked.add(row.taskId)) continue;
-      final own = await (db.select(db.taskDeps)
-            ..where((t) => t.taskId.equals(row.taskId)))
-          .get();
-      var stillBlocked = false;
-      for (final dep in own) {
-        final prereq = await (db.select(db.tasks)
-              ..where((t) => t.id.equals(dep.dependsOn)))
-            .getSingleOrNull();
-        final open = prereq != null &&
-            prereq.deletedAt == null &&
-            prereq.status != 'done';
-        if (open) {
-          stillBlocked = true;
-          break;
-        }
-      }
-      if (!stillBlocked) free.add(row.taskId);
-    }
-    return free;
+    if (waitingOn.isEmpty) return const [];
+    final waitingIds = waitingOn.map((row) => row.taskId).toSet().toList();
+
+    // Two reads for the whole set instead of two per waiting task: every
+    // dependency row of the waiting tasks, and the state of every
+    // prerequisite they name.
+    final own = await (db.select(db.taskDeps)
+          ..where((t) => t.taskId.isIn(waitingIds)))
+        .get();
+    final prereqIds = own.map((row) => row.dependsOn).toSet().toList();
+    final prereqs = prereqIds.isEmpty
+        ? const <Task>[]
+        : await (db.select(db.tasks)
+              ..where((t) => t.id.isIn(prereqIds)))
+            .get();
+    final openIds = {
+      for (final prereq in prereqs)
+        if (prereq.deletedAt == null && prereq.status != 'done') prereq.id,
+    };
+    final blocked = {
+      for (final dep in own)
+        if (openIds.contains(dep.dependsOn)) dep.taskId,
+    };
+    return [
+      for (final id in waitingIds)
+        if (!blocked.contains(id)) id,
+    ];
   }
 }

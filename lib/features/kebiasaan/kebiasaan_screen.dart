@@ -150,19 +150,18 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
 
   Future<_HabitData> _load() async {
     final repo = ref.read(habitRepositoryProvider);
-    final habits = await repo.watchActiveHabits().first;
+    final habits = await repo.getActiveHabits();
+    // One read for every habit's history instead of one query per habit,
+    // repeated after every check toggle.
+    final rows = await repo.allChecks();
     final checks = <String, Set<String>>{};
     final skips = <String, Set<String>>{};
-    for (final habit in habits) {
-      final rows = await repo.allChecksOf(habit.id);
-      checks[habit.id] = {
-        for (final row in rows)
-          if (row.kind == 'check') row.date,
-      };
-      skips[habit.id] = {
-        for (final row in rows)
-          if (row.kind == 'skip') row.date,
-      };
+    for (final row in rows) {
+      if (row.kind == 'check') {
+        (checks[row.habitId] ??= <String>{}).add(row.date);
+      } else if (row.kind == 'skip') {
+        (skips[row.habitId] ??= <String>{}).add(row.date);
+      }
     }
     return _HabitData(habits, checks, skips);
   }

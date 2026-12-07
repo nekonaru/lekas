@@ -104,11 +104,16 @@ class _ShareIntakeScreenState extends ConsumerState<ShareIntakeScreen> {
   }
 
   Future<void> _prepare() async {
-    final spaces = await ref.read(spaceRepositoryProvider).getSpaces();
-    final aliases = <String, List<String>>{};
-    for (final space in spaces) {
-      aliases[space.id] = await ref.read(spaceRepositoryProvider).getAliases(space.id);
-    }
+    // Everything read from ref happens before the first await: the screen can
+    // be closed while the database reads are in flight.
+    final repository = ref.read(spaceRepositoryProvider);
+    // The active language decides which dictionary leads (design section
+    // 8.5); until the setting is loaded the parser falls back to Indonesian.
+    final language =
+        ref.read(localeProvider).valueOrNull?.languageCode ?? 'id';
+    final spaces = await repository.getSpaces();
+    // One aliases read for every space instead of one per space.
+    final aliases = await repository.getAllAliases();
     final parser = ParserService.forSpaces([
       for (final space in spaces)
         {
@@ -118,11 +123,6 @@ class _ShareIntakeScreenState extends ConsumerState<ShareIntakeScreen> {
           'aliases': aliases[space.id]?.join(',') ?? '',
         },
     ]);
-
-    // The active language decides which dictionary leads (design section
-    // 8.5); until the setting is loaded the parser falls back to Indonesian.
-    final language =
-        ref.read(localeProvider).valueOrNull?.languageCode ?? 'id';
 
     for (final text in widget.lines ?? splitShareCandidates(widget.message)) {
       final parsed = parser.parse(text, locale: language);

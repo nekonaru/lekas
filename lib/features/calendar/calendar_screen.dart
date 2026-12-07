@@ -79,6 +79,20 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   .toList()
                 ..sort((a, b) => a.startMin.compareTo(b.startMin));
 
+              // Count tasks per day once: the 42 grid cells used to filter
+              // the whole task list each, 42 passes over every rebuild.
+              final taskCountByDay = <int, int>{};
+              for (final task in tasks) {
+                final deadline = task.deadline;
+                if (deadline == null) continue;
+                final moment =
+                    DateTime.fromMillisecondsSinceEpoch(deadline);
+                final key =
+                    DateTime(moment.year, moment.month, moment.day)
+                        .millisecondsSinceEpoch;
+                taskCountByDay[key] = (taskCountByDay[key] ?? 0) + 1;
+              }
+
               return Column(
                 children: [
                   Padding(
@@ -154,15 +168,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         final isToday = DateUtil.isSameDay(date, today);
                         final isSelected =
                             DateUtil.isSameDay(date, _selectedDate);
-                        final dayTaskCount = tasks
-                            .where((t) =>
-                                t.deadline != null &&
-                                DateUtil.isSameDay(
-                                  DateTime.fromMillisecondsSinceEpoch(
-                                      t.deadline!),
-                                  date,
-                                ))
-                            .length;
+                        final dayTaskCount =
+                            taskCountByDay[date.millisecondsSinceEpoch] ?? 0;
                         final hasClass = classWeekdays.contains(date.weekday);
                         final scheme = Theme.of(context).colorScheme;
                         return DragTarget<String>(

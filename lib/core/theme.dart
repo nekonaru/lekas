@@ -137,11 +137,15 @@ class AppTheme {
           color: scheme.onSurface,
         ),
       ),
-      // One page transition everywhere, honouring reduced motion.
+      // One page transition everywhere, honouring reduced motion. Android
+      // additionally gets the system predictive back animation; other
+      // platforms use the brand fade-slide.
       pageTransitionsTheme: PageTransitionsTheme(
         builders: {
           for (final platform in TargetPlatform.values)
-            platform: const AppPageTransitionsBuilder(),
+            platform: platform == TargetPlatform.android
+                ? const PredictiveBackPageTransitionsBuilder()
+                : const AppPageTransitionsBuilder(),
         },
       ),
       cardTheme: CardThemeData(

@@ -157,14 +157,21 @@ class FlashcardRepository {
   }
 
   /// Live count of due cards for the drawer badge; the cutoff is read at
-  /// every emission so a long-lived drawer never goes stale.
-  Stream<int> watchDueCount() => _dueCountStream ??=
-      (db.select(db.flashCards)..where((t) => t.deletedAt.isNull()))
-          .watch()
-          .map((rows) => rows
-              .where((card) =>
-                  card.dueAt <= DateTime.now().millisecondsSinceEpoch)
-              .length);
+  /// every emission so a long-lived drawer never goes stale. Only the due
+  /// column crosses the isolate: watching whole rows shipped every card's
+  /// front, back and options text just to count them.
+  Stream<int> watchDueCount() {
+    final cached = _dueCountStream;
+    if (cached != null) return cached;
+    final dueAt = db.flashCards.dueAt;
+    final query = db.selectOnly(db.flashCards)
+      ..addColumns([dueAt])
+      ..where(db.flashCards.deletedAt.isNull());
+    return _dueCountStream = query.watch().map((rows) {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      return rows.where((row) => (row.read(dueAt) ?? 0) <= now).length;
+    });
+  }
 
   /// Every live card across all decks, for reports that need the whole set.
   Future<List<FlashCard>> allCards() {

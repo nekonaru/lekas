@@ -69,7 +69,11 @@ const String kChannelHabit = 'habit_channel';
 /// The optional daily nudge for flashcards waiting for review.
 const String kChannelFlashcards = 'flashcards_channel';
 
-const String _timezoneChannel = 'lekas/timezone';
+/// The native channel that answers `getID` with the device time zone. It is
+/// the same channel file, battery and URL actions use; a separate name
+/// never had a native handler, so every user outside WIB silently fell back
+/// to Asia/Jakarta and reminders fired at the wrong wall clock time.
+const String _timezoneChannel = 'lekas/platform';
 
 /// Settings key holding the screen a notification action asked for until
 /// the app can show it. The background isolate of the plugin writes it, so
