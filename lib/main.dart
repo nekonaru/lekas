@@ -52,6 +52,9 @@ final appInitProvider = FutureProvider<void>((ref) async {
   final completer = Completer<void>();
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     try {
+      // Applies the versioned settings migrations before anything reads a
+      // key, so a renamed or dropped default has one place to live.
+      await ref.read(settingsRepositoryProvider).migrateStoredSettings();
       final service = ref.watch(reminderServiceProvider);
       await service.init();
       await service.syncAll();
@@ -103,6 +106,11 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
   @override
   void initState() {
     super.initState();
+    // A launch that already knows where it is going (a deep link or a
+    // shortcut) skips the brand intro instead of showing it over the target.
+    if (WidgetsBinding.instance.platformDispatcher.defaultRouteName != '/') {
+      _introDone = true;
+    }
     WidgetsBinding.instance.addObserver(this);
     _initShareIntent();
     _initWidgetClicks();
@@ -267,6 +275,8 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
       if (route == null || route.isEmpty) return;
       await settings.set(kPendingRouteKey, '');
       if (!mounted) return;
+      // The route is about to open, so the intro cover must not hide it.
+      if (!_introDone) setState(() => _introDone = true);
       _pushNotificationRoute(route);
     } catch (error, stack) {
       // A database that fails to open must never turn the start up route

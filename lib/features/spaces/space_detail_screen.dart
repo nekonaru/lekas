@@ -25,37 +25,55 @@ class SpaceDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _SpaceDetailScreenState extends ConsumerState<SpaceDetailScreen> {
-  void _push(Widget screen) {
-    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
+  late Future<({Space? space, String? classYear})> _data;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  /// One read per visit instead of one per rebuild. Refreshed when a pushed
+  /// screen comes back, so an edit is still visible at once.
+  void _reload() {
+    _data = _load();
+  }
+
+  // The class year lives in meta; fetch it alongside the space row.
+  // A missing row should show the not-found state, not crash the tab.
+  Future<({Space? space, String? classYear})> _load() async {
+    final repo = ref.read(spaceRepositoryProvider);
+    Space? space;
+    try {
+      space = await repo.getSpace(widget.spaceId);
+    } on StateError {
+      space = null;
+    }
+    final classYear =
+        space == null ? null : await repo.getMeta(widget.spaceId, 'class_year');
+    return (space: space, classYear: classYear);
+  }
+
+  Future<void> _push(Widget screen) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
+    if (mounted) setState(_reload);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final repo = ref.watch(spaceRepositoryProvider);
 
-    // The class year lives in meta; fetch it alongside the space row.
-    // A missing row should show the not-found state, not crash the tab.
-    Future<List<Object?>> fetch() async {
-      Space? space;
-      try {
-        space = await repo.getSpace(widget.spaceId);
-      } on StateError {
-        space = null;
-      }
-      final classYear =
-          space == null ? null : await repo.getMeta(widget.spaceId, 'class_year');
-      return [space, classYear];
-    }
-
-    return FutureBuilder<List<Object?>>(
-      future: fetch(),
+    return FutureBuilder<({Space? space, String? classYear})>(
+      future: _data,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        final space = snapshot.data?[0] as Space?;
-        final classYear = snapshot.data?[1] as String?;
+        final space = snapshot.data?.space;
+        final classYear = snapshot.data?.classYear;
         if (space == null) {
           return Scaffold(
             appBar: AppBar(title: Text(l10n.spacesTitle)),

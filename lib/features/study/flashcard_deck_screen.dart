@@ -24,7 +24,7 @@ import 'flashcard_review_screen.dart';
 
 /// Images copied into app storage are capped so one card cannot bloat a
 /// backup. Five megabytes is enough for a photo of a page or a diagram.
-const int maxCardImageBytes = 5 * 1024 * 1024;
+const int maxCardImageBytes = AppComponent.maxImageBytes;
 
 /// One deck: the review call to action on top, the cards below, edit and
 /// delete per row. The subject name comes from the spaces table.
