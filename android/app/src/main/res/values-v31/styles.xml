@@ -7,7 +7,8 @@
         <item name="android:windowSplashScreenBackground">#6366F1</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="android:windowSplashScreenIconBackgroundColor">#6366F1</item>
-        <item name="android:postSplashScreenTheme">@style/NormalTheme</item>
+        <!-- The activity switches to NormalTheme through the Flutter
+             meta-data, so no SplashScreen compat attribute is needed. -->
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
