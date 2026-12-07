@@ -2956,4 +2956,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get slotDeletedUndo => 'Class period removed';
+
+  @override
+  String get reviewLeaveTitle => 'Leave this review?';
+
+  @override
+  String get reviewLeaveBody =>
+      'Your graded progress in this session will be lost.';
+
+  @override
+  String get leaveLabel => 'Leave';
 }

@@ -67,6 +67,12 @@
             <meta-data
                 android:name="flutter_deeplinking_enabled"
                 android:value="true"/>
+
+            <!-- Hands the window from LaunchTheme to NormalTheme after the
+                 first Flutter frame instead of leaving the launch theme on. -->
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme"/>
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts"/>

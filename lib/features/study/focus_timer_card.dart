@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import '../../domain/focus.dart';
 import '../../l10n/app_localizations.dart';
 
 /// The Pomodoro-style focus timer that finally records focus sessions
@@ -22,7 +23,8 @@ class FocusTimerCard extends ConsumerStatefulWidget {
   ConsumerState<FocusTimerCard> createState() => _FocusTimerCardState();
 }
 
-class _FocusTimerCardState extends ConsumerState<FocusTimerCard> {
+class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
+    with WidgetsBindingObserver {
   int _workMinutes = 25;
   int _breakMinutes = 5;
   Timer? _ticker;
@@ -31,22 +33,94 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard> {
   bool _onBreak = false;
   DateTime? _startedAt;
 
+  /// Wall-clock end of the running phase. The display is derived from it, so
+  /// a ticker throttled in the background never makes the timer drift.
+  DateTime? _phaseEndsAt;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadSettings();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _running) {
+      _syncFromClock();
+    } else if (state == AppLifecycleState.paused) {
+      _saveDraft();
+    }
+  }
+
+  /// Re-reads the phase from the clock: completes it when the time already
+  /// ran out while the app was away.
+  void _syncFromClock() {
+    final left = _remainingFromClock();
+    if (left <= 0) {
+      _ticker?.cancel();
+      _complete();
+      return;
+    }
+    if (mounted) setState(() => _remainingSeconds = left);
+  }
+
+  int _remainingFromClock() {
+    final end = _phaseEndsAt;
+    if (end == null) return _remainingSeconds;
+    return secondsLeft(endsAt: end, now: DateTime.now());
+  }
+
+  /// Persists the running phase so a process kill does not lose it. Best
+  /// effort: a failed write only costs the restore.
+  Future<void> _saveDraft() async {
+    final settings = ref.read(settingsRepositoryProvider);
+    if (!_running) {
+      await settings.set('focus_draft', '');
+      return;
+    }
+    final end = _phaseEndsAt;
+    if (end == null || widget.focusTaskId == null) return;
+    await settings.set(
+      'focus_draft',
+      '${widget.focusTaskId}|${_onBreak ? 1 : 0}|'
+          '${_startedAt?.millisecondsSinceEpoch ?? 0}|'
+          '${end.millisecondsSinceEpoch}',
+    );
   }
 
   Future<void> _loadSettings() async {
     final settings = ref.read(settingsRepositoryProvider);
     final work = int.tryParse(await settings.get('focus_work_minutes') ?? '');
     final rest = int.tryParse(await settings.get('focus_break_minutes') ?? '');
+    final draft = await settings.get('focus_draft');
     if (!mounted) return;
+    var restored = false;
     setState(() {
       _workMinutes = (work ?? 25).clamp(5, 120);
       _breakMinutes = (rest ?? 5).clamp(1, 60);
       if (!_running) _remainingSeconds = _workMinutes * 60;
+      // A phase saved before a process kill resumes where it was, but only
+      // for the same focus task and only while it has time left.
+      final parts = draft == null ? const <String>[] : draft.split('|');
+      if (parts.length == 4 && parts[0] == widget.focusTaskId) {
+        final endsAt = int.tryParse(parts[3]);
+        final startedAt = int.tryParse(parts[2]);
+        if (endsAt != null &&
+            endsAt > DateTime.now().millisecondsSinceEpoch) {
+          _onBreak = parts[1] == '1';
+          _startedAt = startedAt == null || startedAt == 0
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(startedAt);
+          _phaseEndsAt = DateTime.fromMillisecondsSinceEpoch(endsAt);
+          _remainingSeconds =
+              secondsLeft(endsAt: _phaseEndsAt!, now: DateTime.now());
+          _running = true;
+          restored = true;
+        }
+      }
     });
+    if (restored) _startTicker();
   }
 
   Future<void> _editSettings() async {
@@ -116,6 +190,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard> {
   @override
   void dispose() {
     _ticker?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
@@ -139,20 +214,23 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard> {
     });
   }
 
-  /// The shared one-second ticker for both focus and break phases.
+  /// The shared one-second ticker for both focus and break phases. It only
+  /// wakes the UI; the remaining time always comes from [_phaseEndsAt].
   void _startTicker() {
     _ticker?.cancel();
+    _phaseEndsAt ??= DateTime.now().add(Duration(seconds: _remainingSeconds));
     _ticker = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
         return;
       }
-      if (_remainingSeconds <= 1) {
+      final left = _remainingFromClock();
+      if (left <= 0) {
         timer.cancel();
         _complete();
         return;
       }
-      setState(() => _remainingSeconds -= 1);
+      setState(() => _remainingSeconds = left);
     });
   }
 
@@ -167,18 +245,31 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard> {
     setState(() {
       _running = true;
       _startedAt ??= DateTime.now();
+      _phaseEndsAt = DateTime.now().add(Duration(seconds: _remainingSeconds));
     });
+    HapticFeedback.selectionClick();
     _startTicker();
   }
 
   void _resume() {
-    setState(() => _running = true);
+    setState(() {
+      _running = true;
+      _phaseEndsAt = DateTime.now().add(Duration(seconds: _remainingSeconds));
+    });
+    HapticFeedback.selectionClick();
     _startTicker();
   }
 
   void _pause() {
     _ticker?.cancel();
-    setState(() => _running = false);
+    final left = _remainingFromClock();
+    setState(() {
+      _remainingSeconds = left;
+      _running = false;
+      _phaseEndsAt = null;
+    });
+    HapticFeedback.selectionClick();
+    _saveDraft();
   }
 
   void _reset() {
@@ -188,7 +279,9 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard> {
       _onBreak = false;
       _remainingSeconds = _selectedSeconds;
       _startedAt = null;
+      _phaseEndsAt = null;
     });
+    _saveDraft();
   }
 
   /// When the break ends, simply return to a fresh focus timer.
@@ -201,7 +294,9 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard> {
         _running = false;
         _remainingSeconds = _selectedSeconds;
         _startedAt = null;
+        _phaseEndsAt = null;
       });
+      _saveDraft();
       return;
     }
     final l10n = AppLocalizations.of(context)!;
@@ -226,6 +321,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard> {
       _running = true;
       _remainingSeconds = _breakSeconds;
       _startedAt = null;
+      _phaseEndsAt = DateTime.now().add(Duration(seconds: _breakSeconds));
     });
     _startTicker();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -237,7 +333,10 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard> {
     final l10n = AppLocalizations.of(context)!;
     final elapsed = _elapsedSeconds;
     _ticker?.cancel();
-    setState(() => _running = false);
+    setState(() {
+      _running = false;
+      _phaseEndsAt = null;
+    });
     if (elapsed >= 30) {
       final taskId = widget.focusTaskId;
       if (taskId != null) {
@@ -266,6 +365,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard> {
       _remainingSeconds = _selectedSeconds;
       _startedAt = null;
     });
+    _saveDraft();
   }
 
   @override

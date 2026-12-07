@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
@@ -85,6 +86,19 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
   /// Keeps the stored notification route from being pushed twice when the
   /// start up frame and the resumed event race each other.
   bool _consumingRoute = false;
+
+  /// Mirrors the lock setting from the last build so the back handler can
+  /// read it without touching ref from an observer callback.
+  bool _lockEnabled = false;
+
+  /// While the lock or the intro covers the app, the system back must not
+  /// pop a route underneath it. This observer runs before the navigator's,
+  /// so returning true consumes the event.
+  @override
+  Future<bool> didPopRoute() async {
+    if ((_lockEnabled && _locked) || !_introDone) return true;
+    return false;
+  }
 
   @override
   void initState() {
@@ -281,6 +295,8 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
     final accent = ref.watch(accentColorProvider);
     final fontScale = ref.watch(fontScaleProvider);
     final lockEnabled = ref.watch(appLockEnabledProvider).valueOrNull ?? false;
+    // Read by didPopRoute without touching ref from the observer callback.
+    _lockEnabled = lockEnabled;
     // Keeps the schedule in line with every task change.
     ref.watch(reminderSyncProvider);
     // One soft notice when a completion frees a waiting task (design 5.27).
@@ -375,21 +391,44 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
         final scale =
             MediaQuery.textScalerOf(context).scale(1.0) *
                 (fontScale.valueOrNull ?? 1.0);
-        return MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(scale)),
-          child: Stack(
-            children: [
-              child!,
-              if (lockEnabled && _locked)
-                UnlockScreen(
-                  onUnlock: () => setState(() => _locked = false),
-                ),
-              if (!_introDone)
-                IntroSplash(
-                  onDone: () => setState(() => _introDone = true),
-                ),
-            ],
+        // Edge to edge: transparent system bars, with icon brightness that
+        // matches the theme under them.
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        final overlay =
+            (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+                .copyWith(
+          statusBarColor: Colors.transparent,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness:
+              dark ? Brightness.light : Brightness.dark,
+        );
+        // The intro and the lock sit on the dark brand gradient, so their
+        // area keeps light icons whatever the app theme is.
+        const onBrand = SystemUiOverlayStyle.light;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: overlay,
+          child: MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: Stack(
+              children: [
+                child!,
+                if (lockEnabled && _locked)
+                  AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: onBrand,
+                    child: UnlockScreen(
+                      onUnlock: () => setState(() => _locked = false),
+                    ),
+                  ),
+                if (!_introDone)
+                  AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: onBrand,
+                    child: IntroSplash(
+                      onDone: () => setState(() => _introDone = true),
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       },

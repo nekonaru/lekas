@@ -994,5 +994,8 @@
   "cardDeletedUndo": "Kartu dihapus",
   "cardDeletedUndo": "Kartu dihapus",
   "habitDeletedUndo": "Kebiasaan dihapus",
-  "slotDeletedUndo": "Jadwal kelas dihapus"
+  "slotDeletedUndo": "Jadwal kelas dihapus",
+  "reviewLeaveTitle": "Keluar dari ulasan?",
+  "reviewLeaveBody": "Progres yang sudah dinilai di sesi ini akan hilang.",
+  "leaveLabel": "Keluar"
 }

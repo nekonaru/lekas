@@ -6,6 +6,24 @@ import 'package:lekas/domain/focus.dart';
 import 'package:lekas/reminders/reminder_service.dart';
 
 void main() {
+  group('focus timer clock', () {
+    test('remaining time comes from the wall clock, rounded up', () {
+      final now = DateTime(2026, 12, 8, 9);
+      expect(secondsLeft(endsAt: now.add(const Duration(seconds: 61)), now: now),
+          61);
+      expect(
+          secondsLeft(
+              endsAt: now.add(const Duration(milliseconds: 1500)), now: now),
+          2);
+    });
+
+    test('a phase that already ended reads zero, never negative', () {
+      final now = DateTime(2026, 12, 8, 9);
+      expect(secondsLeft(endsAt: now.subtract(const Duration(minutes: 5)), now: now),
+          0);
+    });
+  });
+
   group('focus of the day (design section 5.24)', () {
     test('a pick belongs to exactly one local day', () {
       final monday = DateTime(2026, 10, 26, 9, 30);

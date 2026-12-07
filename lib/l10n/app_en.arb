@@ -994,5 +994,8 @@
   "cardDeletedUndo": "Card removed",
   "cardDeletedUndo": "Card removed",
   "habitDeletedUndo": "Habit removed",
-  "slotDeletedUndo": "Class period removed"
+  "slotDeletedUndo": "Class period removed",
+  "reviewLeaveTitle": "Leave this review?",
+  "reviewLeaveBody": "Your graded progress in this session will be lost.",
+  "leaveLabel": "Leave"
 }

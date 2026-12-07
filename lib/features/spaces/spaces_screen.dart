@@ -190,17 +190,14 @@ class _SpacesScreenState extends ConsumerState<SpacesScreen> {
       // The stream keeps the rows in drag order from the table, so a
       // reorder writes the order and the list follows; it also means a
       // rename or archive anywhere else shows up at once.
-      body: StreamBuilder<List<Task>>(
-        stream: ref.watch(taskRepositoryProvider).watchTasks(
-          includeInbox: true,
-        ),
+      body: StreamBuilder<({Map<String, int> bySpace, int inbox})>(
+        // Counts come from SQL, not from every task row.
+        stream: ref.watch(taskRepositoryProvider).watchOpenCounts(),
         builder: (context, tasksSnapshot) {
-          _openCounts.clear();
-          for (final task in tasksSnapshot.data ?? const <Task>[]) {
-            final sid = task.spaceId;
-            if (sid == null || task.status == 'done') continue;
-            _openCounts[sid] = (_openCounts[sid] ?? 0) + 1;
-          }
+          _openCounts
+            ..clear()
+            ..addAll(tasksSnapshot.data?.bySpace ?? const {});
+          final inboxCount = tasksSnapshot.data?.inbox ?? 0;
           return Column(
         children: [
           Padding(
@@ -237,7 +234,7 @@ class _SpacesScreenState extends ConsumerState<SpacesScreen> {
             ),
           ),
           if (widget.view == SpaceView.free && !_showingArchive)
-            _UncategorizedRow(tasks: tasksSnapshot.data ?? const <Task>[]),
+            _UncategorizedRow(inboxCount: inboxCount),
           Expanded(
             child: StreamBuilder<List<Space>>(
               stream: repo.watchSpaces(includeArchived: true),
@@ -498,17 +495,16 @@ class _SpacesScreenState extends ConsumerState<SpacesScreen> {
 /// every category land in the inbox, so the tab surfaces them here with
 /// their open count instead of hiding them behind another screen.
 class _UncategorizedRow extends ConsumerWidget {
-  const _UncategorizedRow({required this.tasks});
+  const _UncategorizedRow({required this.inboxCount});
 
-  /// The parent's task stream already has everything; no second subscription.
-  final List<Task> tasks;
+  /// Open inbox tasks, counted in SQL by the parent's stream.
+  final int inboxCount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    final count =
-        tasks.where((task) => task.inbox && task.status != 'done').length;
+    final count = inboxCount;
     return Material(
       color: colors.surfaceContainerLow,
       child: ListTile(

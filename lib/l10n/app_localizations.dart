@@ -5389,6 +5389,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Jadwal kelas dihapus'**
   String get slotDeletedUndo;
+
+  /// No description provided for @reviewLeaveTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluar dari ulasan?'**
+  String get reviewLeaveTitle;
+
+  /// No description provided for @reviewLeaveBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Progres yang sudah dinilai di sesi ini akan hilang.'**
+  String get reviewLeaveBody;
+
+  /// No description provided for @leaveLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluar'**
+  String get leaveLabel;
 }
 
 class _AppLocalizationsDelegate

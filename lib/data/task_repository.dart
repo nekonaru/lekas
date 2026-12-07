@@ -35,10 +35,15 @@ class TaskRepository {
   /// through the waiting state (a spinner flash) for every tap in selection
   /// mode. Returning the same instance keeps a single subscription alive for
   /// as long as anyone listens.
-  final Map<String, Stream<List<Task>>> _watchCache = {};
+  final Map<String, Stream<Object>> _watchCache = {};
 
-  Stream<List<Task>> _watch(String key, Stream<List<Task>> Function() build) =>
-      _watchCache.putIfAbsent(key, build);
+  Stream<T> _watch<T extends Object>(String key, Stream<T> Function() build) {
+    final cached = _watchCache[key];
+    if (cached != null) return cached as Stream<T>;
+    final created = build();
+    _watchCache[key] = created;
+    return created;
+  }
 
   Stream<List<Task>> watchTasks({String? spaceId, bool includeInbox = false}) {
     return _watch('tasks:${spaceId ?? '*'}:$includeInbox', () {
@@ -329,6 +334,45 @@ class TaskRepository {
       return (db.select(db.tasks)
             ..where((t) => t.inbox.equals(true) & t.deletedAt.isNull()))
           .watch();
+    });
+  }
+
+  /// Open task counts per space and for the inbox, aggregated in SQL. The
+  /// spaces list only shows an int per row; watching every task shipped
+  /// notes and source text of the whole table on each write.
+  Stream<({Map<String, int> bySpace, int inbox})> watchOpenCounts() {
+    return _watch('open-counts', () {
+      final count = db.tasks.id.count();
+      final query = db.selectOnly(db.tasks)
+        ..addColumns([db.tasks.spaceId, db.tasks.inbox, count])
+        ..where(db.tasks.status.equals('done').not() &
+            db.tasks.deletedAt.isNull())
+        ..groupBy([db.tasks.spaceId, db.tasks.inbox]);
+      return query.watch().map((rows) {
+        final bySpace = <String, int>{};
+        var inbox = 0;
+        for (final row in rows) {
+          final n = row.read(count) ?? 0;
+          final spaceId = row.read(db.tasks.spaceId);
+          if (spaceId != null) {
+            bySpace[spaceId] = n;
+          } else if (row.read(db.tasks.inbox) ?? false) {
+            inbox += n;
+          }
+        }
+        return (bySpace: bySpace, inbox: inbox);
+      });
+    });
+  }
+
+  /// How many rows sit in the trash, counted in SQL for the drawer badge.
+  Stream<int> watchTrashCount() {
+    return _watch('trash-count', () {
+      final count = db.tasks.id.count();
+      final query = db.selectOnly(db.tasks)
+        ..addColumns([count])
+        ..where(db.tasks.deletedAt.isNotNull());
+      return query.watchSingle().map((row) => row.read(count) ?? 0);
     });
   }
 

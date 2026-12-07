@@ -523,7 +523,9 @@ class ReminderService {
   Future<void> _init() async {
     tz_data.initializeTimeZones();
     await _setLocalTimeZone();
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    // A monochrome small icon: Android masks it to alpha, so the launcher
+    // icon would show as a white blob in the status bar.
+    const android = AndroidInitializationSettings('ic_notification');
     await _plugin.initialize(
       const InitializationSettings(android: android),
       onDidReceiveNotificationResponse: _onForegroundResponse,

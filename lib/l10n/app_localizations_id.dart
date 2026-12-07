@@ -2958,4 +2958,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get slotDeletedUndo => 'Jadwal kelas dihapus';
+
+  @override
+  String get reviewLeaveTitle => 'Keluar dari ulasan?';
+
+  @override
+  String get reviewLeaveBody =>
+      'Progres yang sudah dinilai di sesi ini akan hilang.';
+
+  @override
+  String get leaveLabel => 'Keluar';
 }

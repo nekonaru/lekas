@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../data/models.dart';
 import '../../domain/urgency.dart';
 import '../../core/date_util.dart';
@@ -275,8 +276,10 @@ class TaskCard extends StatelessWidget {
         secondaryBackground: _swipeBackground(context, right: false),
         confirmDismiss: (direction) async {
           if (direction == DismissDirection.startToEnd) {
+            HapticFeedback.lightImpact();
             await onTaskDone?.call(task);
           } else if (direction == DismissDirection.endToStart) {
+            HapticFeedback.selectionClick();
             await onTaskSnooze?.call(task);
           }
           // The card snaps back and the list reloads with the new state.

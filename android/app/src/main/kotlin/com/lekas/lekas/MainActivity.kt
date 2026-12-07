@@ -16,4 +16,11 @@ class MainActivity : FlutterActivity() {
         super.onActivityResult(requestCode, resultCode, data)
         LekasFileChannel.onActivityResult(requestCode, resultCode, data)
     }
+
+    override fun onDestroy() {
+        // A system picker still open when the activity dies must not leave
+        // its Dart future pending forever.
+        LekasFileChannel.onActivityDestroyed()
+        super.onDestroy()
+    }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models.dart';
@@ -224,7 +225,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       l10n.settingsTitle,
     ];
 
-    return Scaffold(
+    return PopScope(
+      // Android back first returns to the Today tab, then leaves the app,
+      // the order every native tabbed app uses.
+      canPop: _i == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _i != 0) setState(() => _i = 0);
+      },
+      child: Scaffold(
       key: _scaffoldKey,
       appBar: AppBar(
         title: AnimatedSwitcher(
@@ -385,7 +393,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _i,
-        onDestinationSelected: (v) => setState(() => _i = v),
+        onDestinationSelected: (v) {
+          HapticFeedback.selectionClick();
+          setState(() => _i = v);
+        },
         destinations: labels.asMap().entries.map((e) {
           return NavigationDestination(
             icon: Icon(_icons(e.key)),
@@ -393,6 +404,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             label: e.value,
           );
         }).toList(),
+      ),
       ),
     );
   }
@@ -639,10 +651,10 @@ class _TrashTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
-    return StreamBuilder<List<Task>>(
-      stream: ref.watch(taskRepositoryProvider).watchTrash(),
+    return StreamBuilder<int>(
+      stream: ref.watch(taskRepositoryProvider).watchTrashCount(),
       builder: (context, snapshot) {
-        final count = snapshot.data?.length ?? 0;
+        final count = snapshot.data ?? 0;
         return ListTile(
           leading: Container(
             width: 40,

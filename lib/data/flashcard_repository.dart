@@ -133,22 +133,24 @@ class FlashcardRepository {
   /// when it holds cards, then one row per subject that has cards.
   Future<List<DeckSummary>> summaries() async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final cards = await (db.select(db.flashCards)
-          ..where((t) => t.deletedAt.isNull()))
+    // Counted in SQL: loading every card just to produce four ints per deck
+    // shipped all card text across the isolate on each deck list rebuild.
+    final count = db.flashCards.id.count();
+    final due = db.flashCards.dueAt
+        .count(filter: db.flashCards.dueAt.isSmallerOrEqualValue(now));
+    final rows = await (db.selectOnly(db.flashCards)
+          ..addColumns([db.flashCards.spaceId, count, due])
+          ..where(db.flashCards.deletedAt.isNull())
+          ..groupBy([db.flashCards.spaceId]))
         .get();
-    final byDeck = <String?, DeckSummary>{};
-    for (final card in cards) {
-      final key = card.spaceId;
-      final current = byDeck[key] ??
-          DeckSummary(spaceId: key, total: 0, due: 0);
-      byDeck[key] = DeckSummary(
-        spaceId: key,
-        total: current.total + 1,
-        due: current.due + (card.dueAt <= now ? 1 : 0),
-      );
-    }
-    final result = byDeck.values.toList()
-      ..sort((a, b) {
+    final result = [
+      for (final row in rows)
+        DeckSummary(
+          spaceId: row.read(db.flashCards.spaceId),
+          total: row.read(count) ?? 0,
+          due: row.read(due) ?? 0,
+        ),
+    ]..sort((a, b) {
         if (a.spaceId == null) return -1;
         if (b.spaceId == null) return 1;
         return a.spaceId!.compareTo(b.spaceId!);
@@ -209,12 +211,17 @@ class FlashcardRepository {
         ));
   }
 
-  /// Total cards per state for the stats screen.
+  /// Total cards per state for the stats screen, counted in SQL.
   Future<({int total, int due})> totals() async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final all = await (db.select(db.flashCards)..where((t) => t.deletedAt.isNull())).get();
-    final due = all.where((card) => card.dueAt <= now).length;
-    return (total: all.length, due: due);
+    final count = db.flashCards.id.count();
+    final due = db.flashCards.dueAt
+        .count(filter: db.flashCards.dueAt.isSmallerOrEqualValue(now));
+    final row = await (db.selectOnly(db.flashCards)
+          ..addColumns([count, due])
+          ..where(db.flashCards.deletedAt.isNull()))
+        .getSingle();
+    return (total: row.read(count) ?? 0, due: row.read(due) ?? 0);
   }
 
   /// Saves one finished simulation so scores can be compared over time.

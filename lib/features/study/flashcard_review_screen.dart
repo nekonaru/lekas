@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -68,6 +69,12 @@ class _FlashcardReviewScreenState
 
   Future<void> _grade(int quality) async {
     if (_grading || _index >= _queue.length) return;
+    // A wrong answer gets a firmer tap than a correct one.
+    if (quality < 3) {
+      HapticFeedback.mediumImpact();
+    } else {
+      HapticFeedback.selectionClick();
+    }
     _grading = true;
     final card = _queue[_index];
     await ref.read(flashcardRepositoryProvider).reviewCard(card, quality);
@@ -189,7 +196,32 @@ class _FlashcardReviewScreenState
     final card = _queue[_index];
     final colors = Theme.of(context).colorScheme;
 
-    return Scaffold(
+    return PopScope(
+      // Back mid-session asks before throwing the graded progress away.
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        final navigator = Navigator.of(context);
+        final leave = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(l10n.reviewLeaveTitle),
+            content: Text(l10n.reviewLeaveBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: Text(l10n.leaveLabel),
+              ),
+            ],
+          ),
+        );
+        if (leave == true) navigator.pop();
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(widget.deckName),
         bottom: PreferredSize(
@@ -327,6 +359,7 @@ class _FlashcardReviewScreenState
             ],
           ),
         ),
+      ),
       ),
     );
   }

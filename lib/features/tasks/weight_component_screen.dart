@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/providers.dart';
-import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
 class WeightComponentScreen extends ConsumerStatefulWidget {
@@ -23,6 +22,22 @@ class _WeightComponentScreenState extends ConsumerState<WeightComponentScreen> {
     for (final key in _components) {
       _controllers[key] = TextEditingController();
     }
+    _loadExisting();
+  }
+
+  /// Shows the weights already saved for this course, so saving edits them
+  /// instead of starting from blank fields.
+  Future<void> _loadExisting() async {
+    final existing = await ref
+        .read(gradeComponentRepositoryProvider)
+        .getGradeComponents(widget.spaceId);
+    if (!mounted) return;
+    setState(() {
+      for (final component in existing) {
+        _controllers[component.key]?.text =
+            component.weightPercent.toStringAsFixed(0);
+      }
+    });
   }
 
   @override
@@ -76,23 +91,24 @@ class _WeightComponentScreenState extends ConsumerState<WeightComponentScreen> {
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 final navigator = Navigator.of(context);
+                final weights = <String, double>{};
                 var total = 0.0;
                 for (final key in _components) {
                   final val = double.tryParse(_controllers[key]!.text) ?? 0;
                   total += val;
-                  await repo.insertGradeComponent(GradeComponent(
-                    spaceId: widget.spaceId,
-                    key: key,
-                    weightPercent: val,
-                  ));
+                  if (val > 0) weights[key] = val;
                 }
+                // Validate before writing: a wrong total leaves the screen
+                // open so the fields can be fixed.
                 if (total != 100) {
                   messenger.showSnackBar(
                     SnackBar(
                       content: Text(l10n.weightTotalMustBe100('$total')),
                     ),
                   );
+                  return;
                 }
+                await repo.setGradeComponents(widget.spaceId, weights);
                 navigator.pop();
               },
               child: Text(l10n.save),

@@ -131,6 +131,24 @@ public final class LekasFileChannel implements MethodChannel.MethodCallHandler {
 
     private static LekasFileChannel instance;
 
+    /**
+     * Called from the activity's onDestroy. If the activity is recreated
+     * while the system folder picker is open, the pending Dart future would
+     * otherwise never complete: answer it with an error instead.
+     */
+    public static void onActivityDestroyed() {
+        LekasFileChannel handler = instance;
+        if (handler == null) return;
+        MethodChannel.Result pending = handler.pickResult;
+        handler.pickResult = null;
+        if (pending != null) {
+            pending.error(
+                    "cancelled",
+                    "The app was recreated while the folder picker was open.",
+                    null);
+        }
+    }
+
     private void openTreePicker() {
         lastError = null;
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);

@@ -5,6 +5,15 @@ library;
 /// How many tasks may share today's focus.
 const int kMaxFocusTasks = 3;
 
+/// Seconds left in a running timer phase, rounded up and never negative.
+/// Derived from the wall clock instead of counting ticks, so a throttled
+/// timer in the background still shows the right time when the app returns.
+int secondsLeft({required DateTime endsAt, required DateTime now}) {
+  final ms = endsAt.difference(now).inMilliseconds;
+  if (ms <= 0) return 0;
+  return (ms / 1000).ceil();
+}
+
 /// Start of a local day as the milliseconds the `focus_date` column stores.
 int startOfDayMs(DateTime day) =>
     DateTime(day.year, day.month, day.day).millisecondsSinceEpoch;

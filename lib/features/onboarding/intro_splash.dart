@@ -23,13 +23,31 @@ class _IntroSplashState extends State<IntroSplash>
   late final Animation<double> _tagline;
   late final Animation<double> _exit;
 
+  bool _reducedHandled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_reducedHandled) return;
+    _reducedHandled = true;
+    // Reduced motion: no reveal, hand over on the next frame.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onDone();
+      });
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1350),
-    )..forward().then((_) => widget.onDone());
+    )..forward().then((_) {
+      if (mounted) widget.onDone();
+    });
     // Logo pops first, word second, tagline third, cover out last.
     _logo = CurvedAnimation(
       parent: _controller,
