@@ -358,14 +358,14 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
                         await ref
                             .read(habitRepositoryProvider)
                             .toggleCheck(data.habits[habitIndex].id, dayKey);
-                        _reload();
+                        if (mounted) _reload();
                       },
                       onSkip: (dayKey) async {
                         HapticFeedback.mediumImpact();
                         await ref
                             .read(habitRepositoryProvider)
                             .toggleSkip(data.habits[habitIndex].id, dayKey);
-                        _reload();
+                        if (mounted) _reload();
                       },
                       onDelete: () => _deleteHabit(data.habits[habitIndex]),
                     ),

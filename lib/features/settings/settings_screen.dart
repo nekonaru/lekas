@@ -52,12 +52,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _load() async {
+    // Futures are asked for before the first await: ref is unusable once
+    // this screen has been disposed.
     final settings = ref.read(settingsRepositoryProvider);
+    final levelFuture = ref.read(levelProvider.future);
+    final themeModeFuture = ref.read(themeModeProvider.future);
+    final accentFuture = ref.read(accentColorProvider.future);
+    final fontScaleFuture = ref.read(fontScaleProvider.future);
     final language = await settings.getLanguage();
-    final level = await ref.read(levelProvider.future);
-    final themeMode = await ref.read(themeModeProvider.future);
-    final accent = await ref.read(accentColorProvider.future);
-    final fontScale = await ref.read(fontScaleProvider.future);
+    final level = await levelFuture;
+    final themeMode = await themeModeFuture;
+    final accent = await accentFuture;
+    final fontScale = await fontScaleFuture;
     final intensity = await settings.get('reminder_intensity');
     final budget = int.tryParse(await settings.get('notification_budget') ?? '');
     final digest = await settings.get('overdue_digest_enabled');

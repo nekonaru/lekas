@@ -30,7 +30,11 @@ class _SystemHealthScreenState extends ConsumerState<SystemHealthScreen> {
   void _reload() => setState(() => _data = _load());
 
   Future<_HealthData> _load() async {
+    // Everything from ref is read before the first await, so closing the
+    // screen mid-load cannot throw.
     final db = ref.read(appDatabaseProvider);
+    final settings = ref.read(settingsRepositoryProvider);
+    final service = ref.read(reminderServiceProvider);
     final schema = await db
         .customSelect('PRAGMA user_version')
         .getSingle()
@@ -41,11 +45,9 @@ class _SystemHealthScreenState extends ConsumerState<SystemHealthScreen> {
           "AND name LIKE 'idx_%'",
         )
         .get();
-    final settings = ref.read(settingsRepositoryProvider);
     final backupAtRaw = await settings.get('last_backup_at');
     final backupAt = int.tryParse(backupAtRaw ?? '');
     final pendingRoute = await settings.get(kPendingRouteKey);
-    final service = ref.read(reminderServiceProvider);
     final notifications = await service.notificationsEnabled();
     final exactAlarm = await service.canScheduleExact();
     return _HealthData(

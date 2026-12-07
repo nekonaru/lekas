@@ -93,6 +93,9 @@ class _SearchFilterScreenState extends ConsumerState<SearchFilterScreen> {
   /// them before refreshing: reusing them would re-render the pre action
   /// list.
   void _refresh() {
+    // The bulk action can outlive the screen (a picker, a slow write), so
+    // the setState is guarded here for every caller.
+    if (!mounted) return;
     _cachedTasks = null;
     _cachedTags = null;
     setState(() {});
@@ -345,11 +348,14 @@ class _SearchFilterScreenState extends ConsumerState<SearchFilterScreen> {
         ],
       ),
     );
-    if (name == null || name.isEmpty || !mounted) return;
-    await ref.read(savedFilterRepositoryProvider).insertSavedFilter(
+    final trimmed = name?.trim() ?? '';
+    controller.dispose();
+    if (trimmed.isEmpty || !mounted) return;
+    final repository = ref.read(savedFilterRepositoryProvider);
+    await repository.insertSavedFilter(
           SavedFilter(
             id: const Uuid().v4(),
-            name: name,
+            name: trimmed,
             queryJson: encodeView(),
             sortOrder: 0,
             updatedAt: DateTime.now().millisecondsSinceEpoch,

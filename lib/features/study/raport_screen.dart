@@ -191,7 +191,7 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
     controller.dispose();
     if (saved != true || parsed == null || !mounted) return;
     await ref.read(settingsRepositoryProvider).set('gpa_target', '$parsed');
-    _reload();
+    if (mounted) _reload();
   }
 
   @override

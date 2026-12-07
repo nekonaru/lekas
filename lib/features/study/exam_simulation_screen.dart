@@ -40,11 +40,18 @@ class _ExamSimulationScreenState extends ConsumerState<ExamSimulationScreen> {
       ref.read(flashcardRepositoryProvider).simulations(spaceId: widget.spaceId);
 
   Future<void> _persist(int total) async {
-    await ref.read(flashcardRepositoryProvider).saveSimulation(
-          spaceId: widget.spaceId,
-          correct: _correct,
-          total: total,
-        );
+    final repository = ref.read(flashcardRepositoryProvider);
+    try {
+      await repository.saveSimulation(
+        spaceId: widget.spaceId,
+        correct: _correct,
+        total: total,
+      );
+    } catch (_) {
+      // A failed history write must not crash the result screen; the score
+      // is still shown, only the trend row is missing.
+      return;
+    }
     if (!mounted) return;
     setState(() => _history = _loadHistory());
   }

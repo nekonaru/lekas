@@ -34,18 +34,18 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final key = dayKeyOf(today);
-    final tasks =
-        await ref.read(taskRepositoryProvider).getTasks(includeInbox: true);
-    final sessions = await ref
-        .read(focusSessionRepositoryProvider)
+    // Repositories are captured before the first await: ref cannot be used
+    // after the screen was disposed.
+    final taskRepo = ref.read(taskRepositoryProvider);
+    final focusRepo = ref.read(focusSessionRepositoryProvider);
+    final habitRepo = ref.read(habitRepositoryProvider);
+    final tasks = await taskRepo.getTasks(includeInbox: true);
+    final sessions = await focusRepo
         .getFocusSessionsSince(today.millisecondsSinceEpoch);
-    final habits = await ref.read(habitRepositoryProvider).watchActiveHabits().first;
+    final habits = await habitRepo.getActiveHabits();
     // One query instead of one per habit: the review needs only today's rows.
-    final checks = (await ref
-            .read(habitRepositoryProvider)
-            .recentChecks(key))
-        .where((row) => row.date == key)
-        .toList();
+    final checks =
+        (await habitRepo.recentChecks(key)).where((row) => row.date == key).toList();
     final review = buildDailyReview(
       tasks: tasks,
       sessions: sessions,

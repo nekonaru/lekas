@@ -716,6 +716,7 @@ Future<bool> showFlashcardEditor(
     frontController.dispose();
     backController.dispose();
     optionsController.dispose();
+    tagsController.dispose();
   });
 
   return saved == true;

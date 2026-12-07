@@ -148,7 +148,10 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
     });
     unawaited(intent.getInitialMedia().then((media) {
       _onSharedMedia(media);
-      intent.reset();
+      return intent.reset();
+    }).catchError((Object error) {
+      // A missing platform or a broken intent must never crash start up.
+      debugPrint('share intent failed: $error');
     }));
   }
 

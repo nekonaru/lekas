@@ -26,8 +26,10 @@ class _WeekPlannerScreenState extends ConsumerState<WeekPlannerScreen> {
   }
 
   Future<List<PlannerDay>> _load() async {
-    final tasks = await ref.read(taskRepositoryProvider).getTasks(includeInbox: true);
-    final slots = await ref.read(classSlotRepositoryProvider).getAllClassSlots();
+    final taskRepo = ref.read(taskRepositoryProvider);
+    final slotRepo = ref.read(classSlotRepositoryProvider);
+    final tasks = await taskRepo.getTasks(includeInbox: true);
+    final slots = await slotRepo.getAllClassSlots();
     return buildWeek(_start, tasks, slots);
   }
 
