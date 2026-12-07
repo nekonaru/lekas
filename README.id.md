@@ -100,7 +100,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 |-------|-----------|
 | **Layar Hari Ini** | Skor urgensi dengan bagian terlambat, hari ini, menunggu, dan suatu hari nanti, plus snackbar undo; setiap kartu membawa nama kategori atau mata kuliahnya |
 | **Aksi cerdas** | Tekan lama untuk pilih banyak dan aksi massal, geser kanan untuk menyelesaikan, geser kiri untuk menunda |
-| **Mode fokus** | Maksimal tiga tugas per hari, timer fokus dan istirahat yang bisa diatur dengan jeda otomatis, dan yang tidak muat dibawa ke hari berikutnya (5.24) |
+| **Mode fokus** | Maksimal tiga tugas per hari, timer fokus dan istirahat yang bisa diatur dengan jeda otomatis yang tetap tepat saat aplikasi di background, dan yang tidak muat dibawa ke hari berikutnya (5.24) |
 | **Pelacak kebiasaan** | Kebiasaan: centang kebiasaan harian dengan grid 7 hari, hari libur tekan-lama yang menjaga streak, heatmap centangan 90 hari, pengingat harian opsional dengan jam pilihan, dan total mingguan di bagian Belajar pada drawer |
 | **Kartu belajar di Hari Ini** | Banner yang bisa ditutup muncul di Hari Ini saat kartu jatuh tempo |
 | **Saran energi** | Tugas memiliki tingkat energi ringan, sedang, atau berat; Hari Ini menyarankan tugas yang cocok dengan jam saat ini lewat banner yang bisa ditutup |
@@ -135,6 +135,8 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Pengingat lokal** | H-3, H-1, 3 jam, 30 menit, jam tenang pukul 22.00 sampai 06.00, plus ringkasan pagi, malam, dan mingguan; ujian mendapat pengingat awal H-7 |
 | **Rangkuman terlambat** | Satu notifikasi per hari pukul 09:00 yang mendaftar setiap tugas yang lewat deadline |
 | **Pemeriksa pengingat** | Layar Cek Pengingat menjalankan pemeriksaan yang sama dengan layanan pengingat saat notifikasi terasa hilang |
+| **Kesehatan sistem** | Layar read-only menampilkan versi skema, jumlah indeks, umur cadangan, status notifikasi dan alarm tepat, serta rute tertunda dari notifikasi |
+| **Zona waktu perangkat** | Pengingat dijadwalkan dalam zona waktu ponsel sendiri, dibaca dari channel native, bukan zona tetap |
 
 ### Widget
 

@@ -2,6 +2,31 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v5.1.0
+
+Rilis audit dan poles: pengingat mengikuti zona waktu ponsel, timer fokus bertahan di background, tombol back berperilaku native, dan puluhan query per baris digabung.
+
+### Fitur baru
+
+- **Kesehatan sistem.** Layar read-only menampilkan versi skema, jumlah indeks, umur cadangan, status notifikasi dan alarm tepat, serta rute tertunda dari notifikasi.
+- **Timer fokus yang bertahan.** Sisa waktu dihitung dari jam dinding, bukan hitungan tick, fase dipulihkan setelah aplikasi dimatikan, dan timer tetap tepat saat di background.
+- **Back native.** Predictive back Android, back kembali ke Hari Ini sebelum keluar aplikasi, back diblokir saat kunci atau intro menutup aplikasi, dan keluar di tengah ulasan menanyakan dulu.
+- **Deep link instan.** Peluncuran yang sudah punya tujuan melewati intro brand, dan app shortcut membuka tambah cepat, Hari Ini, atau kartu baik saat dingin maupun hangat.
+- **Tab fade-through.** Perpindahan tab memakai gerak fade dan settle Material 3.
+
+### Peningkatan
+
+- **Kerja database digabung.** N+1 dihapus di dependensi, kehadiran, rapor, kebiasaan, tambah cepat, share intake, edit massal, pencarian global, dan ruang; hitungan datang dari SQL; impor CSV, pemulihan cadangan, rekonsiliasi pengingat, dan hapus permanen menulis dalam batch.
+- **Future di-cache.** Detail tugas, jadwal kelas, detail ruang, dan pencarian menyimpan hasil bacaannya di field, tidak memulai ulang di setiap rebuild.
+- **Poles native.** Layar pembuka bermerek, ikon notifikasi monokrom, widget berhenti bangun tiap 30 menit, dan ikon system bar mengikuti tema.
+- **Async lebih aman.** Cek mounted di sekitar await, controller dibuang di setiap jalur, dan kegagalan tulis dilaporkan, bukan dibuang.
+
+### Perbaikan bug
+
+- **Waktu pengingat salah di luar WIB.** Zona waktu diminta dari channel yang tidak pernah ada, jadi semua perangkat jatuh ke Asia/Jakarta.
+- **Simpan bobot komponen.** Menyimpan dua kali melempar error karena primary key dan meninggalkan baris ganda; kini memuat bobot lama lalu menggantinya dalam satu transaksi.
+- **Pemilih folder menggantung.** Picker yang masih terbuka saat activity dibuat ulang tidak lagi meninggalkan future tanpa jawaban.
+
 ## v5.0.0
 
 Rilis desain, motion, performa, sistem, dan native: satu sistem token, animasi bersama, daftar lebih cepat, diagnostik offline, dan integrasi Android lebih dalam, semuanya tetap offline.

@@ -100,7 +100,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 |---------|-------------|
 | **Today screen** | Urgency score with overdue, today, waiting and someday sections, plus an undo snackbar; every card shows its category or course |
 | **Smart actions** | Long press for multi select and bulk actions, swipe right to finish, swipe left to postpone |
-| **Focus mode** | At most three tasks a day, an adjustable focus/break timer with an automatic break, and what did not fit carries over (5.24) |
+| **Focus mode** | At most three tasks a day, an adjustable focus/break timer with an automatic break that keeps correct time while the app is in the background, and what did not fit carries over (5.24) |
 | **Habit tracker** | Kebiasaan: check-off habits with a 7-day grid, long-press rest days that protect the streak, a 90-day check-in heatmap, an optional daily reminder with a chosen time and the weekly total in the drawer's Study section |
 | **Flashcards on Today** | A dismissible banner on Today opens the deck whenever cards are due |
 | **Energy suggestion** | Tasks carry a light, medium or heavy energy level; Today suggests a task that fits the time of day in a dismissible banner |
@@ -135,6 +135,8 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Local reminders** | H-3, H-1, 3 hours, 30 minutes, quiet hours from 22.00 to 06.00, plus morning, night and weekly summaries; exams get an early H-7 reminder |
 | **Overdue digest** | One notification a day at 09:00 listing every task that passed its deadline |
 | **Reminder checker** | The Cek Pengingat screen runs the same checks as the reminder service when a notification seems missing |
+| **System health** | A read-only screen shows the schema version, index count, backup age, notification and exact alarm state, and any route waiting from a notification |
+| **Device time zone** | Reminders are scheduled in the phone's own time zone, read from the native channel, not a fixed one |
 
 ### Widgets
 

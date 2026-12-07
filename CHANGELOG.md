@@ -2,6 +2,31 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v5.1.0
+
+The audit and polish release: reminders follow the phone's own time zone, the focus timer survives the background, back behaves natively, and dozens of per-row database reads are batched.
+
+### New features
+
+- **System health.** A read-only screen shows the schema version, index count, backup age, notification and exact alarm state, and any route waiting from a notification.
+- **Focus timer that survives.** Remaining time is derived from the clock instead of counted ticks, a phase is restored after the app is killed, and the timer keeps the right time in the background.
+- **Native back.** Android predictive back, back returns to Today before leaving the app, back is blocked while the lock or intro covers the app, and leaving a review mid-way asks first.
+- **Instant deep links.** A launch that already has a target skips the brand intro, and app shortcuts open quick add, Today or cards both cold and warm.
+- **Fade-through tabs.** Tab switches use the Material 3 fade and settle motion.
+
+### Improvements
+
+- **Batched database work.** Removed N+1 reads in dependencies, attendance, report card, habits, quick add, share intake, batch edit, global search and spaces; counts now come from SQL; CSV import, backup restore, reminder reconcile and permanent delete write in batches.
+- **Cached futures.** Task detail, class schedule, space detail and search keep their reads in fields instead of restarting them on every rebuild.
+- **Native polish.** The launch screen matches the brand, the notification small icon is monochrome, widgets stop waking every 30 minutes, and system bar icons follow the theme.
+- **Safer async.** Mounted checks around awaits, controllers disposed on every path, and failed writes reported instead of discarded.
+
+### Bug fixes
+
+- **Wrong reminder times outside WIB.** The time zone was requested from a channel that never existed, so every device fell back to Asia/Jakarta.
+- **Weight component save.** Saving twice threw on the primary key and left duplicate rows; it now loads existing weights and replaces them in one transaction.
+- **Folder picker hang.** A picker still open when the activity is recreated no longer leaves its future pending.
+
 ## v5.0.0
 
 The design, motion, performance, system and native release: one token system, shared animation, faster lists, offline diagnostics, and deeper Android integration, all still offline.
