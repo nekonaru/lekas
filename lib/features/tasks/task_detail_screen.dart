@@ -24,6 +24,25 @@ class TaskDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
+  late Future<Task> _task;
+  late Future<List<Subtask>> _subtasks;
+  late Future<List<Tag>> _tags;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  /// Re-reads the three sources. Kept in fields: a future created inside
+  /// build restarts on every setState and flashes the spinner.
+  void _reload() {
+    final repo = ref.read(taskRepositoryProvider);
+    _task = repo.getTask(widget.taskId);
+    _subtasks = ref.read(subtaskRepositoryProvider).getSubtasks(widget.taskId);
+    _tags = ref.read(tagRepositoryProvider).tagsForTask(widget.taskId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -32,7 +51,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     final subtaskRepo = ref.watch(subtaskRepositoryProvider);
 
     return FutureBuilder<Task>(
-      future: repo.getTask(widget.taskId),
+      future: _task,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -46,7 +65,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         }
 
         return FutureBuilder<List<Subtask>>(
-          future: subtaskRepo.getSubtasks(widget.taskId),
+          future: _subtasks,
           builder: (context, subtaskSnapshot) {
             if (subtaskSnapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
@@ -119,8 +138,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                             ),
                           ],
                           FutureBuilder<List<Tag>>(
-                            future:
-                                ref.read(tagRepositoryProvider).tagsForTask(task.id),
+                            future: _tags,
                             builder: (context, tagSnapshot) {
                               final tags = tagSnapshot.data ?? const <Tag>[];
                               if (tags.isEmpty) return const SizedBox.shrink();
@@ -174,7 +192,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         value: subtask.done,
                         onChanged: (v) async {
                           await subtaskRepo.toggleSubtask(subtask.id, v ?? false);
-                          if (mounted) setState(() {});
+                          if (mounted) setState(_reload);
                         },
                         secondary: const Icon(Icons.check_box),
                       );
@@ -276,7 +294,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     value: task.pinned,
                     onChanged: (value) async {
                       await repo.setPinned(task.id, value);
-                      if (mounted) setState(() {});
+                      if (mounted) setState(_reload);
                     },
                   ),
                   SwitchListTile(
@@ -288,7 +306,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         task.id,
                         value ? startOfDayMs(DateTime.now()) : null,
                       );
-                      if (mounted) setState(() {});
+                      if (mounted) setState(_reload);
                     },
                   ),
                   ListTile(
@@ -307,9 +325,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         isScrollControlled: true,
                         builder: (_) => TaskFormSheet(task: task),
                       );
-                      // The sheet saves through its own repository; rebuild
+                      // The sheet saves through its own repository; reload
                       // so the detail header and badges show the new values.
-                      if (mounted) setState(() {});
+                      if (mounted) setState(_reload);
                     },
                   ),
                   ListTile(
@@ -320,16 +338,17 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 ],
               ),
               floatingActionButton: FloatingActionButton(
-                onPressed: () {
+                onPressed: () async {
                   // markDone always writes status "done", so the restore
-                  // icon has to ask for the reopen explicitly.
+                  // icon has to ask for the reopen explicitly. The write is
+                  // awaited before leaving, so a failure never looks saved.
                   if (task.status == 'done') {
-                    repo.reopenTask(widget.taskId);
+                    await repo.reopenTask(widget.taskId);
                   } else {
-                    repo.markDone(widget.taskId,
+                    await repo.markDone(widget.taskId,
                         completedAt: DateTime.now().millisecondsSinceEpoch);
                   }
-                  Navigator.pop(context);
+                  if (context.mounted) Navigator.pop(context);
                 },
                 tooltip: task.status == 'done' ? l10n.reopenTooltip : l10n.markDoneTooltip,
                 child: Icon(
@@ -434,13 +453,14 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         ],
       ),
     );
-    if (saved != true || controller.text.isEmpty || !mounted) return;
+    final name = controller.text;
+    controller.dispose();
+    if (saved != true || name.isEmpty || !mounted) return;
     await ref.read(taskTemplateRepositoryProvider).saveFromTask(
           task,
-          controller.text,
+          name,
           [for (final subtask in subtasks) subtask.title],
         );
-    controller.dispose();
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l10n.templateSavedToast)));
@@ -476,13 +496,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
         ],
       ),
     );
-    if (saved != true || !mounted) return;
     final names = [
       for (final part in controller.text.split(',')) part.trim(),
     ];
-    await repo.setTaskTags(task.id, names);
     controller.dispose();
-    if (mounted) setState(() {});
+    if (saved != true || !mounted) return;
+    await repo.setTaskTags(task.id, names);
+    if (mounted) setState(_reload);
   }
 
   Future<void> _addSubtask(BuildContext context, String taskId, int nextOrder) async {
@@ -515,12 +535,13 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                 updatedAt: DateTime.now().millisecondsSinceEpoch,
               ));
               navigator.pop();
-              if (mounted) setState(() {});
+              if (mounted) setState(_reload);
             },
             child: Text(l10n.save),
           ),
         ],
       ),
     );
+    controller.dispose();
   }
 }

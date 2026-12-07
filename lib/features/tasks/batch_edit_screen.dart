@@ -56,16 +56,21 @@ class _BatchEditScreenState extends ConsumerState<BatchEditScreen> {
     // whole batch instead of leaving half the edit behind.
     final before = <({Task task, List<String> tags})>[];
     try {
-      for (final id in _selected) {
-        Task task;
-        try {
-          task = await repo.getTask(id);
-        } catch (_) {
-          continue;
-        }
+      // Two reads for the whole selection: the tasks, then their tags.
+      // Reading each pair inside the loop was 2 x T isolate round trips.
+      final ids = _selected.toList();
+      final allTasks = await repo.getTasks(includeInbox: true);
+      final taskById = {
+        for (final task in allTasks)
+          if (_selected.contains(task.id)) task.id: task,
+      };
+      final tagsByTask = await tagRepo.tagsForTasks(ids);
+      for (final id in ids) {
+        final task = taskById[id];
+        if (task == null) continue;
         before.add((
           task: task,
-          tags: (await tagRepo.tagsForTask(id)).map((tag) => tag.name).toList(),
+          tags: tagsByTask[id] ?? const <String>[],
         ));
         final next = task.copyWith(
           spaceId: edit.spaceId == null

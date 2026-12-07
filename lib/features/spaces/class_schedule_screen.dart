@@ -25,6 +25,20 @@ class ClassScheduleScreen extends ConsumerStatefulWidget {
 }
 
 class _ClassScheduleScreenState extends ConsumerState<ClassScheduleScreen> {
+  late Future<List<ClassSlot>> _slots;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  /// The slots are read once and re-read after a write: creating the future
+  /// inside build restarted the query on every dialog open and close.
+  void _reload() {
+    _slots = ref.read(classSlotRepositoryProvider).getAllClassSlots();
+  }
+
   String _kindLabel(AppLocalizations l10n, String kind) {
     switch (kind) {
       case 'lab':
@@ -95,7 +109,7 @@ class _ClassScheduleScreenState extends ConsumerState<ClassScheduleScreen> {
         updatedAt: now,
       ));
     }
-    if (mounted) setState(() {});
+    if (mounted) setState(_reload);
   }
 
   Future<void> _confirmDelete(ClassSlot slot) async {
@@ -134,14 +148,14 @@ class _ClassScheduleScreenState extends ConsumerState<ClassScheduleScreen> {
     final repo = ref.read(classSlotRepositoryProvider);
     await repo.deleteClassSlot(slot.id);
     if (!mounted) return;
-    setState(() {});
+    setState(_reload);
     UndoSnackbar.showOnMessenger(
       messenger,
       l10n.undo,
       l10n.slotDeletedUndo,
       () async {
         await repo.restoreClassSlot(slot.id);
-        if (mounted) setState(() {});
+        if (mounted) setState(_reload);
       },
     );
   }
@@ -150,13 +164,12 @@ class _ClassScheduleScreenState extends ConsumerState<ClassScheduleScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
-    final repo = ref.watch(classSlotRepositoryProvider);
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.classScheduleTitle)),
       body: FutureBuilder<List<ClassSlot>>(
-        future: repo.getAllClassSlots(),
+        future: _slots,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());

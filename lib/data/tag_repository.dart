@@ -94,10 +94,11 @@ class TagRepository {
   }
 
   /// Drops tags that no task carries any more, so the list stays clean.
+  /// One statement: reading every link into Dart made each call cost the
+  /// whole tag graph, which turned CSV imports quadratic.
   Future<void> pruneEmptyTags() async {
-    final used = (await db.select(db.taskTags).get())
-        .map((link) => link.tagId)
-        .toSet();
-    await (db.delete(db.tags)..where((t) => t.id.isNotIn(used))).go();
+    await db.customStatement(
+      'DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM task_tags)',
+    );
   }
 }

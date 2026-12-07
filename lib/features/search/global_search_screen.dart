@@ -37,14 +37,17 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
   }
 
   Future<_Dataset> _load() async {
-    final tasks = await ref.read(taskRepositoryProvider).getTasks(includeInbox: true);
-    final spaces = await ref.read(spaceRepositoryProvider).getSpaces();
-    final habits = await ref.read(habitRepositoryProvider).watchActiveHabits().first;
+    // Repositories are captured before the first await: the screen can be
+    // closed while the reads run.
+    final taskRepo = ref.read(taskRepositoryProvider);
+    final spaceRepo = ref.read(spaceRepositoryProvider);
+    final habitRepo = ref.read(habitRepositoryProvider);
     final cardsRepo = ref.read(flashcardRepositoryProvider);
-    final cards = <FlashCard>[
-      for (final space in spaces) ...await cardsRepo.cardsOf(space.id),
-      ...await cardsRepo.cardsOf(null),
-    ];
+    final tasks = await taskRepo.getTasks(includeInbox: true);
+    final spaces = await spaceRepo.getSpaces();
+    final habits = await habitRepo.getActiveHabits();
+    // One read for every deck instead of one per space plus the general one.
+    final cards = await cardsRepo.allCards();
     return _Dataset(tasks, spaces, habits, cards);
   }
 
@@ -72,21 +75,25 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
           final habitHits = <Habit>[];
           final spaceHits = <Space>[];
           if (query.isNotEmpty) {
+            // The lowercased haystacks are built once per data load, not on
+            // every keystroke.
             for (final task in data.tasks) {
-              if (matchesQuery('${task.title} ${task.notes ?? ''} ${task.type ?? ''}', query)) {
+              if (matchesLower(data.taskText[task.id] ?? '', query)) {
                 taskHits.add(task);
               }
             }
             for (final card in data.cards) {
-              if (matchesQuery('${card.front} ${card.back}', query)) {
+              if (matchesLower(data.cardText[card.id] ?? '', query)) {
                 cardHits.add(card);
               }
             }
             for (final habit in data.habits) {
-              if (matchesQuery(habit.name, query)) habitHits.add(habit);
+              if (matchesLower(habit.name.toLowerCase(), query)) {
+                habitHits.add(habit);
+              }
             }
             for (final space in data.spaces) {
-              if (matchesQuery('${space.name} ${space.code ?? ''}', query)) {
+              if (matchesLower(data.spaceText[space.id] ?? '', query)) {
                 spaceHits.add(space);
               }
             }
@@ -234,10 +241,27 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
 }
 
 class _Dataset {
-  const _Dataset(this.tasks, this.spaces, this.habits, this.cards);
+  _Dataset(this.tasks, this.spaces, this.habits, this.cards)
+      : taskText = {
+          for (final task in tasks)
+            task.id:
+                '${task.title} ${task.notes ?? ''} ${task.type ?? ''}'
+                    .toLowerCase(),
+        },
+        cardText = {
+          for (final card in cards)
+            card.id: '${card.front} ${card.back}'.toLowerCase(),
+        },
+        spaceText = {
+          for (final space in spaces)
+            space.id: '${space.name} ${space.code ?? ''}'.toLowerCase(),
+        };
 
   final List<Task> tasks;
   final List<Space> spaces;
   final List<Habit> habits;
   final List<FlashCard> cards;
+  final Map<String, String> taskText;
+  final Map<String, String> cardText;
+  final Map<String, String> spaceText;
 }
