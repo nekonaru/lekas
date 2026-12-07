@@ -2966,4 +2966,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaveLabel => 'Leave';
+
+  @override
+  String get undoFailed => 'Could not undo the change';
 }

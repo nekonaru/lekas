@@ -997,5 +997,6 @@
   "slotDeletedUndo": "Jadwal kelas dihapus",
   "reviewLeaveTitle": "Keluar dari ulasan?",
   "reviewLeaveBody": "Progres yang sudah dinilai di sesi ini akan hilang.",
-  "leaveLabel": "Keluar"
+  "leaveLabel": "Keluar",
+  "undoFailed": "Perubahan tidak bisa dibatalkan"
 }

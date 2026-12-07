@@ -997,5 +997,6 @@
   "slotDeletedUndo": "Class period removed",
   "reviewLeaveTitle": "Leave this review?",
   "reviewLeaveBody": "Your graded progress in this session will be lost.",
-  "leaveLabel": "Leave"
+  "leaveLabel": "Leave",
+  "undoFailed": "Could not undo the change"
 }

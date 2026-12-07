@@ -5407,6 +5407,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Keluar'**
   String get leaveLabel;
+
+  /// No description provided for @undoFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Perubahan tidak bisa dibatalkan'**
+  String get undoFailed;
 }
 
 class _AppLocalizationsDelegate

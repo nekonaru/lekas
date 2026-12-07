@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
@@ -84,7 +85,10 @@ class FlashcardRepository {
     if (imagePath != null) {
       try {
         await _deleteCardImage(imagePath);
-      } catch (_) {}
+      } catch (error) {
+        // The card is already gone; a leftover file only wastes space.
+        debugPrint('card image cleanup failed: $error');
+      }
     }
   }
 

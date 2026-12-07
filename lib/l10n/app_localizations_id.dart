@@ -2968,4 +2968,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get leaveLabel => 'Keluar';
+
+  @override
+  String get undoFailed => 'Perubahan tidak bisa dibatalkan';
 }

@@ -385,10 +385,23 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       ),
       // A short fade and slide between tabs: the swap reads as one motion
       // instead of a hard cut, and it settles fast for tests.
+      // Material 3 fade-through between tabs: the old page fades out while
+      // the new one fades in and settles from 94% scale.
       body: AnimatedSwitcher(
         duration: AppMotion.normal,
         switchInCurve: AppMotion.ease,
         switchOutCurve: AppMotion.ease,
+        transitionBuilder: (child, animation) {
+          final curved =
+              CurvedAnimation(parent: animation, curve: AppMotion.ease);
+          return FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
+              child: child,
+            ),
+          );
+        },
         child: KeyedSubtree(key: ValueKey(_i), child: _pages[_i]),
       ),
       bottomNavigationBar: NavigationBar(

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -304,10 +305,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   /// deadline is kept in the undo banner so a misdrop is one tap to fix.
   Future<void> _moveTaskToDay(String taskId, DateTime date) async {
     final repo = ref.read(taskRepositoryProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
     Task task;
     try {
       task = await repo.getTask(taskId);
-    } catch (_) {
+    } catch (error) {
+      // The task may have been deleted while its row was still on screen.
+      debugPrint('reschedule read failed: $error');
+      messenger.showSnackBar(SnackBar(content: Text(l10n.recordNotFound)));
       return;
     }
     final previous = task.deadline;
@@ -321,17 +327,23 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       deadline: Value(next.millisecondsSinceEpoch),
       updatedAt: DateTime.now().millisecondsSinceEpoch,
     ));
+    HapticFeedback.selectionClick();
     if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     UndoSnackbar.show(
       context,
       l10n.taskRescheduled(DateUtil.formatDate(next, locale)),
-      () {
-        repo.updateTask(task.copyWith(
-          deadline: Value(previous),
-          updatedAt: DateTime.now().millisecondsSinceEpoch,
-        ));
+      () async {
+        // A failed undo is reported instead of silently leaving the move.
+        try {
+          await repo.updateTask(task.copyWith(
+            deadline: Value(previous),
+            updatedAt: DateTime.now().millisecondsSinceEpoch,
+          ));
+        } catch (error) {
+          debugPrint('reschedule undo failed: $error');
+          messenger.showSnackBar(SnackBar(content: Text(l10n.undoFailed)));
+        }
       },
     );
   }
