@@ -21,6 +21,19 @@ class SavedFilterScreen extends ConsumerStatefulWidget {
 }
 
 class _SavedFilterScreenState extends ConsumerState<SavedFilterScreen> {
+  late Future<List<SavedFilter>> _filters;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  /// One read per visit instead of one per rebuild.
+  void _reload() {
+    _filters = ref.read(savedFilterRepositoryProvider).getSavedFilters();
+  }
+
   /// Decodes the saved query JSON; unknown enum values fall back to their
   /// defaults instead of throwing.
   SearchFilterScreen _decodedScreenFor(SavedFilter filter) {
@@ -91,19 +104,17 @@ class _SavedFilterScreenState extends ConsumerState<SavedFilterScreen> {
     );
     if (confirmed != true || !mounted) return;
     await ref.read(savedFilterRepositoryProvider).deleteSavedFilter(filter.id);
-    if (mounted) setState(() {});
+    if (mounted) setState(_reload);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final repo = ref.watch(savedFilterRepositoryProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.savedViewsTitle)),
       body: FutureBuilder<List<SavedFilter>>(
-        // Future memoized on the const list so rebuilds do not requery.
-        future: repo.getSavedFilters(),
+        future: _filters,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
