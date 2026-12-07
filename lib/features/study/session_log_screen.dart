@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/components/empty_state.dart';
+import '../../data/database.dart' show FocusSession;
 import '../../data/providers.dart';
 import '../../domain/focus_log.dart';
 import '../../l10n/app_localizations.dart';
@@ -62,56 +63,76 @@ class _SessionLogScreenState extends ConsumerState<SessionLogScreen> {
             0,
             (sum, day) => sum + day.minutes,
           );
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          // One flat lazy list: the log grows with every focus session, so
+          // a header and a row per session are built only when visible.
+          final entries = <Object>[
+            for (final day in data.days) ...[
+              day.key,
+              ...day.sessions,
+            ],
+          ];
+          return Column(
             children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Text(
-                  l10n.sessionLogTotal(total),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: colors.onPrimaryContainer,
-                      ),
-                ),
-              ),
-              for (final day in data.days) ...[
-                const SizedBox(height: 18),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
                   child: Text(
-                    day.key,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    l10n.sessionLogTotal(total),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: colors.primary,
+                          color: colors.onPrimaryContainer,
                         ),
                   ),
                 ),
-                const SizedBox(height: 6),
-                for (final session in day.sessions)
-                  ListTile(
-                    dense: true,
-                    leading: Icon(Icons.timer_outlined, color: colors.primary),
-                    title: Text(
-                      data.names[session.taskId] ?? l10n.sessionLogTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(
-                      timeFormat.format(
-                        DateTime.fromMillisecondsSinceEpoch(session.startedAt),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  itemCount: entries.length,
+                  itemBuilder: (context, index) {
+                    final entry = entries[index];
+                    if (entry is String) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
+                        child: Text(
+                          entry,
+                          style:
+                              Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: colors.primary,
+                                  ),
+                        ),
+                      );
+                    }
+                    final session = entry as FocusSession;
+                    return ListTile(
+                      dense: true,
+                      leading:
+                          Icon(Icons.timer_outlined, color: colors.primary),
+                      title: Text(
+                        data.names[session.taskId] ?? l10n.sessionLogTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    trailing: Text(
-                      '${session.durationSec ~/ 60}',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-              ],
+                      subtitle: Text(
+                        timeFormat.format(
+                          DateTime.fromMillisecondsSinceEpoch(
+                              session.startedAt),
+                        ),
+                      ),
+                      trailing: Text(
+                        '${session.durationSec ~/ 60}',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ],
           );
         },
