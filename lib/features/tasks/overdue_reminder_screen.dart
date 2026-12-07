@@ -14,16 +14,28 @@ class OverdueReminderScreen extends ConsumerStatefulWidget {
 }
 
 class _OverdueReminderScreenState extends ConsumerState<OverdueReminderScreen> {
+  late Future<List<Task>> _tasks;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  /// One read per visit instead of one per rebuild.
+  void _reload() {
+    _tasks = ref.read(taskRepositoryProvider).getTasks(includeInbox: false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
-    final repo = ref.watch(taskRepositoryProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.overdueTaskReminderTitle)),
       body: FutureBuilder<List<Task>>(
-        future: repo.getTasks(includeInbox: false),
+        future: _tasks,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -61,8 +73,10 @@ class _OverdueReminderScreenState extends ConsumerState<OverdueReminderScreen> {
                     children: [
                       TextButton(
                         onPressed: () async {
-                          await repo.markDone(task.id);
-                          if (mounted) setState(() {});
+                          await ref
+                              .read(taskRepositoryProvider)
+                              .markDone(task.id);
+                          if (mounted) setState(_reload);
                         },
                         child: Text(l10n.done),
                       ),
