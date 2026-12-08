@@ -209,7 +209,7 @@ class _BukuNilaiScreenState extends ConsumerState<BukuNilaiScreen> {
                 config.weights,
               );
               final averageText = weighted == null
-                  ? '–'
+                  ? '-'
                   : weighted.toStringAsFixed(weighted == weighted.roundToDouble() ? 0 : 1);
 
               return Column(

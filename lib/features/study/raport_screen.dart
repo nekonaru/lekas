@@ -269,7 +269,7 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
                         ),
                       const SizedBox(height: 6),
                       Text(
-                        _avgText(data.average) ?? '–',
+                        _avgText(data.average) ?? '-',
                         style: Theme.of(context).textTheme.displayMedium?.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,

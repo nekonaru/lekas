@@ -484,7 +484,7 @@ class _AgendaPreview extends StatelessWidget {
                                 '${DateUtil.formatTime(
                                   DateTime(2026, 1, 1, slot.startMin ~/ 60, slot.startMin % 60),
                                   locale,
-                                )}–${DateUtil.formatTime(
+                                )}-${DateUtil.formatTime(
                                   DateTime(2026, 1, 1, slot.endMin ~/ 60, slot.endMin % 60),
                                   locale,
                                 )}${slot.room == null || slot.room!.isEmpty ? '' : ' · ${slot.room}'}',

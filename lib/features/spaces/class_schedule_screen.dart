@@ -117,7 +117,7 @@ class _ClassScheduleScreenState extends ConsumerState<ClassScheduleScreen> {
     final locale = Localizations.localeOf(context).languageCode;
     final summary =
         '${_weekdayName(l10n, slot.weekday)} · '
-        '${DateUtil.formatTime(DateTime(2026, 1, 1, slot.startMin ~/ 60, slot.startMin % 60), locale)}–'
+        '${DateUtil.formatTime(DateTime(2026, 1, 1, slot.startMin ~/ 60, slot.startMin % 60), locale)}-'
         '${DateUtil.formatTime(DateTime(2026, 1, 1, slot.endMin ~/ 60, slot.endMin % 60), locale)}'
         '${slot.room == null || slot.room!.isEmpty ? '' : ' · ${slot.room}'}';
     final confirmed = await showDialog<bool>(
@@ -412,7 +412,7 @@ class _SlotCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          '$start–$end',
+                          '$start-$end',
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.1,

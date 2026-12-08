@@ -646,7 +646,7 @@ class _GoalRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final caption = progress.target <= 0
-        ? '—'
+        ? '-'
         : '${progress.current}/${progress.target}';
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),

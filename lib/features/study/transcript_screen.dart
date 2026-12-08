@@ -90,7 +90,7 @@ class _TranscriptScreenState extends ConsumerState<TranscriptScreen> {
                       const SizedBox(height: 6),
                       Text(
                         overall == null
-                            ? '–'
+                            ? '-'
                             : overall.toStringAsFixed(overall == overall.roundToDouble() ? 0 : 1),
                         style: Theme.of(context).textTheme.displayMedium?.copyWith(
                               color: colors.onPrimaryContainer,
@@ -109,7 +109,7 @@ class _TranscriptScreenState extends ConsumerState<TranscriptScreen> {
                   subtitle: Text(l10n.scoresCount(entry.subjectCount)),
                   trailing: Text(
                     entry.average == null
-                        ? '–'
+                        ? '-'
                         : entry.average!.toStringAsFixed(
                             entry.average == entry.average!.roundToDouble() ? 0 : 1),
                     style: const TextStyle(fontWeight: FontWeight.w800),

@@ -173,8 +173,8 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                                 title: Text(card.front, maxLines: 1),
                                 subtitle: Text(
                                   card.spaceId == null
-                                      ? '–'
-                                      : (nameOf[card.spaceId] ?? '–'),
+                                      ? '-'
+                                      : (nameOf[card.spaceId] ?? '-'),
                                   maxLines: 1,
                                 ),
                                 onTap: () => _push(FlashcardDeckScreen(
