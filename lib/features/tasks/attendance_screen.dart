@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/date_util.dart';
 import '../../data/models.dart';
+import '../../core/design_tokens.dart';
 import '../../data/providers.dart';
 import '../../domain/attendance.dart';
 import '../../l10n/app_localizations.dart';
@@ -265,15 +266,24 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
 
   ({IconData icon, Color color}) _statusStyle(BuildContext context, String status) {
     final colors = Theme.of(context).colorScheme;
+    // Status hues come from the semantic tokens so they stay readable in
+    // both themes instead of a fixed Material shade.
+    final dark = Theme.of(context).brightness == Brightness.dark;
     switch (status) {
       case 'present':
-        return (icon: Icons.check_circle_outline, color: Colors.green.shade600);
+        return (
+          icon: Icons.check_circle_outline,
+          color: AppSemantic.success(dark),
+        );
       case 'absent':
         return (icon: Icons.cancel_outlined, color: colors.error);
       case 'excused':
         return (icon: Icons.event_available_outlined, color: colors.primary);
       case 'sick':
-        return (icon: Icons.medical_services_outlined, color: Colors.orange.shade700);
+        return (
+          icon: Icons.medical_services_outlined,
+          color: AppSemantic.warning(dark),
+        );
       default:
         return (icon: Icons.help_outline, color: colors.onSurfaceVariant);
     }
@@ -404,9 +414,14 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (selected)
-          const Padding(
-            padding: EdgeInsets.only(right: 8),
-            child: Icon(Icons.check_circle, color: Colors.green),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Icon(
+              Icons.check_circle,
+              color: AppSemantic.success(
+                Theme.of(context).brightness == Brightness.dark,
+              ),
+            ),
           ),
         ElevatedButton(
           onPressed: () => _mark(status, statusLabel),
@@ -442,6 +457,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
           future: _summaryQuery(space),
           builder: (context, summarySnapshot) {
             final summary = summarySnapshot.data;
+            final colors = Theme.of(context).colorScheme;
             return Scaffold(
               appBar: AppBar(title: Text(l10n.attendanceTitle)),
               body: ListView(
@@ -471,10 +487,12 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                     ),
                     const SizedBox(height: 8),
                     Card(
+                      // Tinted containers keep the warning readable in
+                      // dark mode, where a fixed shade 50 is almost white.
                       color: summary.exhausted
-                          ? Colors.red.shade50
+                          ? colors.errorContainer
                           : summary.lastOne
-                              ? Colors.orange.shade50
+                              ? colors.tertiaryContainer
                               : null,
                       child: ListTile(
                         leading: Icon(
@@ -484,9 +502,9 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                                   ? Icons.warning_amber
                                   : Icons.shield_outlined,
                           color: summary.exhausted
-                              ? Colors.red
+                              ? colors.onErrorContainer
                               : summary.lastOne
-                                  ? Colors.orange
+                                  ? colors.onTertiaryContainer
                                   : null,
                         ),
                         title: Text(
