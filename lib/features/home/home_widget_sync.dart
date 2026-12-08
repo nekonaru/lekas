@@ -93,45 +93,51 @@ Future<void> syncHomeWidgets(AppDatabase db, {DateTime? now}) async {
     ],
   );
 
-  await HomeWidget.saveWidgetData<String>(
-    kWidgetTasksKey,
-    jsonEncode([
+  final flashcards = await FlashcardRepository(db).dueCardsAny();
+  final payloads = <String, String>{
+    kWidgetTasksKey: jsonEncode([
       for (final row in taskRows) _taskRowJson(row),
     ]),
-  );
-  await HomeWidget.saveWidgetData<String>(
-    kWidgetFocusKey,
-    jsonEncode([
+    kWidgetFocusKey: jsonEncode([
       for (final row in focusRows) _taskRowJson(row),
     ]),
-  );
-  await HomeWidget.saveWidgetData<String>(
-    kWidgetClassesKey,
-    jsonEncode([
+    kWidgetClassesKey: jsonEncode([
       for (final entry in classRows) _classRowJson(entry.row),
     ]),
-  );
-  final flashcards = await FlashcardRepository(db).dueCardsAny();
-  await HomeWidget.saveWidgetData<String>(
-    kWidgetCardsKey,
-    jsonEncode({
+    kWidgetCardsKey: jsonEncode({
       'count': flashcards.length,
       'caption': language == 'en' ? 'cards due' : 'kartu jatuh tempo',
     }),
-  );
-  await HomeWidget.saveWidgetData<String>(
-    kWidgetExamKey,
-    countdown == null ? '' : jsonEncode(_examJson(countdown)),
-  );
+    kWidgetExamKey: countdown == null ? '' : jsonEncode(_examJson(countdown)),
+  };
 
-  for (final provider in const [
-    kTaskWidgetProvider,
-    kClassWidgetProvider,
-    kExamWidgetProvider,
-    kFocusWidgetProvider,
-    kCardsWidgetProvider,
-  ]) {
-    await HomeWidget.updateWidget(qualifiedAndroidName: provider);
+  // Only the widgets whose payload actually changed are written and
+  // redrawn: a task edit used to redo all five platform calls, ten in total.
+  for (final entry in payloads.entries) {
+    if (_lastPayloads[entry.key] == entry.value) continue;
+    _lastPayloads[entry.key] = entry.value;
+    await HomeWidget.saveWidgetData<String>(entry.key, entry.value);
+    await HomeWidget.updateWidget(
+      qualifiedAndroidName: _providerFor(entry.key),
+    );
+  }
+}
+
+/// Last payload written in this process, per widget key.
+final Map<String, String> _lastPayloads = {};
+
+String _providerFor(String key) {
+  switch (key) {
+    case kWidgetClassesKey:
+      return kClassWidgetProvider;
+    case kWidgetExamKey:
+      return kExamWidgetProvider;
+    case kWidgetFocusKey:
+      return kFocusWidgetProvider;
+    case kWidgetCardsKey:
+      return kCardsWidgetProvider;
+    default:
+      return kTaskWidgetProvider;
   }
 }
 

@@ -152,7 +152,18 @@ class MorningNightSummaryScreen extends ConsumerWidget {
       leading: IconButton(
         icon: const Icon(Icons.radio_button_unchecked),
         tooltip: AppLocalizations.of(context)!.markLabel,
-        onPressed: () => ref.read(taskRepositoryProvider).markDone(task.id),
+        // Await the write so a failure is reported instead of vanishing;
+        // the task stream refreshes the row on success.
+        onPressed: () async {
+          final l10n = AppLocalizations.of(context)!;
+          final messenger = ScaffoldMessenger.of(context);
+          try {
+            await ref.read(taskRepositoryProvider).markDone(task.id);
+          } catch (error) {
+            debugPrint('mark done failed: $error');
+            messenger.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+          }
+        },
       ),
       title: Text(task.title),
       subtitle: Text(DateUtil.formatDateTime(

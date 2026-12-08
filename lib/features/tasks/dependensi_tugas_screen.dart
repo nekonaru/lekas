@@ -74,8 +74,20 @@ class _DependensiTugasScreenState extends ConsumerState<DependensiTugasScreen> {
                       trailing: IconButton(
                         icon: const Icon(Icons.delete_outline),
                         tooltip: l10n.deleteLabel,
-                        onPressed: () =>
-                            depRepo.deleteTaskDep(widget.taskId, dep.dependsOn),
+                        // The dependency stream refreshes on success; a
+                        // failed delete is reported instead of ignored.
+                        onPressed: () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          try {
+                            await depRepo.deleteTaskDep(
+                                widget.taskId, dep.dependsOn);
+                          } catch (error) {
+                            debugPrint('delete dependency failed: $error');
+                            messenger.showSnackBar(
+                              SnackBar(content: Text(l10n.saveFailed)),
+                            );
+                          }
+                        },
                       ),
                     ),
                 ],

@@ -79,6 +79,54 @@ class ParserService {
     required this.spaces,
   });
 
+  /// Dictionaries are constant and the locale only has two values, so the
+  /// merged maps and the extractor are built once per parser instance
+  /// instead of on every keystroke.
+  final Map<String, Object> _mergeCache = {};
+  final Map<String, TimeExtractor> _extractorCache = {};
+
+  Map<String, V> _merged<V>(
+    String kind,
+    Map<String, V> indonesian,
+    Map<String, V> english,
+    bool useIndonesian,
+  ) {
+    final key = '$kind:${useIndonesian ? 'id' : 'en'}';
+    return (_mergeCache[key] ??= _merge(indonesian, english, useIndonesian))
+        as Map<String, V>;
+  }
+
+  TimeExtractor _extractorFor(
+    bool isIndonesian,
+    Map<String, int> days,
+    Map<String, int> months,
+    Map<String, String> abbreviations,
+  ) {
+    return _extractorCache.putIfAbsent(
+      isIndonesian ? 'id' : 'en',
+      () => TimeExtractor(
+        days: days,
+        months: months,
+        abbreviations: abbreviations,
+        englishActive: !isIndonesian,
+      ),
+    );
+  }
+
+  static final Map<String, RegExp> _wordPatterns = {};
+
+  static RegExp _wordPattern(String word) {
+    final cached = _wordPatterns[word];
+    if (cached != null) return cached;
+    if (_wordPatterns.length > 512) _wordPatterns.clear();
+    return _wordPatterns[word] =
+        RegExp('\\b${RegExp.escape(word)}\\b', caseSensitive: false);
+  }
+
+  static final RegExp _spacesRun = RegExp(r'\s+');
+  static final RegExp _leadingJunk = RegExp(r'^[\s,;:\-]+');
+  static final RegExp _trailingJunk = RegExp(r'[\s,;:\-]+$');
+
   /// Builds a parser for the currently active spaces, aliases included.
   factory ParserService.forSpaces(List<Map<String, String>> spaces) {
     return ParserService(
@@ -99,16 +147,13 @@ class ParserService {
     final moment = now ?? DateTime.now();
     final isIndonesian = !locale.toLowerCase().startsWith('en');
 
-    final abbrev = _merge(idAbbrev, enAbbrev, isIndonesian);
-    final days = _merge(idDays, enDays, isIndonesian);
-    final months = _merge(idMonths, enMonths, isIndonesian);
-    final typeKeywords = _merge(idTypeKeywords, enTypeKeywords, isIndonesian);
-    final extractor = TimeExtractor(
-      days: days,
-      months: months,
-      abbreviations: abbrev,
-      englishActive: !isIndonesian,
-    );
+    final abbrev = _merged('abbrev', idAbbrev, enAbbrev, isIndonesian);
+    final days = _merged('days', idDays, enDays, isIndonesian);
+    final months = _merged('months', idMonths, enMonths, isIndonesian);
+    final typeKeywords =
+        _merged('type', idTypeKeywords, enTypeKeywords, isIndonesian);
+    final extractor =
+        _extractorFor(isIndonesian, days, months, abbrev);
 
     // Only the part of the text that can still change the result is read;
     // the notes below keep the original message untouched.
@@ -256,7 +301,7 @@ class ParserService {
   }
 
   static bool _hasWord(String text, String word) =>
-      RegExp('\\b${RegExp.escape(word)}\\b', caseSensitive: false).hasMatch(text);
+      _wordPattern(word).hasMatch(text);
 
   static bool _hasAnyWord(String text, List<String> words) =>
       words.any((word) => _hasWord(text, word));
@@ -278,14 +323,13 @@ class ParserService {
     };
   }
 
-  static String _remove(String text, String token) => text.replaceAll(
-      RegExp(r'\b' + RegExp.escape(token) + r'\b', caseSensitive: false),
-      ' ');
+  static String _remove(String text, String token) =>
+      text.replaceAll(_wordPattern(token), ' ');
 
   static String _clean(String text) {
-    var out = text.replaceAll(RegExp(r'\s+'), ' ').trim();
-    out = out.replaceAll(RegExp(r'^[\s,;:\-]+'), '');
-    out = out.replaceAll(RegExp(r'[\s,;:\-]+$'), '');
+    var out = text.replaceAll(_spacesRun, ' ').trim();
+    out = out.replaceAll(_leadingJunk, '');
+    out = out.replaceAll(_trailingJunk, '');
     return out;
   }
 }

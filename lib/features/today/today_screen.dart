@@ -97,6 +97,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
   /// review screen pops.
   int _dueCards = 0;
 
+  /// Memoized derivation of the grouped, scored task list. The task stream
+  /// hands a new list instance on every write, so identity is a safe key;
+  /// a selection tap reuses the result instead of regrouping and resorting
+  /// every task again.
+  List<Task>? _derivedFrom;
+  String? _derivedBlocked;
+  int? _derivedMinute;
+  Map<TodaySection, List<Task>>? _derivedSections;
+  Map<String, double>? _derivedScores;
+
   void _toggleSelection(String id) {
     HapticFeedback.selectionClick();
     setState(() {
@@ -521,42 +531,59 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
           _tasks = allTasks;
           final now = DateTime.now();
 
-          final Map<TodaySection, List<Task>> sections = {};
-          final scoresById = <String, double>{};
-          for (final task in allTasks) {
-            // A finished task leaves Today entirely; it lives in the task
-            // list and the completed log, not in the open workload.
-            if (task.status == 'done') continue;
-            // Design section 5.24: today's focus gets its own group, 5.9
-            // pins come next, and everything else follows the score.
-            final section = isFocusOnDay(task.focusDate, now)
-                ? TodaySection.focus
-                : task.pinned
-                ? TodaySection.pinned
-                : _classifyTask(task, now, blockedIds);
-            sections.putIfAbsent(section, () => []).add(task);
-          }
+          final blockedKey = (blockedIds.toList()..sort()).join(',');
+          final minute = now.millisecondsSinceEpoch ~/ 60000;
+          final Map<TodaySection, List<Task>> sections;
+          final Map<String, double> scoresById;
+          if (identical(allTasks, _derivedFrom) &&
+              blockedKey == _derivedBlocked &&
+              minute == _derivedMinute) {
+            sections = _derivedSections!;
+            scoresById = _derivedScores!;
+          } else {
+            sections = {};
+            scoresById = {};
+            for (final task in allTasks) {
+              // A finished task leaves Today entirely; it lives in the task
+              // list and the completed log, not in the open workload.
+              if (task.status == 'done') continue;
+              // Design section 5.24: today's focus gets its own group, 5.9
+              // pins come next, and everything else follows the score.
+              final section = isFocusOnDay(task.focusDate, now)
+                  ? TodaySection.focus
+                  : task.pinned
+                  ? TodaySection.pinned
+                  : _classifyTask(task, now, blockedIds);
+              sections.putIfAbsent(section, () => []).add(task);
+            }
 
-          sections.forEach((section, tasks) {
-            // The score only depends on the task and the current minute, so
-            // it is computed once per task, kept for the row widget, and
-            // never recomputed while the card is on screen; recomputing it
-            // inside the comparison ran it twice per pair the sort compares.
-            final scores = <String, double>{
-              for (final task in tasks)
-                task.id: urgencyScore(
-                  now: now,
-                  deadline: task.deadline != null
-                      ? DateTime.fromMillisecondsSinceEpoch(task.deadline!)
-                      : null,
-                  priority: task.priority,
-                  weightPercent: task.weightPercent,
-                  estimateMinutes: task.estimateMinutes,
-                ),
-            };
-            scoresById.addAll(scores);
-            tasks.sort((a, b) => scores[b.id]!.compareTo(scores[a.id]!));
-          });
+            sections.forEach((section, tasks) {
+              // The score only depends on the task and the current minute,
+              // so it is computed once per task, kept for the row widget,
+              // and never recomputed while the card is on screen;
+              // recomputing it inside the comparison ran it twice per pair
+              // the sort compares.
+              final scores = <String, double>{
+                for (final task in tasks)
+                  task.id: urgencyScore(
+                    now: now,
+                    deadline: task.deadline != null
+                        ? DateTime.fromMillisecondsSinceEpoch(task.deadline!)
+                        : null,
+                    priority: task.priority,
+                    weightPercent: task.weightPercent,
+                    estimateMinutes: task.estimateMinutes,
+                  ),
+              };
+              scoresById.addAll(scores);
+              tasks.sort((a, b) => scores[b.id]!.compareTo(scores[a.id]!));
+            });
+            _derivedFrom = allTasks;
+            _derivedBlocked = blockedKey;
+            _derivedMinute = minute;
+            _derivedSections = sections;
+            _derivedScores = scoresById;
+          }
 
           if (allTasks.isEmpty) {
             final warning = _warningCard(l10n, allTasks, now);

@@ -299,17 +299,28 @@ class _ShareIntakeScreenState extends ConsumerState<ShareIntakeScreen> {
       appBar: AppBar(title: Text(l10n.shareIntakeTitle)),
       body: !_ready
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          // A shared chat dump can become hundreds of candidates, so the
+          // rows are built lazily instead of all up front.
+          : ListView.builder(
               padding: const EdgeInsets.all(16),
-              children: [
-                Text(l10n.shareIntakeHint,
-                    style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 12),
-                if (_candidates.isEmpty)
-                  Text(l10n.shareNoCandidates),
-                for (var i = 0; i < _candidates.length; i++)
-                  _buildCandidate(l10n, i),
-              ],
+              itemCount: _candidates.length + 2,
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return Text(
+                    l10n.shareIntakeHint,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  );
+                }
+                if (index == 1) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: _candidates.isEmpty
+                        ? Text(l10n.shareNoCandidates)
+                        : const SizedBox.shrink(),
+                  );
+                }
+                return _buildCandidate(l10n, index - 2);
+              },
             ),
       bottomNavigationBar: SafeArea(
         child: Padding(

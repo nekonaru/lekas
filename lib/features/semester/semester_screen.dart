@@ -144,9 +144,22 @@ class SemesterScreen extends ConsumerWidget {
                           semester: other,
                           stats: stats[other.id] ?? const _Stats(),
                           level: level,
-                          onActivate: () => ref
-                              .read(semesterRepositoryProvider)
-                              .setActive(other.id),
+                          // The semester stream refreshes on success; a
+                          // failure is reported instead of ignored.
+                          onActivate: () async {
+                            final messenger =
+                                ScaffoldMessenger.of(context);
+                            try {
+                              await ref
+                                  .read(semesterRepositoryProvider)
+                                  .setActive(other.id);
+                            } catch (error) {
+                              debugPrint('activate semester failed: $error');
+                              messenger.showSnackBar(
+                                SnackBar(content: Text(l10n.saveFailed)),
+                              );
+                            }
+                          },
                           onDelete: () =>
                               _deleteSemester(context, ref, other),
                         ),

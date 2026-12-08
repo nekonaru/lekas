@@ -534,10 +534,13 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                       initial: space.totalMeetings ?? kDefaultTotalMeetings,
                       min: 1,
                       max: 100,
-                      onSaved: (value) => spaceRepo.setAttendanceSettings(
-                        widget.spaceId,
-                        totalMeetings: value,
-                      ),
+                      onSaved: (value) async {
+                        await spaceRepo.setAttendanceSettings(
+                          widget.spaceId,
+                          totalMeetings: value,
+                        );
+                        if (mounted) setState(() {});
+                      },
                     ),
                   ),
                   ListTile(
@@ -553,20 +556,26 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                           kDefaultMaxAbsentPercent,
                       min: 0,
                       max: 100,
-                      onSaved: (value) => spaceRepo.setAttendanceSettings(
-                        widget.spaceId,
-                        maxAbsentPercent: value,
-                      ),
+                      onSaved: (value) async {
+                        await spaceRepo.setAttendanceSettings(
+                          widget.spaceId,
+                          maxAbsentPercent: value,
+                        );
+                        if (mounted) setState(() {});
+                      },
                     ),
                   ),
                   SwitchListTile(
                     secondary: const Icon(Icons.medical_information_outlined),
                     title: Text(l10n.excusedCountsLabel),
                     value: space.excusedCountsAbsent ?? false,
-                    onChanged: (value) => spaceRepo.setAttendanceSettings(
-                      widget.spaceId,
-                      excusedCountsAbsent: value,
-                    ),
+                    onChanged: (value) async {
+                      await spaceRepo.setAttendanceSettings(
+                        widget.spaceId,
+                        excusedCountsAbsent: value,
+                      );
+                      if (mounted) setState(() {});
+                    },
                   ),
                   SwitchListTile(
                     secondary: const Icon(Icons.notifications_none),

@@ -305,14 +305,19 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
     final startedAt = _startedAt?.millisecondsSinceEpoch ??
         DateTime.now().subtract(Duration(seconds: _selectedSeconds)).millisecondsSinceEpoch;
     if (taskId != null) {
-      await ref.read(focusSessionRepositoryProvider).insertFocusSession(
-            FocusSession(
-              id: const Uuid().v4(),
-              taskId: taskId,
-              startedAt: startedAt,
-              durationSec: _selectedSeconds,
-            ),
-          );
+      try {
+        await ref.read(focusSessionRepositoryProvider).insertFocusSession(
+              FocusSession(
+                id: const Uuid().v4(),
+                taskId: taskId,
+                startedAt: startedAt,
+                durationSec: _selectedSeconds,
+              ),
+            );
+      } catch (error) {
+        // The timer still moves on to its break; only the log row is lost.
+        debugPrint('focus session save failed: $error');
+      }
     }
     if (!mounted) return;
     // Reward a finished session with an automatic five-minute break.
@@ -339,20 +344,28 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
     });
     if (elapsed >= 30) {
       final taskId = widget.focusTaskId;
+      var saved = true;
       if (taskId != null) {
-        await ref.read(focusSessionRepositoryProvider).insertFocusSession(
-              FocusSession(
-                id: const Uuid().v4(),
-                taskId: taskId,
-                startedAt: _startedAt?.millisecondsSinceEpoch ??
-                    DateTime.now().millisecondsSinceEpoch,
-                durationSec: elapsed,
-              ),
-            );
+        try {
+          await ref.read(focusSessionRepositoryProvider).insertFocusSession(
+                FocusSession(
+                  id: const Uuid().v4(),
+                  taskId: taskId,
+                  startedAt: _startedAt?.millisecondsSinceEpoch ??
+                      DateTime.now().millisecondsSinceEpoch,
+                  durationSec: elapsed,
+                ),
+              );
+        } catch (error) {
+          saved = false;
+          debugPrint('focus session save failed: $error');
+        }
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.focusSessionSaved)),
+          SnackBar(
+            content: Text(saved ? l10n.focusSessionSaved : l10n.saveFailed),
+          ),
         );
       }
     } else if (mounted) {

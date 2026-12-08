@@ -145,8 +145,19 @@ class _FokusHariIniScreenState extends ConsumerState<FokusHariIniScreen> {
                   secondary: IconButton(
                     icon: const Icon(Icons.close),
                     tooltip: l10n.focusRemoveTooltip,
-                    onPressed: () =>
-                        repo.setFocusDate(task.id, null),
+                    // The focus stream refreshes on success; a failure is
+                    // reported rather than silently dropping the tap.
+                    onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        await repo.setFocusDate(task.id, null);
+                      } catch (error) {
+                        debugPrint('remove focus failed: $error');
+                        messenger.showSnackBar(
+                          SnackBar(content: Text(l10n.saveFailed)),
+                        );
+                      }
+                    },
                   ),
                   onChanged: (value) async {
                     if (value == true) {

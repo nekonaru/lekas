@@ -155,7 +155,20 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                                 Icons.restore,
                                 color: Colors.green,
                               ),
-                              onPressed: () => repo.restoreTask(task.id),
+                              // Await so a failed restore is not silent;
+                              // the trash stream refreshes on success.
+                              onPressed: () async {
+                                final messenger =
+                                    ScaffoldMessenger.of(context);
+                                try {
+                                  await repo.restoreTask(task.id);
+                                } catch (error) {
+                                  debugPrint('restore failed: $error');
+                                  messenger.showSnackBar(
+                                    SnackBar(content: Text(l10n.saveFailed)),
+                                  );
+                                }
+                              },
                             ),
                             IconButton(
                               tooltip: l10n.deletePermanentlyLabel,

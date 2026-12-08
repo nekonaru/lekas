@@ -10,6 +10,11 @@ import '../theme.dart';
 /// and the drawer test can still settle with its fixed pumps. Keep delays
 /// tiny: the delay is scheduled through a timer, and a long one would leave
 /// a pending timer behind when a test finishes.
+/// Rows past this index appear without an entrance. A long lazy list
+/// recycles elements, so animating every row made cards re-run the entrance
+/// each time they scrolled back into view.
+const int kMaxAnimatedRows = 10;
+
 class FadeSlideIn extends StatelessWidget {
   const FadeSlideIn({
     super.key,
@@ -30,6 +35,7 @@ class FadeSlideIn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
+    if (index >= kMaxAnimatedRows) return child;
     final step = index.clamp(0, 6);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),

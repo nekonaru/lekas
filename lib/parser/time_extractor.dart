@@ -33,12 +33,83 @@ class _DateGuess {
 }
 
 class TimeExtractor {
-  const TimeExtractor({
+  TimeExtractor({
     required this.days,
     required this.months,
     required this.abbreviations,
     this.englishActive = false,
   });
+
+  /// Word-boundary patterns, built once per distinct word. The dictionaries
+  /// are fixed, so this stays small; the cap only guards a caller that feeds
+  /// unbounded words.
+  static final Map<String, RegExp> _wordPatterns = {};
+
+  static RegExp _wordPattern(String word) {
+    final cached = _wordPatterns[word];
+    if (cached != null) return cached;
+    if (_wordPatterns.length > 512) _wordPatterns.clear();
+    return _wordPatterns[word] =
+        RegExp('\\b${RegExp.escape(word)}\\b');
+  }
+
+  static final RegExp _before = RegExp(
+      r'\b(?:sebelum|before)\s+(?:jam|pukul|at)?\s*(\d{1,2})(?:[:.](\d{2}))?\b',
+      caseSensitive: false);
+  static final RegExp _clock = RegExp(
+      r'\b(?:pukul|jam|at)?\s*(\d{1,2})[:.](\d{2})\s*(a\.m\.|p\.m\.|am|pm)?',
+      caseSensitive: false);
+  static final RegExp _morningWord =
+      RegExp(r'\b(?:am|a\.m\.|pagi|morning)\b');
+  static final RegExp _nightWord = RegExp(r'\b(?:pm|p\.m\.|malam)\b');
+  static final RegExp _meridiem = RegExp(
+      r'\b(?:jam|pukul|at)?\s*(\d{1,2})\s*(a\.m\.|p\.m\.|am|pm)\b',
+      caseSensitive: false);
+  static final RegExp _jam = RegExp(
+    r'\b(?:jam|pukul|at)\s+(\d{1,2})(?:[:.](\d{2}))?\s*'
+    r'(pagi|siang|sore|malam|morning|afternoon|evening|night|am|pm)?\b',
+    caseSensitive: false,
+  );
+  static final RegExp _barePeriod = RegExp(
+    r'\b(\d{1,2})(?:[:.](\d{2}))?\s+(pagi|siang|sore|malam|'
+    r'morning|afternoon|evening|night)\b',
+    caseSensitive: false,
+  );
+  static final RegExp _relativeId =
+      RegExp(r'\b(\d+)\s*(jam|hari|menit)\s+lagi\b');
+  static final RegExp _relativeEn = RegExp(
+      r'\bin\s+(\d+)\s*(hours?|hrs?|minutes?|mins?|days?)\b',
+      caseSensitive: false);
+  static final RegExp _nextWeekId = RegExp(r'\bminggu\s+depan\b');
+  static final RegExp _nextWeekEn = RegExp(r'\bnext\s+week\b');
+  static final RegExp _endNextMonthId = RegExp(r'\bakhir\s+bulan\s+depan\b');
+  static final RegExp _endNextMonthEn = RegExp(r'\bend\s+of\s+next\s+month\b');
+  static final RegExp _endMonthId = RegExp(r'\bakhir\s+bulan\b');
+  static final RegExp _endMonthEn = RegExp(r'\bend\s+of\s+month\b');
+  static final RegExp _nextMonthId = RegExp(r'\bbulan\s+depan\b');
+  static final RegExp _nextMonthEn = RegExp(r'\bnext\s+month\b');
+  static final RegExp _nextYearId = RegExp(r'\btahun\s+depan\b');
+  static final RegExp _nextYearEn = RegExp(r'\bnext\s+year\b');
+  static final RegExp _dayOfMonth = RegExp(
+      r'\b(?:tanggal|tgl)\s+(\d{1,2})\b|\b(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)\b',
+      caseSensitive: false);
+  static final RegExp _trailingDay =
+      RegExp(r'\b(?:tanggal\s+)?\d{1,2}\b\s*$');
+
+  /// The month-name patterns per month, built once.
+  static final Map<String, (RegExp, RegExp)> _monthPatterns = {};
+
+  static (RegExp, RegExp) _monthPattern(String month) {
+    return _monthPatterns.putIfAbsent(
+      month,
+      () => (
+        RegExp(r'\b(?:tanggal\s+)?(\d{1,2})\s+' + RegExp.escape(month)),
+        RegExp(r'\b' +
+            RegExp.escape(month) +
+            r'\s+(?:the\s+)?(\d{1,2})\b'),
+      ),
+    );
+  }
 
   final Map<String, int> days;
   final Map<String, int> months;
@@ -60,17 +131,11 @@ class TimeExtractor {
     var ambiguousHour = false;
 
     for (final entry in abbreviations.entries) {
-      working = working.replaceAll(
-        RegExp('\\b${RegExp.escape(entry.key)}\\b'),
-        entry.value,
-      );
+      working = working.replaceAll(_wordPattern(entry.key), entry.value);
     }
 
     // "sebelum jam 12" and "before 12" mean 12:00 on the mentioned day.
-    final before = RegExp(
-            r'\b(?:sebelum|before)\s+(?:jam|pukul|at)?\s*(\d{1,2})(?:[:.](\d{2}))?\b',
-            caseSensitive: false)
-        .firstMatch(working);
+    final before = _before.firstMatch(working);
     if (before != null) {
       hour = _clampHour(int.parse(before.group(1)!));
       minute = before.group(2) != null ? int.parse(before.group(2)!) : 0;
@@ -79,10 +144,7 @@ class TimeExtractor {
 
     // Clock time: "23.59", "08:00", "pukul 7.30", "7:00 PM", "11:59pm".
     if (hour == null) {
-      final clock = RegExp(
-              r'\b(?:pukul|jam|at)?\s*(\d{1,2})[:.](\d{2})\s*(a\.m\.|p\.m\.|am|pm)?',
-              caseSensitive: false)
-          .firstMatch(working);
+      final clock = _clock.firstMatch(working);
       if (clock != null) {
         hour = _clampHour(int.parse(clock.group(1)!));
         minute = int.parse(clock.group(2)!) % 60;
@@ -91,11 +153,9 @@ class TimeExtractor {
           if (hour < 12) hour += 12;
         } else if (suffix == 'am' || suffix == 'a.m.') {
           if (hour == 12) hour = 0;
-        } else if (RegExp(r'\b(?:am|a\.m\.|pagi|morning)\b').hasMatch(working) &&
-            hour == 12) {
+        } else if (_morningWord.hasMatch(working) && hour == 12) {
           hour = 0;
-        } else if (RegExp(r'\b(?:pm|p\.m\.|malam)\b').hasMatch(working) &&
-            hour < 12) {
+        } else if (_nightWord.hasMatch(working) && hour < 12) {
           hour += 12;
         }
         working = _remove(working, clock.group(0)!);
@@ -104,10 +164,7 @@ class TimeExtractor {
 
     // "7pm", "11 pm", "8:00 a.m." written without a colon for the hour.
     if (hour == null) {
-      final meridiem = RegExp(
-              r'\b(?:jam|pukul|at)?\s*(\d{1,2})\s*(a\.m\.|p\.m\.|am|pm)\b',
-              caseSensitive: false)
-          .firstMatch(working);
+      final meridiem = _meridiem.firstMatch(working);
       final value = meridiem != null ? int.parse(meridiem.group(1)!) : 0;
       if (meridiem != null && value < 24) {
         hour = _clampHour(value);
@@ -124,11 +181,7 @@ class TimeExtractor {
 
     // "jam 7 malam", "jam 8 pagi", "at 7", plain "jam 7".
     if (hour == null) {
-      final jam = RegExp(
-        r'\b(?:jam|pukul|at)\s+(\d{1,2})(?:[:.](\d{2}))?\s*'
-        r'(pagi|siang|sore|malam|morning|afternoon|evening|night|am|pm)?\b',
-        caseSensitive: false,
-      ).firstMatch(working);
+      final jam = _jam.firstMatch(working);
       if (jam != null) {
         hour = _clampHour(int.parse(jam.group(1)!));
         minute = jam.group(2) != null ? int.parse(jam.group(2)!) : 0;
@@ -152,11 +205,7 @@ class TimeExtractor {
 
     // "7 pagi", "9 malam", "7 in the morning" without the word "jam".
     if (hour == null) {
-      final bare = RegExp(
-        r'\b(\d{1,2})(?:[:.](\d{2}))?\s+(pagi|siang|sore|malam|'
-        r'morning|afternoon|evening|night)\b',
-        caseSensitive: false,
-      ).firstMatch(working);
+      final bare = _barePeriod.firstMatch(working);
       if (bare != null) {
         hour = _clampHour(int.parse(bare.group(1)!));
         minute = bare.group(2) != null ? int.parse(bare.group(2)!) : 0;
@@ -175,12 +224,10 @@ class TimeExtractor {
 
     // Relative moments: "3 jam lagi", "2 hari lagi", "in 3 hours".
     var keepComputedTime = false;
-    var relative = RegExp(r'\b(\d+)\s*(jam|hari|menit)\s+lagi\b').firstMatch(working);
+    var relative = _relativeId.firstMatch(working);
     var englishRelative = false;
     if (relative == null) {
-      relative = RegExp(r'\bin\s+(\d+)\s*(hours?|hrs?|minutes?|mins?|days?)\b',
-              caseSensitive: false)
-          .firstMatch(working);
+      relative = _relativeEn.firstMatch(working);
       englishRelative = relative != null;
     }
     if (relative != null) {
@@ -229,8 +276,7 @@ class TimeExtractor {
 
     // "minggu depan" and "next week" without a day name mean one week from now.
     if (result == null &&
-        (RegExp(r'\bminggu\s+depan\b').hasMatch(working) ||
-            RegExp(r'\bnext\s+week\b').hasMatch(working))) {
+        (_nextWeekId.hasMatch(working) || _nextWeekEn.hasMatch(working))) {
       result = DateTime(now.year, now.month, now.day + 7);
       working = _remove(working, 'minggu depan');
       working = _removeWord(working, 'next week');
@@ -238,8 +284,8 @@ class TimeExtractor {
 
     // "akhir bulan depan" / "end of next month": the last day of next month.
     if (result == null &&
-        (RegExp(r'\bakhir\s+bulan\s+depan\b').hasMatch(working) ||
-            RegExp(r'\bend\s+of\s+next\s+month\b').hasMatch(working))) {
+        (_endNextMonthId.hasMatch(working) ||
+            _endNextMonthEn.hasMatch(working))) {
       result = DateTime(now.year, now.month + 2, 0);
       working = _remove(working, 'akhir bulan depan');
       working = _removeWord(working, 'end of next month');
@@ -247,8 +293,7 @@ class TimeExtractor {
 
     // "akhir bulan" / "end of month": the last day of the current month.
     if (result == null &&
-        (RegExp(r'\bakhir\s+bulan\b').hasMatch(working) ||
-            RegExp(r'\bend\s+of\s+month\b').hasMatch(working))) {
+        (_endMonthId.hasMatch(working) || _endMonthEn.hasMatch(working))) {
       result = DateTime(now.year, now.month + 1, 0);
       working = _remove(working, 'akhir bulan');
       working = _removeWord(working, 'end of month');
@@ -257,8 +302,7 @@ class TimeExtractor {
     // "bulan depan" / "next month": the same day-of-month next month,
     // clamped to the last day when it does not exist (e.g. the 31st).
     if (result == null &&
-        (RegExp(r'\bbulan\s+depan\b').hasMatch(working) ||
-            RegExp(r'\bnext\s+month\b').hasMatch(working))) {
+        (_nextMonthId.hasMatch(working) || _nextMonthEn.hasMatch(working))) {
       result = _sameDayInMonthHint(now, 1);
       needsConfirmation = true;
       working = _remove(working, 'bulan depan');
@@ -267,8 +311,7 @@ class TimeExtractor {
 
     // "tahun depan" / "next year": the same date next year.
     if (result == null &&
-        (RegExp(r'\btahun\s+depan\b').hasMatch(working) ||
-            RegExp(r'\bnext\s+year\b').hasMatch(working))) {
+        (_nextYearId.hasMatch(working) || _nextYearEn.hasMatch(working))) {
       result = _sameDayInMonthHint(now, 12);
       needsConfirmation = true;
       working = _remove(working, 'tahun depan');
@@ -327,11 +370,7 @@ class TimeExtractor {
 
     // Day of month without a month name: "tanggal 25", "tgl 25", "the 25th".
     if (result == null) {
-      final dayOfMonth = RegExp(
-              r'\b(?:tanggal|tgl)\s+(\d{1,2})\b|\b(?:the\s+)?(\d{1,2})'
-              r'(?:st|nd|rd|th)\b',
-              caseSensitive: false)
-          .firstMatch(working);
+      final dayOfMonth = _dayOfMonth.firstMatch(working);
       if (dayOfMonth != null) {
         final wanted =
             int.parse(dayOfMonth.group(1) ?? dayOfMonth.group(2)!);
@@ -467,32 +506,47 @@ class TimeExtractor {
   static String _valueOf(String phrase) =>
       (_numberWords[phrase.toLowerCase()] ?? phrase).toString();
 
+  static final RegExp _numberWithHint = RegExp(
+    '\\b(jam|pukul|at|tanggal|tgl)\\s+((?:$_numberAlternation))\\b',
+    caseSensitive: false,
+  );
+  static final RegExp _numberWithPeriod = RegExp(
+    '\\b((?:$_numberAlternation))\\s+'
+    r'(pagi|siang|sore|malam|morning|afternoon|evening|night|am|pm)\b',
+    caseSensitive: false,
+  );
+
+  /// Built once per extractor from this instance's month names.
+  late final RegExp? _numberWithMonth = () {
+    final monthRun = months.keys.map(RegExp.escape).join('|');
+    if (monthRun.isEmpty) return null;
+    return RegExp(
+      '\\b((?:$_numberAlternation))\\s+($monthRun)\\b',
+      caseSensitive: false,
+    );
+  }();
+
   /// Rewrites spoken numbers that sit next to a time hint, leaving every
   /// other word alone (design section 7.1).
   String _expandNumberWords(String text) {
-    final number = '(?:$_numberAlternation)';
-
     // "jam tujuh", "pukul tiga belas", "tanggal dua puluh lima".
     var out = text.replaceAllMapped(
-      RegExp('\\b(jam|pukul|at|tanggal|tgl)\\s+($number)\\b',
-          caseSensitive: false),
+      _numberWithHint,
       (match) => '${match.group(1)} ${_valueOf(match.group(2)!)}',
     );
 
     // "dua puluh lima oktober".
-    final monthRun = months.keys.map(RegExp.escape).join('|');
-    if (monthRun.isNotEmpty) {
+    final monthPattern = _numberWithMonth;
+    if (monthPattern != null) {
       out = out.replaceAllMapped(
-        RegExp('\\b($number)\\s+($monthRun)\\b', caseSensitive: false),
+        monthPattern,
         (match) => '${_valueOf(match.group(1)!)} ${match.group(2)}',
       );
     }
 
     // "delapan pagi", "seven pm".
-    const periods =
-        'pagi|siang|sore|malam|morning|afternoon|evening|night|am|pm';
     out = out.replaceAllMapped(
-      RegExp('\\b($number)\\s+($periods)\\b', caseSensitive: false),
+      _numberWithPeriod,
       (match) => '${_valueOf(match.group(1)!)} ${match.group(2)}',
     );
 
@@ -505,13 +559,9 @@ class TimeExtractor {
       var day = now.day;
       var guessed = false;
       // Both orders count: "25 oktober" and "october 25" (design 8.5).
-      final withDay = RegExp(
-              r'\b(?:tanggal\s+)?(\d{1,2})\s+'
-              '${RegExp.escape(entry.key)}')
-          .firstMatch(working) ??
-          RegExp(
-                  '\\b${RegExp.escape(entry.key)}\\s+(?:the\\s+)?(\\d{1,2})\\b')
-              .firstMatch(working);
+      final (dayFirst, daySecond) = _monthPattern(entry.key);
+      final withDay =
+          dayFirst.firstMatch(working) ?? daySecond.firstMatch(working);
       if (withDay != null) {
         day = int.parse(withDay.group(1)!);
       } else {
@@ -535,7 +585,7 @@ class TimeExtractor {
     for (final name in months.keys) {
       text = _remove(text, name);
     }
-    return text.replaceAll(RegExp(r'\b(?:tanggal\s+)?\d{1,2}\b\s*$'), '').trim();
+    return text.replaceAll(_trailingDay, '').trim();
   }
 
   static int _clampHour(int hour) => hour >= 24 ? 0 : hour;
@@ -558,7 +608,7 @@ class TimeExtractor {
   }
 
   static bool _hasWord(String text, String word) =>
-      RegExp('\\b${RegExp.escape(word)}\\b').hasMatch(text);
+      _wordPattern(word).hasMatch(text);
 
   static bool _hasPhrase(String text, String phrase) =>
       text.contains(phrase);
@@ -568,7 +618,7 @@ class TimeExtractor {
 
   /// Removes a whole word only, so "today" never damages "yesterday".
   static String _removeWord(String text, String word) =>
-      text.replaceAll(RegExp('\\b${RegExp.escape(word)}\\b'), ' ');
+      text.replaceAll(_wordPattern(word), ' ');
 
   static String _removeAll(String text, List<String> tokens) {
     var out = text;

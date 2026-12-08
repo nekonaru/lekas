@@ -28,6 +28,13 @@ void main() {
       reduce: true,
     ));
     expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
+
+    // Deep rows skip the entrance entirely, so a recycled row never
+    // re-animates when it scrolls back into view.
+    await tester.pumpWidget(host(
+      const FadeSlideIn(index: kMaxAnimatedRows, child: Text('row')),
+    ));
+    expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
   });
 
   testWidgets('PressScale skips the animated layer when reduced',

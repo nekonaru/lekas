@@ -230,12 +230,13 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
   Future<void> _maybeAskPermissions() async {
     try {
       final settings = ref.read(settingsRepositoryProvider);
+      final onboardedFuture = ref.read(onboardedProvider.future);
+      final service = ref.read(reminderServiceProvider);
       if (await settings.get('permissions_asked') == '1') return;
       if (!mounted) return;
-      final onboarded = await ref.read(onboardedProvider.future);
+      final onboarded = await onboardedFuture;
       if (!mounted || !onboarded) return;
       await settings.set('permissions_asked', '1');
-      final service = ref.read(reminderServiceProvider);
       await service.requestNotificationPermission();
       await service.requestExactAlarmPermission();
     } catch (error, stack) {
