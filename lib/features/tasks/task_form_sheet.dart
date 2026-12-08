@@ -24,9 +24,14 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   String _energy = 'medium';
   DateTime? _deadline;
 
+  /// Read once: the form rebuilds on every chip and dropdown change, and a
+  /// future created in build restarted the query each time.
+  late Future<List<Space>> _spaces;
+
   @override
   void initState() {
     super.initState();
+    _spaces = ref.read(spaceRepositoryProvider).getSpaces();
     if (widget.task != null) {
       _titleController.text = widget.task!.title;
       _notesController.text = widget.task!.notes ?? '';
@@ -87,7 +92,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             // that no longer exists falls back to the inbox instead of
             // breaking the picker.
             FutureBuilder<List<Space>>(
-              future: ref.read(spaceRepositoryProvider).getSpaces(),
+              future: _spaces,
               builder: (context, snapshot) {
                 final spaces = snapshot.data ?? const <Space>[];
                 final known = _spaceId == null ||

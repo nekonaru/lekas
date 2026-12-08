@@ -124,6 +124,25 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets('system back returns to Today before leaving the app',
+      (tester) async {
+    await pumpShell(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Semester'),
+      ),
+    );
+    await settle(tester);
+    expect(find.byType(TodayScreen), findsNothing);
+
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    expect(find.byType(TodayScreen), findsOneWidget);
+    await disposeTree(tester);
+  });
+
   testWidgets('one intent runs once', (tester) async {
     await pumpShell(tester);
     shellIntent.value = ShellIntent.quickAdd;

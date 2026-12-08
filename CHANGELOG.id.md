@@ -2,6 +2,23 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v5.2.0
+
+Rilis poles kedua: parser dan Hari Ini berhenti mengulang kerja di setiap ketikan, widget hanya menggambar ulang yang berubah, dan kegagalan tulis dilaporkan bukan diabaikan.
+
+### Peningkatan
+
+- **Parser dipakai ulang.** Tambah Cepat menggabungkan kamus dan menyusun pola kata sekali, bukan di setiap ketikan.
+- **Hari Ini diturunkan sekali.** Pengelompokan, skor, dan pengurutan dipakai ulang selama daftar tugas, himpunan menunggu, dan menitnya sama, jadi ketukan seleksi tidak mengulanginya.
+- **Widget hanya menggambar yang berubah.** Edit satu tugas dulu menulis dan menggambar ulang lima widget; kini hanya payload terdampak yang ditulis.
+- **Daftar lebih ringan.** Animasi masuk bersama berhenti setelah baris pertama sehingga baris yang didaur tidak beranimasi lagi, dan daftar share intake membangun kandidatnya secara lazy.
+- **Kegagalan tulis muncul.** Memulihkan tugas, menghapus dependensi, melepas tugas fokus, menyimpan pengaturan kehadiran, dan mengaktifkan semester kini melaporkan kegagalan alih-alih membuangnya.
+
+### Perbaikan bug
+
+- **Gagal simpan sesi fokus.** Kegagalan tulis sesi dicatat dan ditampilkan, bukan error tak tertangani, dan timer tetap berjalan.
+- **Banner undo setelah teardown.** Timer lima detik tidak lagi memanggil messenger yang sudah dibuang.
+
 ## v5.1.0
 
 Rilis audit dan poles: pengingat mengikuti zona waktu ponsel, timer fokus bertahan di background, tombol back berperilaku native, dan puluhan query per baris digabung.

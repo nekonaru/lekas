@@ -669,6 +669,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     }
 
     if (!mounted) return;
+    HapticFeedback.lightImpact();
     Navigator.pop(context, true);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.savedTasksCount(1))),

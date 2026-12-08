@@ -52,9 +52,9 @@ class UndoSnackbar {
     // one. Hiding while nothing is shown is a no-op, so a banner closed
     // earlier (undo tap, swipe) is harmless too.
     _closeTimer?.cancel();
-    _closeTimer = Timer(
-      const Duration(seconds: 5),
-      () => messenger.hideCurrentSnackBar(),
-    );
+    _closeTimer = Timer(const Duration(seconds: 5), () {
+      // The messenger can be gone if its route was already disposed.
+      if (messenger.mounted) messenger.hideCurrentSnackBar();
+    });
   }
 }

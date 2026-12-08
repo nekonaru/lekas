@@ -2,6 +2,23 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v5.2.0
+
+The second polish release: the parser and Today stop rebuilding work on every keystroke, widgets redraw only what changed, and failed writes are reported instead of ignored.
+
+### Improvements
+
+- **Parser reuse.** Quick Add merges its dictionaries and compiles its word patterns once, not on every keystroke.
+- **Today derives once.** Grouping, scoring and sorting are reused while the task list, the waiting set and the minute stay the same, so a selection tap no longer redoes them.
+- **Widgets redraw only what changed.** A task edit used to rewrite and redraw all five widgets; now only the affected payload is written.
+- **Leaner lists.** The shared entrance animation stops after the first rows so recycled rows never re-animate, and the share intake list builds its candidates lazily.
+- **Missed writes surface.** Restoring a task, deleting a dependency, removing a focus task, saving attendance settings and activating a semester now report a failure instead of dropping it.
+
+### Bug fixes
+
+- **Focus timer save failure.** A failed session write is logged and shown, never an unhandled error, and the timer still moves on.
+- **Undo banner after teardown.** The five second timer no longer calls into a disposed messenger.
+
 ## v5.1.0
 
 The audit and polish release: reminders follow the phone's own time zone, the focus timer survives the background, back behaves natively, and dozens of per-row database reads are batched.

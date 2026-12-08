@@ -144,7 +144,10 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
     unawaited(
       HomeWidget.initiallyLaunchedFromHomeWidget().then((uri) {
         if (uri != null) _onWidgetUri(uri);
-      }).catchError((Object _) {}),
+      }).catchError((Object error) {
+        // No widget platform (tests, desktop): keep the reason on record.
+        debugPrint('widget launch uri failed: $error');
+      }),
     );
   }
 
