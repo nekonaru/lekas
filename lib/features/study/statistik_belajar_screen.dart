@@ -238,6 +238,17 @@ class _StatistikBelajarScreenState
             (a, b) => a > b.minutes ? a : b.minutes,
           );
           final safeMaxSubject = maxSubjectMinutes == 0 ? 1 : maxSubjectMinutes;
+          // The 14 weekday labels are formatted once, not per bar and not
+          // with a fresh DateTime.now() each time.
+          final weekdayFormat =
+              DateFormat.E(Localizations.localeOf(context).toString());
+          final today = DateTime.now();
+          final dayLabels = [
+            for (var i = 0; i < data.buckets.length; i++)
+              weekdayFormat.format(today.subtract(
+                Duration(days: data.buckets.length - 1 - i),
+              )),
+          ];
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -515,7 +526,7 @@ class _StatistikBelajarScreenState
                         for (var i = 0; i < data.buckets.length; i++)
                           Expanded(
                             child: Text(
-                              _dayLabel(i, data.buckets.length),
+                              dayLabels[i],
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                     fontSize: 9,
@@ -583,11 +594,6 @@ class _StatistikBelajarScreenState
     );
   }
 
-  String _dayLabel(int index, int length) {
-    final day = DateTime.now().subtract(Duration(days: length - 1 - index));
-    final locale = Localizations.localeOf(context).toString();
-    return DateFormat.E(locale).format(day);
-  }
 }
 
 class _StatsData {

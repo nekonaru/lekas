@@ -25,12 +25,30 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   /// attendance table on every state flip; reset after any write.
   Future<List<AttendanceData>>? _recordsFuture;
 
+  /// The course row and its summary read once per visit. A future created in
+  /// build restarted both queries on every mark and dialog.
+  Future<Space>? _spaceFuture;
+  Future<AttendanceSummary>? _summaryFuture;
+
   String get _today =>
       DateTime.now().toIso8601String().split('T').first;
 
   void _invalidateRecords() {
     _recordsFuture = null;
+    _summaryFuture = null;
   }
+
+  /// Drops the cached course row too, after its attendance settings changed.
+  void _invalidateSpace() {
+    _spaceFuture = null;
+    _invalidateRecords();
+  }
+
+  Future<Space> _spaceQuery() =>
+      _spaceFuture ??= ref.read(spaceRepositoryProvider).getSpace(widget.spaceId);
+
+  Future<AttendanceSummary> _summaryQuery(Space space) =>
+      _summaryFuture ??= ref.read(attendanceRepositoryProvider).summaryFor(space);
 
   @override
   void initState() {
@@ -404,11 +422,9 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final spaceRepo = ref.watch(spaceRepositoryProvider);
-    final attendanceRepo = ref.watch(attendanceRepositoryProvider);
 
     return FutureBuilder<Space>(
-      future: spaceRepo.getSpace(widget.spaceId),
+      future: _spaceQuery(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -423,7 +439,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         }
 
         return FutureBuilder<AttendanceSummary>(
-          future: attendanceRepo.summaryFor(space),
+          future: _summaryQuery(space),
           builder: (context, summarySnapshot) {
             final summary = summarySnapshot.data;
             return Scaffold(
@@ -535,11 +551,13 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                       min: 1,
                       max: 100,
                       onSaved: (value) async {
-                        await spaceRepo.setAttendanceSettings(
-                          widget.spaceId,
-                          totalMeetings: value,
-                        );
-                        if (mounted) setState(() {});
+                        await ref
+                            .read(spaceRepositoryProvider)
+                            .setAttendanceSettings(
+                              widget.spaceId,
+                              totalMeetings: value,
+                            );
+                        if (mounted) setState(_invalidateSpace);
                       },
                     ),
                   ),
@@ -557,11 +575,13 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                       min: 0,
                       max: 100,
                       onSaved: (value) async {
-                        await spaceRepo.setAttendanceSettings(
-                          widget.spaceId,
-                          maxAbsentPercent: value,
-                        );
-                        if (mounted) setState(() {});
+                        await ref
+                            .read(spaceRepositoryProvider)
+                            .setAttendanceSettings(
+                              widget.spaceId,
+                              maxAbsentPercent: value,
+                            );
+                        if (mounted) setState(_invalidateSpace);
                       },
                     ),
                   ),
@@ -570,11 +590,13 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                     title: Text(l10n.excusedCountsLabel),
                     value: space.excusedCountsAbsent ?? false,
                     onChanged: (value) async {
-                      await spaceRepo.setAttendanceSettings(
-                        widget.spaceId,
-                        excusedCountsAbsent: value,
-                      );
-                      if (mounted) setState(() {});
+                      await ref
+                          .read(spaceRepositoryProvider)
+                          .setAttendanceSettings(
+                            widget.spaceId,
+                            excusedCountsAbsent: value,
+                          );
+                      if (mounted) setState(_invalidateSpace);
                     },
                   ),
                   SwitchListTile(
@@ -583,13 +605,15 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                     subtitle: Text(l10n.attendPromptToggleHint),
                     value: space.attendPrompt ?? false,
                     onChanged: (value) async {
-                      await spaceRepo.setAttendanceSettings(
-                        widget.spaceId,
-                        attendPrompt: value,
-                      );
+                      await ref
+                          .read(spaceRepositoryProvider)
+                          .setAttendanceSettings(
+                            widget.spaceId,
+                            attendPrompt: value,
+                          );
                       // Reschedules or drops the prompts right away.
                       ref.read(reminderServiceProvider).syncAll();
-                      if (mounted) setState(() {});
+                      if (mounted) setState(_invalidateSpace);
                     },
                   ),
                   _historySection(context, space),

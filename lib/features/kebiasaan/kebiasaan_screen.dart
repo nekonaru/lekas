@@ -353,6 +353,7 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
                       skipped:
                           data.skips[data.habits[habitIndex].id] ?? const <String>{},
                       weekKeys: weekKeys,
+                      now: today,
                       onToggle: (dayKey) async {
                         HapticFeedback.selectionClick();
                         await ref
@@ -374,7 +375,7 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
               const SizedBox(height: 6),
               ActivityHeatmap(
                 counts: data.checkCounts(),
-                endDay: DateTime.now(),
+                endDay: today,
                 title: l10n.habitHistoryTitle,
                 lessLabel: l10n.heatmapLess,
                 moreLabel: l10n.heatmapMore,
@@ -459,6 +460,7 @@ class _HabitCard extends StatelessWidget {
     required this.checked,
     required this.skipped,
     required this.weekKeys,
+    required this.now,
     required this.onToggle,
     required this.onSkip,
     required this.onDelete,
@@ -468,6 +470,9 @@ class _HabitCard extends StatelessWidget {
   final Set<String> checked;
   final Set<String> skipped;
   final List<String> weekKeys;
+
+  /// One clock read for the whole screen, so every card agrees on today.
+  final DateTime now;
   final ValueChanged<String> onToggle;
   final ValueChanged<String> onSkip;
   final VoidCallback onDelete;
@@ -478,7 +483,6 @@ class _HabitCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context).toString();
     final weekdayFormat = DateFormat('E', locale);
-    final now = DateTime.now();
     final streak = habitStreak(
       checked,
       today: now,
