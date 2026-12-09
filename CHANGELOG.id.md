@@ -2,6 +2,23 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v5.3.0
+
+Pertama kali dibuka lebih singkat dan editor subtugas yang hidup, dengan ringkasan pagi cukup satu putaran atas daftar tugas.
+
+### Fitur baru
+
+- **Setup satu langkah.** Pertama kali hanya diminta bahasa dan level. Mata pelajaran dan kebiasaan pertama dibuat dari empty state aplikasi sendiri, jadi tidak ada yang dipaksa lewat wizard.
+- **Subtugas hidup.** Layar subtugas mengalirkan barisnya, tombol tambah menanyakan judul, dan geser menulis urutan barunya dalam satu batch.
+
+### Peningkatan
+
+- **Ringkasan pagi satu putaran.** Hari ini, terlambat, dan besok dikelompokkan dalam satu loop, bukan empat filter atas setiap tugas.
+
+### Perbaikan bug
+
+- **Tombol tambah subtugas mati.** Ia membaca kolom teks yang tidak ada di layar; kini membuka dialog judul.
+
 ## v5.2.0
 
 Rilis poles kedua: parser dan Hari Ini berhenti mengulang kerja di setiap ketikan, widget hanya menggambar ulang yang berubah, dan kegagalan tulis dilaporkan bukan diabaikan.

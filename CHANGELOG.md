@@ -2,6 +2,23 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v5.3.0
+
+A shorter first run and a live subtask editor, with the morning summary reduced to one pass over the task list.
+
+### New features
+
+- **One-step setup.** The first run asks only for language and level. The first course and habit are created from the app's own empty states, so nothing is forced in a wizard.
+- **Live subtasks.** The subtask screen streams its rows, the add button asks for a title, and a drag writes the new order in one batch.
+
+### Improvements
+
+- **Morning summary in one pass.** Today, overdue and tomorrow are bucketed in a single loop instead of four filters over every task.
+
+### Bug fixes
+
+- **Dead add button on subtasks.** It read a text field that was not on screen; it now opens a title dialog.
+
 ## v5.2.0
 
 The second polish release: the parser and Today stop rebuilding work on every keystroke, widgets redraw only what changed, and failed writes are reported instead of ignored.
