@@ -165,6 +165,49 @@ void main() {
     await unmountTree(tester);
   });
 
+  testWidgets('a task that starts later stays off Today', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = TaskRepository(db);
+    final later =
+        DateTime.now().add(const Duration(days: 2)).millisecondsSinceEpoch;
+    final started =
+        DateTime.now().subtract(const Duration(hours: 1)).millisecondsSinceEpoch;
+
+    await repo.insertTask(Task(
+      id: 'later',
+      title: 'Later task',
+      priority: 1,
+      status: 'todo',
+      isGroup: false,
+      pinned: false,
+      inbox: false,
+      startAt: later,
+      createdAt: 1,
+      updatedAt: 1,
+    ));
+    await repo.insertTask(Task(
+      id: 'started',
+      title: 'Started task',
+      priority: 1,
+      status: 'todo',
+      isGroup: false,
+      pinned: false,
+      inbox: false,
+      startAt: started,
+      createdAt: 1,
+      updatedAt: 1,
+    ));
+
+    await tester.pumpWidget(host(db));
+    await tester.pumpAndSettle();
+
+    expect(taskTitle('Later task'), findsNothing);
+    expect(taskTitle('Started task'), findsOneWidget);
+
+    await unmountTree(tester);
+  });
+
   testWidgets('a task waiting on another sits in the waiting section',
       (tester) async {
     final db = AppDatabase(NativeDatabase.memory());

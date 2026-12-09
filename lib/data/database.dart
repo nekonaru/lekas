@@ -403,6 +403,26 @@ class FlashCards extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// One graded flashcard review (schema 16). The card row keeps only its
+/// current counters, so this log is what makes retention over time and
+/// per-card history possible.
+@TableIndex(name: 'idx_card_reviews_card', columns: {#cardId})
+@TableIndex(name: 'idx_card_reviews_at', columns: {#reviewedAt})
+class CardReviews extends Table {
+  TextColumn get id => text()();
+  TextColumn get cardId => text()();
+  TextColumn get spaceId => text().nullable()();
+
+  /// The SM-2 grade the user gave: 1 forgot, 3 hard, 5 easy.
+  IntColumn get quality => integer()();
+  IntColumn get intervalDays => integer()();
+  RealColumn get easeFactor => real()();
+  IntColumn get reviewedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// One finished exam simulation (schema 14). The score is kept so the
 /// learner can see progress per topic across sessions instead of only the
 /// last result. History reads order by created_at, so schema 15 indexes it.
@@ -497,12 +517,13 @@ class HabitChecks extends Table {
   Habits,
   HabitChecks,
   SimulationResults,
+  CardReviews,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   /// Creates the default semester of a fresh install, active, so every
   /// space has a home and the tab is never empty on first run.
@@ -685,6 +706,13 @@ class AppDatabase extends _$AppDatabase {
             // Simulation history is read newest first, so the sort column
             // gets its own index (schema 15). A schema 2 file never had it.
             await m.createIndex(idxSimulationsCreated);
+          }
+          if (from < 16) {
+            // The review log behind retention and per-card history
+            // (schema 16).
+            await m.createTable(cardReviews);
+            await m.createIndex(idxCardReviewsCard);
+            await m.createIndex(idxCardReviewsAt);
           }
           // Refresh planner statistics after any schema change.
           await m.database.customStatement('PRAGMA optimize');

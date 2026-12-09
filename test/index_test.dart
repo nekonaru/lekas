@@ -34,6 +34,8 @@ void main() {
     expect(await indexNames(), [
       'idx_attachments_task',
       'idx_attendance_space_date',
+      'idx_card_reviews_at',
+      'idx_card_reviews_card',
       'idx_class_exceptions_date',
       'idx_class_exceptions_slot',
       'idx_class_notes_space',
@@ -60,15 +62,15 @@ void main() {
   });
 
   test('the schema version is 9', () {
-    expect(db.schemaVersion, 15);
+    expect(db.schemaVersion, 16);
   });
 
-  test('the database declares twenty four secondary indexes', () {
+  test('the database declares twenty six secondary indexes', () {
     final names = db.allSchemaEntities
         .map((entity) => entity.entityName)
         .where((name) => name.startsWith('idx_'))
         .toList();
-    expect(names, hasLength(24));
+    expect(names, hasLength(26));
   });
 
   /// Every probe below must hit an index and must not degrade into a full

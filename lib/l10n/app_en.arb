@@ -1010,5 +1010,12 @@
   "whatsNewRestore": "The app reopens on the tab you left after Android closes it.",
   "whatsNewOngoingTimer": "The focus timer keeps its remaining time in a notification while it runs.",
   "whatsNewDeviceUnlock": "Unlock with your fingerprint, face or screen lock from the lock screen.",
-  "whatsNewShortcuts": "Launcher shortcuts and a Quick Settings tile open quick add, Today and cards."
+  "whatsNewShortcuts": "Launcher shortcuts and a Quick Settings tile open quick add, Today and cards.",
+  "taskStartDate": "Start date",
+  "clearStartDate": "Clear start date",
+  "skipOccurrence": "Skip this occurrence",
+  "skipOccurrenceHint": "Move a repeating task to its next date",
+  "retentionTitle": "Card retention (30 days)",
+  "retentionBody": "{count} reviews",
+  "@retentionBody": { "placeholders": { "count": { "type": "int" } } }
 }

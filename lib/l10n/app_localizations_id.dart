@@ -3011,4 +3011,25 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get whatsNewShortcuts =>
       'Shortcut peluncur dan tile Pengaturan Cepat membuka tambah cepat, Hari Ini, dan kartu.';
+
+  @override
+  String get taskStartDate => 'Tanggal mulai';
+
+  @override
+  String get clearStartDate => 'Hapus tanggal mulai';
+
+  @override
+  String get skipOccurrence => 'Lewati kemunculan ini';
+
+  @override
+  String get skipOccurrenceHint =>
+      'Pindahkan tugas berulang ke tanggal berikutnya';
+
+  @override
+  String get retentionTitle => 'Retensi kartu (30 hari)';
+
+  @override
+  String retentionBody(int count) {
+    return '$count ulasan';
+  }
 }

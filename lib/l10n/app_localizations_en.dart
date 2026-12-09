@@ -3009,4 +3009,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get whatsNewShortcuts =>
       'Launcher shortcuts and a Quick Settings tile open quick add, Today and cards.';
+
+  @override
+  String get taskStartDate => 'Start date';
+
+  @override
+  String get clearStartDate => 'Clear start date';
+
+  @override
+  String get skipOccurrence => 'Skip this occurrence';
+
+  @override
+  String get skipOccurrenceHint => 'Move a repeating task to its next date';
+
+  @override
+  String get retentionTitle => 'Card retention (30 days)';
+
+  @override
+  String retentionBody(int count) {
+    return '$count reviews';
+  }
 }

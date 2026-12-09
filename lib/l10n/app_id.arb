@@ -1010,5 +1010,12 @@
   "whatsNewRestore": "Aplikasi terbuka lagi di tab terakhir setelah Android menutupnya.",
   "whatsNewOngoingTimer": "Timer fokus menampilkan sisa waktu di notifikasi selama berjalan.",
   "whatsNewDeviceUnlock": "Buka dengan sidik jari, wajah, atau kunci layar dari layar kunci.",
-  "whatsNewShortcuts": "Shortcut peluncur dan tile Pengaturan Cepat membuka tambah cepat, Hari Ini, dan kartu."
+  "whatsNewShortcuts": "Shortcut peluncur dan tile Pengaturan Cepat membuka tambah cepat, Hari Ini, dan kartu.",
+  "taskStartDate": "Tanggal mulai",
+  "clearStartDate": "Hapus tanggal mulai",
+  "skipOccurrence": "Lewati kemunculan ini",
+  "skipOccurrenceHint": "Pindahkan tugas berulang ke tanggal berikutnya",
+  "retentionTitle": "Retensi kartu (30 hari)",
+  "retentionBody": "{count} ulasan",
+  "@retentionBody": { "placeholders": { "count": { "type": "int" } } }
 }

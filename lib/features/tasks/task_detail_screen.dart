@@ -288,6 +288,25 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _saveAsTemplate(task, subtasks),
                   ),
+                  if (task.repeatKind != null && task.deadline != null)
+                    ListTile(
+                      leading: const Icon(Icons.skip_next_outlined),
+                      title: Text(l10n.skipOccurrence),
+                      subtitle: Text(l10n.skipOccurrenceHint),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final skipped = await repo.skipOccurrence(task.id);
+                        if (!mounted) return;
+                        if (skipped) {
+                          setState(_reload);
+                        } else {
+                          messenger.showSnackBar(
+                            SnackBar(content: Text(l10n.saveFailed)),
+                          );
+                        }
+                      },
+                    ),
                   SwitchListTile(
                     secondary: const Icon(Icons.push_pin),
                     title: Text(l10n.pinTaskLabel),

@@ -99,6 +99,7 @@ class BackupService {
     data['habits'] = (await db.select(db.habits).get()).map((e) => e.toJson()).toList();
     data['habit_checks'] = (await db.select(db.habitChecks).get()).map((e) => e.toJson()).toList();
     data['simulation_results'] = (await db.select(db.simulationResults).get()).map((e) => e.toJson()).toList();
+    data['card_reviews'] = (await db.select(db.cardReviews).get()).map((e) => e.toJson()).toList();
 
     // Compact encoding: a backup is machine data, and indentation roughly
     // doubles the size of a large database.
@@ -191,6 +192,8 @@ class BackupService {
     final habitChecks = _decode<HabitCheck>(data, 'habit_checks', HabitCheck.fromJson);
     final simulations =
         _decode<SimulationResult>(data, 'simulation_results', SimulationResult.fromJson);
+    final cardReviews =
+        _decode<CardReview>(data, 'card_reviews', CardReview.fromJson);
 
     final stats = <String, int>{};
     void count(String key, List<dynamic> rows) {
@@ -227,10 +230,12 @@ class BackupService {
     count('habits', habits);
     count('habit_checks', habitChecks);
     count('simulation_results', simulations);
+    count('card_reviews', cardReviews);
 
     await db.transaction(() async {
       if (mode == 'replace') {
         // Children first: delete everything this app owns.
+        await db.delete(db.cardReviews).go();
         await db.delete(db.simulationResults).go();
         await db.delete(db.habitChecks).go();
         await db.delete(db.habits).go();
@@ -274,6 +279,7 @@ class BackupService {
         batch.insertAll(db.habits, habits, mode: InsertMode.insertOrReplace);
         batch.insertAll(db.habitChecks, habitChecks, mode: InsertMode.insertOrReplace);
         batch.insertAll(db.simulationResults, simulations, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.cardReviews, cardReviews, mode: InsertMode.insertOrReplace);
         batch.insertAll(db.spaceAliases, aliases, mode: InsertMode.insertOrReplace);
         batch.insertAll(db.spaceMeta, spaceMeta, mode: InsertMode.insertOrReplace);
         batch.insertAll(db.tasks, tasks, mode: InsertMode.insertOrReplace);

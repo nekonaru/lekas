@@ -14072,6 +14072,480 @@ class SimulationResultsCompanion extends UpdateCompanion<SimulationResult> {
   }
 }
 
+class $CardReviewsTable extends CardReviews
+    with TableInfo<$CardReviewsTable, CardReview> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CardReviewsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
+  @override
+  late final GeneratedColumn<String> cardId = GeneratedColumn<String>(
+    'card_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _spaceIdMeta = const VerificationMeta(
+    'spaceId',
+  );
+  @override
+  late final GeneratedColumn<String> spaceId = GeneratedColumn<String>(
+    'space_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _qualityMeta = const VerificationMeta(
+    'quality',
+  );
+  @override
+  late final GeneratedColumn<int> quality = GeneratedColumn<int>(
+    'quality',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _intervalDaysMeta = const VerificationMeta(
+    'intervalDays',
+  );
+  @override
+  late final GeneratedColumn<int> intervalDays = GeneratedColumn<int>(
+    'interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _easeFactorMeta = const VerificationMeta(
+    'easeFactor',
+  );
+  @override
+  late final GeneratedColumn<double> easeFactor = GeneratedColumn<double>(
+    'ease_factor',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  @override
+  late final GeneratedColumn<int> reviewedAt = GeneratedColumn<int>(
+    'reviewed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    cardId,
+    spaceId,
+    quality,
+    intervalDays,
+    easeFactor,
+    reviewedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'card_reviews';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CardReview> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('card_id')) {
+      context.handle(
+        _cardIdMeta,
+        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardIdMeta);
+    }
+    if (data.containsKey('space_id')) {
+      context.handle(
+        _spaceIdMeta,
+        spaceId.isAcceptableOrUnknown(data['space_id']!, _spaceIdMeta),
+      );
+    }
+    if (data.containsKey('quality')) {
+      context.handle(
+        _qualityMeta,
+        quality.isAcceptableOrUnknown(data['quality']!, _qualityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qualityMeta);
+    }
+    if (data.containsKey('interval_days')) {
+      context.handle(
+        _intervalDaysMeta,
+        intervalDays.isAcceptableOrUnknown(
+          data['interval_days']!,
+          _intervalDaysMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_intervalDaysMeta);
+    }
+    if (data.containsKey('ease_factor')) {
+      context.handle(
+        _easeFactorMeta,
+        easeFactor.isAcceptableOrUnknown(data['ease_factor']!, _easeFactorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_easeFactorMeta);
+    }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reviewedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CardReview map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CardReview(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      cardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_id'],
+      )!,
+      spaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}space_id'],
+      ),
+      quality: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quality'],
+      )!,
+      intervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_days'],
+      )!,
+      easeFactor: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}ease_factor'],
+      )!,
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reviewed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CardReviewsTable createAlias(String alias) {
+    return $CardReviewsTable(attachedDatabase, alias);
+  }
+}
+
+class CardReview extends DataClass implements Insertable<CardReview> {
+  final String id;
+  final String cardId;
+  final String? spaceId;
+
+  /// The SM-2 grade the user gave: 1 forgot, 3 hard, 5 easy.
+  final int quality;
+  final int intervalDays;
+  final double easeFactor;
+  final int reviewedAt;
+  const CardReview({
+    required this.id,
+    required this.cardId,
+    this.spaceId,
+    required this.quality,
+    required this.intervalDays,
+    required this.easeFactor,
+    required this.reviewedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['card_id'] = Variable<String>(cardId);
+    if (!nullToAbsent || spaceId != null) {
+      map['space_id'] = Variable<String>(spaceId);
+    }
+    map['quality'] = Variable<int>(quality);
+    map['interval_days'] = Variable<int>(intervalDays);
+    map['ease_factor'] = Variable<double>(easeFactor);
+    map['reviewed_at'] = Variable<int>(reviewedAt);
+    return map;
+  }
+
+  CardReviewsCompanion toCompanion(bool nullToAbsent) {
+    return CardReviewsCompanion(
+      id: Value(id),
+      cardId: Value(cardId),
+      spaceId: spaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(spaceId),
+      quality: Value(quality),
+      intervalDays: Value(intervalDays),
+      easeFactor: Value(easeFactor),
+      reviewedAt: Value(reviewedAt),
+    );
+  }
+
+  factory CardReview.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CardReview(
+      id: serializer.fromJson<String>(json['id']),
+      cardId: serializer.fromJson<String>(json['cardId']),
+      spaceId: serializer.fromJson<String?>(json['spaceId']),
+      quality: serializer.fromJson<int>(json['quality']),
+      intervalDays: serializer.fromJson<int>(json['intervalDays']),
+      easeFactor: serializer.fromJson<double>(json['easeFactor']),
+      reviewedAt: serializer.fromJson<int>(json['reviewedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'cardId': serializer.toJson<String>(cardId),
+      'spaceId': serializer.toJson<String?>(spaceId),
+      'quality': serializer.toJson<int>(quality),
+      'intervalDays': serializer.toJson<int>(intervalDays),
+      'easeFactor': serializer.toJson<double>(easeFactor),
+      'reviewedAt': serializer.toJson<int>(reviewedAt),
+    };
+  }
+
+  CardReview copyWith({
+    String? id,
+    String? cardId,
+    Value<String?> spaceId = const Value.absent(),
+    int? quality,
+    int? intervalDays,
+    double? easeFactor,
+    int? reviewedAt,
+  }) => CardReview(
+    id: id ?? this.id,
+    cardId: cardId ?? this.cardId,
+    spaceId: spaceId.present ? spaceId.value : this.spaceId,
+    quality: quality ?? this.quality,
+    intervalDays: intervalDays ?? this.intervalDays,
+    easeFactor: easeFactor ?? this.easeFactor,
+    reviewedAt: reviewedAt ?? this.reviewedAt,
+  );
+  CardReview copyWithCompanion(CardReviewsCompanion data) {
+    return CardReview(
+      id: data.id.present ? data.id.value : this.id,
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
+      spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
+      quality: data.quality.present ? data.quality.value : this.quality,
+      intervalDays: data.intervalDays.present
+          ? data.intervalDays.value
+          : this.intervalDays,
+      easeFactor: data.easeFactor.present
+          ? data.easeFactor.value
+          : this.easeFactor,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CardReview(')
+          ..write('id: $id, ')
+          ..write('cardId: $cardId, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('quality: $quality, ')
+          ..write('intervalDays: $intervalDays, ')
+          ..write('easeFactor: $easeFactor, ')
+          ..write('reviewedAt: $reviewedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    cardId,
+    spaceId,
+    quality,
+    intervalDays,
+    easeFactor,
+    reviewedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CardReview &&
+          other.id == this.id &&
+          other.cardId == this.cardId &&
+          other.spaceId == this.spaceId &&
+          other.quality == this.quality &&
+          other.intervalDays == this.intervalDays &&
+          other.easeFactor == this.easeFactor &&
+          other.reviewedAt == this.reviewedAt);
+}
+
+class CardReviewsCompanion extends UpdateCompanion<CardReview> {
+  final Value<String> id;
+  final Value<String> cardId;
+  final Value<String?> spaceId;
+  final Value<int> quality;
+  final Value<int> intervalDays;
+  final Value<double> easeFactor;
+  final Value<int> reviewedAt;
+  final Value<int> rowid;
+  const CardReviewsCompanion({
+    this.id = const Value.absent(),
+    this.cardId = const Value.absent(),
+    this.spaceId = const Value.absent(),
+    this.quality = const Value.absent(),
+    this.intervalDays = const Value.absent(),
+    this.easeFactor = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CardReviewsCompanion.insert({
+    required String id,
+    required String cardId,
+    this.spaceId = const Value.absent(),
+    required int quality,
+    required int intervalDays,
+    required double easeFactor,
+    required int reviewedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       cardId = Value(cardId),
+       quality = Value(quality),
+       intervalDays = Value(intervalDays),
+       easeFactor = Value(easeFactor),
+       reviewedAt = Value(reviewedAt);
+  static Insertable<CardReview> custom({
+    Expression<String>? id,
+    Expression<String>? cardId,
+    Expression<String>? spaceId,
+    Expression<int>? quality,
+    Expression<int>? intervalDays,
+    Expression<double>? easeFactor,
+    Expression<int>? reviewedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (cardId != null) 'card_id': cardId,
+      if (spaceId != null) 'space_id': spaceId,
+      if (quality != null) 'quality': quality,
+      if (intervalDays != null) 'interval_days': intervalDays,
+      if (easeFactor != null) 'ease_factor': easeFactor,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CardReviewsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? cardId,
+    Value<String?>? spaceId,
+    Value<int>? quality,
+    Value<int>? intervalDays,
+    Value<double>? easeFactor,
+    Value<int>? reviewedAt,
+    Value<int>? rowid,
+  }) {
+    return CardReviewsCompanion(
+      id: id ?? this.id,
+      cardId: cardId ?? this.cardId,
+      spaceId: spaceId ?? this.spaceId,
+      quality: quality ?? this.quality,
+      intervalDays: intervalDays ?? this.intervalDays,
+      easeFactor: easeFactor ?? this.easeFactor,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (cardId.present) {
+      map['card_id'] = Variable<String>(cardId.value);
+    }
+    if (spaceId.present) {
+      map['space_id'] = Variable<String>(spaceId.value);
+    }
+    if (quality.present) {
+      map['quality'] = Variable<int>(quality.value);
+    }
+    if (intervalDays.present) {
+      map['interval_days'] = Variable<int>(intervalDays.value);
+    }
+    if (easeFactor.present) {
+      map['ease_factor'] = Variable<double>(easeFactor.value);
+    }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<int>(reviewedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CardReviewsCompanion(')
+          ..write('id: $id, ')
+          ..write('cardId: $cardId, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('quality: $quality, ')
+          ..write('intervalDays: $intervalDays, ')
+          ..write('easeFactor: $easeFactor, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -14110,6 +14584,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HabitChecksTable habitChecks = $HabitChecksTable(this);
   late final $SimulationResultsTable simulationResults =
       $SimulationResultsTable(this);
+  late final $CardReviewsTable cardReviews = $CardReviewsTable(this);
   late final Index idxSpacesDeleted = Index(
     'idx_spaces_deleted',
     'CREATE INDEX idx_spaces_deleted ON spaces (deleted_at)',
@@ -14206,6 +14681,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_simulations_created',
     'CREATE INDEX idx_simulations_created ON simulation_results (created_at)',
   );
+  late final Index idxCardReviewsCard = Index(
+    'idx_card_reviews_card',
+    'CREATE INDEX idx_card_reviews_card ON card_reviews (card_id)',
+  );
+  late final Index idxCardReviewsAt = Index(
+    'idx_card_reviews_at',
+    'CREATE INDEX idx_card_reviews_at ON card_reviews (reviewed_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14241,6 +14724,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     habits,
     habitChecks,
     simulationResults,
+    cardReviews,
     idxSpacesDeleted,
     idxTasksDeadline,
     idxTasksStatus,
@@ -14265,6 +14749,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxHabitsDeleted,
     idxHabitChecksHabitDate,
     idxSimulationsCreated,
+    idxCardReviewsCard,
+    idxCardReviewsAt,
   ];
 }
 
@@ -26355,6 +26841,259 @@ typedef $$SimulationResultsTableProcessedTableManager =
       SimulationResult,
       PrefetchHooks Function()
     >;
+typedef $$CardReviewsTableCreateCompanionBuilder =
+    CardReviewsCompanion Function({
+      required String id,
+      required String cardId,
+      Value<String?> spaceId,
+      required int quality,
+      required int intervalDays,
+      required double easeFactor,
+      required int reviewedAt,
+      Value<int> rowid,
+    });
+typedef $$CardReviewsTableUpdateCompanionBuilder =
+    CardReviewsCompanion Function({
+      Value<String> id,
+      Value<String> cardId,
+      Value<String?> spaceId,
+      Value<int> quality,
+      Value<int> intervalDays,
+      Value<double> easeFactor,
+      Value<int> reviewedAt,
+      Value<int> rowid,
+    });
+
+class $$CardReviewsTableFilterComposer
+    extends Composer<_$AppDatabase, $CardReviewsTable> {
+  $$CardReviewsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quality => $composableBuilder(
+    column: $table.quality,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CardReviewsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CardReviewsTable> {
+  $$CardReviewsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quality => $composableBuilder(
+    column: $table.quality,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CardReviewsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CardReviewsTable> {
+  $$CardReviewsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get cardId =>
+      $composableBuilder(column: $table.cardId, builder: (column) => column);
+
+  GeneratedColumn<String> get spaceId =>
+      $composableBuilder(column: $table.spaceId, builder: (column) => column);
+
+  GeneratedColumn<int> get quality =>
+      $composableBuilder(column: $table.quality, builder: (column) => column);
+
+  GeneratedColumn<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$CardReviewsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CardReviewsTable,
+          CardReview,
+          $$CardReviewsTableFilterComposer,
+          $$CardReviewsTableOrderingComposer,
+          $$CardReviewsTableAnnotationComposer,
+          $$CardReviewsTableCreateCompanionBuilder,
+          $$CardReviewsTableUpdateCompanionBuilder,
+          (
+            CardReview,
+            BaseReferences<_$AppDatabase, $CardReviewsTable, CardReview>,
+          ),
+          CardReview,
+          PrefetchHooks Function()
+        > {
+  $$CardReviewsTableTableManager(_$AppDatabase db, $CardReviewsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CardReviewsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CardReviewsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CardReviewsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> cardId = const Value.absent(),
+                Value<String?> spaceId = const Value.absent(),
+                Value<int> quality = const Value.absent(),
+                Value<int> intervalDays = const Value.absent(),
+                Value<double> easeFactor = const Value.absent(),
+                Value<int> reviewedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CardReviewsCompanion(
+                id: id,
+                cardId: cardId,
+                spaceId: spaceId,
+                quality: quality,
+                intervalDays: intervalDays,
+                easeFactor: easeFactor,
+                reviewedAt: reviewedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String cardId,
+                Value<String?> spaceId = const Value.absent(),
+                required int quality,
+                required int intervalDays,
+                required double easeFactor,
+                required int reviewedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CardReviewsCompanion.insert(
+                id: id,
+                cardId: cardId,
+                spaceId: spaceId,
+                quality: quality,
+                intervalDays: intervalDays,
+                easeFactor: easeFactor,
+                reviewedAt: reviewedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CardReviewsTable, CardReview>(table),
+                  BaseReferences<_$AppDatabase, $CardReviewsTable, CardReview>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CardReviewsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CardReviewsTable,
+      CardReview,
+      $$CardReviewsTableFilterComposer,
+      $$CardReviewsTableOrderingComposer,
+      $$CardReviewsTableAnnotationComposer,
+      $$CardReviewsTableCreateCompanionBuilder,
+      $$CardReviewsTableUpdateCompanionBuilder,
+      (
+        CardReview,
+        BaseReferences<_$AppDatabase, $CardReviewsTable, CardReview>,
+      ),
+      CardReview,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -26418,4 +27157,6 @@ class $AppDatabaseManager {
       $$HabitChecksTableTableManager(_db, _db.habitChecks);
   $$SimulationResultsTableTableManager get simulationResults =>
       $$SimulationResultsTableTableManager(_db, _db.simulationResults);
+  $$CardReviewsTableTableManager get cardReviews =>
+      $$CardReviewsTableTableManager(_db, _db.cardReviews);
 }

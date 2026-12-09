@@ -29,6 +29,11 @@ void main() {
       );
 
   testWidgets('editing keeps status, pin and group state', (tester) async {
+    // A tall surface so the whole form (including the save row) is laid
+    // out without scrolling; this test is about what is saved.
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -50,7 +55,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'New title');
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    // The form scrolls (it is taller than a 600px test window), so the
+    // save button has to be brought into view before tapping it.
+    final save = find.widgetWithText(FilledButton, 'Save');
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
     await tester.pumpAndSettle();
 
     final saved = await TaskRepository(db).getTask('t1');

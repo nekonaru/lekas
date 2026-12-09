@@ -197,7 +197,8 @@ class FlashcardRepository {
         .get();
   }
 
-  /// Applies one SM-2 review and persists the new counters.
+  /// Applies one SM-2 review, persists the new counters and appends the
+  /// review to the log in the same transaction.
   Future<void> reviewCard(FlashCard card, int quality) async {
     final next = scheduleReview(
       repetitions: card.repetitions,
@@ -205,14 +206,34 @@ class FlashcardRepository {
       easeFactor: card.easeFactor,
       quality: quality,
     );
-    await db.update(db.flashCards).replace(card.copyWith(
-          repetitions: next.repetitions,
-          intervalDays: next.intervalDays,
-          easeFactor: next.easeFactor,
-          dueAt: next.dueAt,
-          lapses: quality < 3 ? card.lapses + 1 : card.lapses,
-          updatedAt: DateTime.now().millisecondsSinceEpoch,
-        ));
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.transaction(() async {
+      await db.update(db.flashCards).replace(card.copyWith(
+            repetitions: next.repetitions,
+            intervalDays: next.intervalDays,
+            easeFactor: next.easeFactor,
+            dueAt: next.dueAt,
+            lapses: quality < 3 ? card.lapses + 1 : card.lapses,
+            updatedAt: now,
+          ));
+      await db.into(db.cardReviews).insert(CardReview(
+            id: const Uuid().v4(),
+            cardId: card.id,
+            spaceId: card.spaceId,
+            quality: quality,
+            intervalDays: next.intervalDays,
+            easeFactor: next.easeFactor,
+            reviewedAt: now,
+          ));
+    });
+  }
+
+  /// Reviews since [sinceMs], oldest first, for retention reports.
+  Future<List<CardReview>> reviewsSince(int sinceMs) {
+    return (db.select(db.cardReviews)
+          ..where((t) => t.reviewedAt.isBiggerOrEqualValue(sinceMs))
+          ..orderBy([(t) => OrderingTerm.asc(t.reviewedAt)]))
+        .get();
   }
 
   /// Total cards per state for the stats screen, counted in SQL.

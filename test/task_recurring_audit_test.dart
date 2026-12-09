@@ -81,4 +81,50 @@ void main() {
       DateTime(2026, 11, 25, 23, 59),
     );
   });
+
+  test('skipping moves the same task forward without completing it',
+      () async {
+    final (_, repo, task) = await seeded(
+      deadlineMs: DateTime(2026, 11, 20, 23, 59).millisecondsSinceEpoch,
+    );
+    final startAt = DateTime(2026, 11, 18, 8).millisecondsSinceEpoch;
+    await repo.updateTask(task.copyWith(startAt: Value(startAt)));
+
+    expect(await repo.skipOccurrence(task.id), isTrue);
+
+    final after = await repo.getTask(task.id);
+    expect(after.status, 'todo');
+    expect(after.completedAt, isNull);
+    expect(
+      DateTime.fromMillisecondsSinceEpoch(after.deadline!),
+      DateTime(2026, 12, 20, 23, 59),
+    );
+    // The start date follows the same shift as the deadline.
+    expect(
+      DateTime.fromMillisecondsSinceEpoch(after.startAt!),
+      DateTime(2026, 12, 18, 8),
+    );
+    // No second task was created.
+    expect(await repo.getTasks(includeInbox: true), hasLength(1));
+  });
+
+  test('skipping a task without a repeat does nothing', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = TaskRepository(db);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await repo.insertTask(Task(
+      id: 'plain',
+      title: 'Sekali saja',
+      priority: 1,
+      status: 'todo',
+      isGroup: false,
+      pinned: false,
+      inbox: false,
+      deadline: now,
+      createdAt: now,
+      updatedAt: now,
+    ));
+    expect(await repo.skipOccurrence('plain'), isFalse);
+  });
 }

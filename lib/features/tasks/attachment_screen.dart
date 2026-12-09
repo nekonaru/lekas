@@ -55,6 +55,39 @@ class _AttachmentScreenState extends ConsumerState<AttachmentScreen> {
     }
   }
 
+  static const Set<String> _imageExtensions = {
+    'png',
+    'jpg',
+    'jpeg',
+    'gif',
+    'webp',
+    'bmp',
+  };
+
+  /// A small thumbnail for images, an icon for everything else. The mime
+  /// column stores the extension here, so both are checked.
+  Widget _preview(Attachment attachment) {
+    final mime = (attachment.mime ?? '').toLowerCase();
+    final name = attachment.pathOrUrl.split('.').last.toLowerCase();
+    final isImage = mime.startsWith('image/') || _imageExtensions.contains(name);
+    if (!isImage) {
+      return const Icon(Icons.insert_drive_file_outlined);
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Image.file(
+        File(attachment.pathOrUrl),
+        width: 44,
+        height: 44,
+        fit: BoxFit.cover,
+        // A thumbnail does not need the full photo in memory.
+        cacheWidth: 132,
+        errorBuilder: (_, _, _) =>
+            const Icon(Icons.image_not_supported_outlined),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -74,6 +107,7 @@ class _AttachmentScreenState extends ConsumerState<AttachmentScreen> {
             itemBuilder: (context, index) {
               final attachment = attachments[index];
               return ListTile(
+                leading: _preview(attachment),
                 title: Text(attachment.pathOrUrl.split('/').last),
                 subtitle: Text(attachment.kind),
                 trailing: const Icon(Icons.share),

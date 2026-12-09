@@ -23,6 +23,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
   int _priority = 1;
   String _energy = 'medium';
   DateTime? _deadline;
+  DateTime? _startAt;
 
   /// Read once: the form rebuilds on every chip and dropdown change, and a
   /// future created in build restarted the query each time.
@@ -40,6 +41,9 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
       _energy = widget.task!.energy ?? 'medium';
       _deadline = widget.task!.deadline != null
           ? DateTime.fromMillisecondsSinceEpoch(widget.task!.deadline!)
+          : null;
+      _startAt = widget.task!.startAt != null
+          ? DateTime.fromMillisecondsSinceEpoch(widget.task!.startAt!)
           : null;
     }
   }
@@ -206,6 +210,50 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
               ],
             ),
             const SizedBox(height: 16),
+            // Start date: until it arrives, Today hides the task while the
+            // task list still shows it.
+            Text(
+              l10n.taskStartDate,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ActionChip(
+                  avatar: const Icon(Icons.play_arrow_outlined, size: 18),
+                  label: Text(_startAt == null
+                      ? l10n.pickDate
+                      : DateUtil.formatDate(
+                          _startAt!,
+                          Localizations.localeOf(context).languageCode,
+                        )),
+                  onPressed: () async {
+                    final now = DateTime.now();
+                    final date = await showDatePicker(
+                      context: context,
+                      initialDate: _startAt ?? now,
+                      firstDate: DateTime(now.year - 1),
+                      lastDate: now.add(const Duration(days: 731)),
+                    );
+                    if (date == null) return;
+                    if (!mounted) return;
+                    setState(() => _startAt = date);
+                  },
+                ),
+                if (_startAt != null)
+                  TextButton.icon(
+                    icon: const Icon(Icons.close, size: 18),
+                    label: Text(l10n.clearStartDate),
+                    onPressed: () => setState(() => _startAt = null),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
             Text(
               l10n.taskPriority,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -278,6 +326,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             isGroup: false,
             pinned: false,
             deadline: _deadline?.millisecondsSinceEpoch,
+            startAt: _startAt?.millisecondsSinceEpoch,
             createdAt: now,
             updatedAt: now,
             inbox: _spaceId == null,
@@ -291,6 +340,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             priority: _priority,
             energy: Value(_energy),
             deadline: Value(_deadline?.millisecondsSinceEpoch),
+            startAt: Value(_startAt?.millisecondsSinceEpoch),
             inbox: _spaceId == null,
             updatedAt: now,
           );

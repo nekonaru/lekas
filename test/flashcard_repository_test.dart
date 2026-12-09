@@ -89,6 +89,23 @@ void main() {
     expect((await repo.totals()).total, 0);
   });
 
+  test('a review appends to the log in the same transaction', () async {
+    final (_, repo, spaceId) = await seeded();
+    final card = await repo.addCard(front: 'a', back: 'b', spaceId: spaceId);
+    await repo.reviewCard(card, 5);
+
+    final reviews = await repo.reviewsSince(0);
+    expect(reviews, hasLength(1));
+    expect(reviews.single.cardId, card.id);
+    expect(reviews.single.spaceId, spaceId);
+    expect(reviews.single.quality, 5);
+    expect(reviews.single.intervalDays, 1);
+
+    // A second review adds a second row.
+    await repo.reviewCard((await repo.cardsOf(spaceId)).single, 1);
+    expect(await repo.reviewsSince(0), hasLength(2));
+  });
+
   test('tags and a local image path survive a card write', () async {
     final (_, repo, spaceId) = await seeded();
     await repo.addCard(

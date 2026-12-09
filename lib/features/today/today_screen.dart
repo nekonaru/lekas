@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/date_util.dart';
 import '../../domain/energy.dart';
+import '../../domain/start_date.dart';
 import '../../domain/focus.dart';
 import '../../domain/urgency.dart';
 import '../../core/components/task_section.dart';
@@ -547,6 +548,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
               // A finished task leaves Today entirely; it lives in the task
               // list and the completed log, not in the open workload.
               if (task.status == 'done') continue;
+              // Work that has not started yet waits for its start date.
+              if (!hasStarted(task.startAt, now)) continue;
               // Design section 5.24: today's focus gets its own group, 5.9
               // pins come next, and everything else follows the score.
               final section = isFocusOnDay(task.focusDate, now)
@@ -611,7 +614,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
           // task of every non empty section. A lazy ListView.builder walks
           // this, so a long list only lays out the cards on screen instead
           // of building every one of them on each rebuild.
-          final suggestion = suggestByEnergy(allTasks, now);
+          final suggestion = suggestByEnergy(
+            allTasks.where((task) => hasStarted(task.startAt, now)),
+            now,
+          );
           final entries = <_Entry>[
             if (warning != null) _WarningEntry(warning),
             if (_dueCards > 0 && !_dismissedStudy) const _StudyEntry(),

@@ -11,6 +11,7 @@ import '../../data/providers.dart';
 import '../../domain/daily_review.dart';
 import '../../domain/habits.dart';
 import '../../domain/mastery.dart';
+import '../../domain/retention.dart';
 import '../../domain/study_stats.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -111,6 +112,12 @@ class _StatistikBelajarScreenState
     final taskRepo = ref.read(taskRepositoryProvider);
     final cardRepo = ref.read(flashcardRepositoryProvider);
     final cards = await cardRepo.totals();
+    // The review log holds what the card counters cannot: how often cards
+    // were actually recalled over the last month.
+    final reviews = await cardRepo.reviewsSince(
+      today.subtract(const Duration(days: 30)).millisecondsSinceEpoch,
+    );
+    final retention = buildRetention(reviews.map((row) => row.quality));
     final mastery = buildMasteryReport([
       for (final card in await cardRepo.allCards())
         (
@@ -205,6 +212,7 @@ class _StatistikBelajarScreenState
       focusGoal: focusGoal,
       accuracy: estimateAccuracy(tasks, sessions),
       mastery: mastery,
+      retention: retention,
     );
   }
 
@@ -347,6 +355,23 @@ class _StatistikBelajarScreenState
                   ),
                 ),
               ),
+              if (!data.retention.isEmpty) ...[
+                const SizedBox(height: 10),
+                Card(
+                  child: ListTile(
+                    leading: Icon(Icons.psychology_outlined, color: colors.primary),
+                    title: Text(l10n.retentionTitle),
+                    subtitle: Text(l10n.retentionBody(data.retention.reviews)),
+                    trailing: Text(
+                      '${data.retention.percent}%',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: colors.primary,
+                          ),
+                    ),
+                  ),
+                ),
+              ],
               if (data.accuracy.sampleCount > 0) ...[
                 const SizedBox(height: 10),
                 Material(
@@ -613,6 +638,7 @@ class _StatsData {
     required this.focusGoal,
     required this.accuracy,
     required this.mastery,
+    required this.retention,
   });
 
   final List<int> buckets;
@@ -630,6 +656,7 @@ class _StatsData {
   final int focusGoal;
   final EstimateAccuracy accuracy;
   final MasteryReport mastery;
+  final RetentionReport retention;
 }
 
 class _SubjectMinutes {

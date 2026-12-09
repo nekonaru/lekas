@@ -139,6 +139,27 @@ class TaskRepository {
     });
   }
 
+  /// Moves a recurring task to its next occurrence without completing this
+  /// one: "skip this week" keeps the series and its history intact. The
+  /// start date moves by the same amount as the deadline. Returns false
+  /// when the task does not repeat or has no deadline to advance.
+  Future<bool> skipOccurrence(String id) async {
+    final task = await getTask(id);
+    if (task.repeatKind == null || task.deadline == null) return false;
+    final next = _nextOccurrence(task);
+    final nextDeadline = next?.deadline;
+    if (next == null || nextDeadline == null) return false;
+    final shift = nextDeadline - task.deadline!;
+    await db.update(db.tasks).replace(task.copyWith(
+          deadline: Value(nextDeadline),
+          startAt: task.startAt == null
+              ? const Value.absent()
+              : Value(task.startAt! + shift),
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
+        ));
+    return true;
+  }
+
   /// The next occurrence of a recurring [task] (design: simple recurring
   /// tasks). Returns null when the kind is unknown.
   Task? _nextOccurrence(Task task) {

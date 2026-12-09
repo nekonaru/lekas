@@ -5479,6 +5479,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Shortcut peluncur dan tile Pengaturan Cepat membuka tambah cepat, Hari Ini, dan kartu.'**
   String get whatsNewShortcuts;
+
+  /// No description provided for @taskStartDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal mulai'**
+  String get taskStartDate;
+
+  /// No description provided for @clearStartDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus tanggal mulai'**
+  String get clearStartDate;
+
+  /// No description provided for @skipOccurrence.
+  ///
+  /// In id, this message translates to:
+  /// **'Lewati kemunculan ini'**
+  String get skipOccurrence;
+
+  /// No description provided for @skipOccurrenceHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindahkan tugas berulang ke tanggal berikutnya'**
+  String get skipOccurrenceHint;
+
+  /// No description provided for @retentionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Retensi kartu (30 hari)'**
+  String get retentionTitle;
+
+  /// No description provided for @retentionBody.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} ulasan'**
+  String retentionBody(int count);
 }
 
 class _AppLocalizationsDelegate
