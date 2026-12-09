@@ -94,6 +94,41 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets('the selected tab survives a restoration', (tester) async {
+    usePhoneSurface(tester);
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          restorationScopeId: 'test',
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const HomeShell(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    await tester.tap(find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('Settings'),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 350));
+
+    // Simulates Android killing the app and the engine restoring it.
+    await tester.restartAndRestore();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    await disposeTree(tester);
+  });
+
   testWidgets('a tablet shows the rail and can switch tabs from it',
       (tester) async {
     useTabletSurface(tester);

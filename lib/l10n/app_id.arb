@@ -998,5 +998,17 @@
   "reviewLeaveTitle": "Keluar dari ulasan?",
   "reviewLeaveBody": "Progres yang sudah dinilai di sesi ini akan hilang.",
   "leaveLabel": "Keluar",
-  "undoFailed": "Perubahan tidak bisa dibatalkan"
+  "undoFailed": "Perubahan tidak bisa dibatalkan",
+  "focusOngoingTitle": "Fokus berjalan",
+  "focusOngoingBody": "Sisa {time}",
+  "@focusOngoingBody": { "placeholders": { "time": { "type": "String" } } },
+  "biometricUnlock": "Buka dengan perangkat ini",
+  "whatsNewTitle": "Yang baru",
+  "whatsNewHeadline": "Lekas makin baik",
+  "whatsNewContinue": "Lanjut",
+  "whatsNewResponsive": "Rel samping di tablet dan foldable, bilah bawah di ponsel.",
+  "whatsNewRestore": "Aplikasi terbuka lagi di tab terakhir setelah Android menutupnya.",
+  "whatsNewOngoingTimer": "Timer fokus menampilkan sisa waktu di notifikasi selama berjalan.",
+  "whatsNewDeviceUnlock": "Buka dengan sidik jari, wajah, atau kunci layar dari layar kunci.",
+  "whatsNewShortcuts": "Shortcut peluncur dan tile Pengaturan Cepat membuka tambah cepat, Hari Ini, dan kartu."
 }

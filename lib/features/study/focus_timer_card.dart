@@ -9,6 +9,7 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../domain/focus.dart';
 import '../../l10n/app_localizations.dart';
+import '../../reminders/reminder_service.dart';
 
 /// The Pomodoro-style focus timer that finally records focus sessions
 /// (the table has existed since schema 1, but nothing wrote to it).
@@ -37,11 +38,42 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
   /// a ticker throttled in the background never makes the timer drift.
   DateTime? _phaseEndsAt;
 
+  /// The reminder service, kept from init so dispose can cancel the ongoing
+  /// notification without touching ref.
+  ReminderService? _reminders;
+
+  /// Last minute shown in the ongoing notification, so it is refreshed once
+  /// per minute instead of once per tick.
+  int? _ongoingMinute;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _reminders = ref.read(reminderServiceProvider);
     _loadSettings();
+  }
+
+  /// The ongoing notification mirrors the running phase: visible while it
+  /// runs, gone when it stops. Updated once a minute, silently.
+  void _syncOngoingNotification() {
+    final service = _reminders;
+    if (service == null) return;
+    if (!_running) {
+      _ongoingMinute = null;
+      unawaited(service.cancelOngoingFocus());
+      return;
+    }
+    final left = _remainingFromClock();
+    final minute = left ~/ 60;
+    if (minute == _ongoingMinute) return;
+    _ongoingMinute = minute;
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    unawaited(service.showOngoingFocus(
+      title: l10n.focusOngoingTitle,
+      body: l10n.focusOngoingBody(_format(left)),
+    ));
   }
 
   @override
@@ -190,6 +222,9 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
   @override
   void dispose() {
     _ticker?.cancel();
+    // No ref here: the service was kept from init, and a timer that leaves
+    // the screen must not leave its ongoing notification behind.
+    unawaited(_reminders?.cancelOngoingFocus() ?? Future<void>.value());
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -231,6 +266,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
         return;
       }
       setState(() => _remainingSeconds = left);
+      _syncOngoingNotification();
     });
   }
 
@@ -249,6 +285,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
     });
     HapticFeedback.selectionClick();
     _startTicker();
+    _syncOngoingNotification();
   }
 
   void _resume() {
@@ -258,6 +295,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
     });
     HapticFeedback.selectionClick();
     _startTicker();
+    _syncOngoingNotification();
   }
 
   void _pause() {
@@ -270,6 +308,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
     });
     HapticFeedback.selectionClick();
     _saveDraft();
+    _syncOngoingNotification();
   }
 
   void _reset() {
@@ -282,6 +321,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
       _phaseEndsAt = null;
     });
     _saveDraft();
+    _syncOngoingNotification();
   }
 
   /// When the break ends, simply return to a fresh focus timer.
@@ -297,6 +337,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
         _phaseEndsAt = null;
       });
       _saveDraft();
+      _syncOngoingNotification();
       return;
     }
     final l10n = AppLocalizations.of(context)!;
@@ -329,6 +370,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
       _phaseEndsAt = DateTime.now().add(Duration(seconds: _breakSeconds));
     });
     _startTicker();
+    _syncOngoingNotification();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.focusSessionSaved)),
     );
@@ -342,6 +384,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
       _running = false;
       _phaseEndsAt = null;
     });
+    _syncOngoingNotification();
     if (elapsed >= 30) {
       final taskId = widget.focusTaskId;
       var saved = true;

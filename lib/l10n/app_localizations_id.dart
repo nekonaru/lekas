@@ -2971,4 +2971,44 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get undoFailed => 'Perubahan tidak bisa dibatalkan';
+
+  @override
+  String get focusOngoingTitle => 'Fokus berjalan';
+
+  @override
+  String focusOngoingBody(String time) {
+    return 'Sisa $time';
+  }
+
+  @override
+  String get biometricUnlock => 'Buka dengan perangkat ini';
+
+  @override
+  String get whatsNewTitle => 'Yang baru';
+
+  @override
+  String get whatsNewHeadline => 'Lekas makin baik';
+
+  @override
+  String get whatsNewContinue => 'Lanjut';
+
+  @override
+  String get whatsNewResponsive =>
+      'Rel samping di tablet dan foldable, bilah bawah di ponsel.';
+
+  @override
+  String get whatsNewRestore =>
+      'Aplikasi terbuka lagi di tab terakhir setelah Android menutupnya.';
+
+  @override
+  String get whatsNewOngoingTimer =>
+      'Timer fokus menampilkan sisa waktu di notifikasi selama berjalan.';
+
+  @override
+  String get whatsNewDeviceUnlock =>
+      'Buka dengan sidik jari, wajah, atau kunci layar dari layar kunci.';
+
+  @override
+  String get whatsNewShortcuts =>
+      'Shortcut peluncur dan tile Pengaturan Cepat membuka tambah cepat, Hari Ini, dan kartu.';
 }

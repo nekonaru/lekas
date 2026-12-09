@@ -998,5 +998,17 @@
   "reviewLeaveTitle": "Leave this review?",
   "reviewLeaveBody": "Your graded progress in this session will be lost.",
   "leaveLabel": "Leave",
-  "undoFailed": "Could not undo the change"
+  "undoFailed": "Could not undo the change",
+  "focusOngoingTitle": "Focus running",
+  "focusOngoingBody": "{time} left",
+  "@focusOngoingBody": { "placeholders": { "time": { "type": "String" } } },
+  "biometricUnlock": "Unlock with this device",
+  "whatsNewTitle": "What's new",
+  "whatsNewHeadline": "Lekas got better",
+  "whatsNewContinue": "Continue",
+  "whatsNewResponsive": "A side rail on tablets and foldables, the bottom bar on phones.",
+  "whatsNewRestore": "The app reopens on the tab you left after Android closes it.",
+  "whatsNewOngoingTimer": "The focus timer keeps its remaining time in a notification while it runs.",
+  "whatsNewDeviceUnlock": "Unlock with your fingerprint, face or screen lock from the lock screen.",
+  "whatsNewShortcuts": "Launcher shortcuts and a Quick Settings tile open quick add, Today and cards."
 }

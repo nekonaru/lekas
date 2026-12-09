@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'l10n/app_localizations.dart';
+import 'core/constants.dart';
 import 'core/theme.dart';
 import 'data/providers.dart';
 import 'features/home/home_shell.dart';
@@ -17,6 +18,8 @@ import 'features/share_intake/share_intake_screen.dart';
 import 'core/shell_intents.dart';
 import 'domain/app_shortcuts.dart';
 import 'domain/deep_link.dart';
+import 'domain/whats_new.dart';
+import 'features/settings/whats_new_screen.dart';
 import 'features/study/flashcards_screen.dart';
 import 'features/tasks/fokus_hari_ini_screen.dart';
 import 'features/tasks/task_detail_screen.dart';
@@ -328,6 +331,10 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
 
     return MaterialApp(
       title: 'Lekas',
+      // Android can kill the process in the background; the engine then
+      // restores the shell's tab (and anything else that registers a
+      // restorable) instead of starting from scratch.
+      restorationScopeId: 'lekas',
       navigatorKey: navigatorKey,
       onGenerateInitialRoutes: (initial) {
         final taskId = taskIdFromLink(initial);
@@ -461,8 +468,33 @@ class _HomeState extends ConsumerState<_Home> {
   @override
   void initState() {
     super.initState();
-    // A share that arrived before the navigator existed is handled here.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _consumePendingShare());
+    // A share that arrived before the navigator existed is handled here,
+    // and an update gets its one "what's new" screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _consumePendingShare();
+      _maybeShowWhatsNew();
+    });
+  }
+
+  /// Shows the highlights once per version, only for someone upgrading: a
+  /// fresh install has no stored version and never sees it.
+  Future<void> _maybeShowWhatsNew() async {
+    try {
+      final settings = ref.read(settingsRepositoryProvider);
+      final seen = await settings.get(kWhatsNewSeenKey);
+      if (!shouldShowWhatsNew(seen: seen, current: appVersion)) return;
+      // Recorded before showing, so a crash can never loop the screen.
+      await settings.set(kWhatsNewSeenKey, appVersion);
+      if (!mounted) return;
+      final navigator = navigatorKey.currentState;
+      if (navigator == null) return;
+      await navigator.push(
+        MaterialPageRoute<void>(builder: (_) => const WhatsNewScreen()),
+      );
+    } catch (error, stack) {
+      // A missing settings table must never block the shell.
+      debugPrint('whats new failed: $error\n$stack');
+    }
   }
 
   void _consumePendingShare() {

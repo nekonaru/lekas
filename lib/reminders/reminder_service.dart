@@ -69,6 +69,13 @@ const String kChannelHabit = 'habit_channel';
 /// The optional daily nudge for flashcards waiting for review.
 const String kChannelFlashcards = 'flashcards_channel';
 
+/// The ongoing (silent, non dismissible) notification of a running focus
+/// timer, so the remaining time stays visible outside the app.
+const String kChannelFocusOngoing = 'focus_ongoing_channel';
+
+/// Fixed id of that notification: exactly one timer runs at a time.
+const int kOngoingFocusId = 9901;
+
 /// The native channel that answers `getID` with the device time zone. It is
 /// the same channel file, battery and URL actions use; a separate name
 /// never had a native handler, so every user outside WIB silently fell back
@@ -595,6 +602,12 @@ class ReminderService {
         'Flashcard review',
         description: 'Daily reminder to review flashcards',
         importance: Importance.defaultImportance,
+      ),
+      AndroidNotificationChannel(
+        kChannelFocusOngoing,
+        'Focus timer',
+        description: 'The running focus timer',
+        importance: Importance.low,
       ),
     ];
     final android = _android;
@@ -1571,6 +1584,49 @@ class ReminderService {
       ),
       payload: ReminderPayload(taskId, ReminderPayload.actionOpen).encode(),
     );
+  }
+
+  /// Shows or refreshes the ongoing focus timer notification. Silent, non
+  /// dismissible and updated in place, so it never floods the shade.
+  Future<void> showOngoingFocus({
+    required String title,
+    required String body,
+  }) async {
+    if (!_initialized) await init();
+    try {
+      await _plugin.show(
+        kOngoingFocusId,
+        title,
+        body,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            kChannelFocusOngoing,
+            'Focus timer',
+            channelDescription: 'The running focus timer',
+            importance: Importance.low,
+            priority: Priority.low,
+            ongoing: true,
+            autoCancel: false,
+            onlyAlertOnce: true,
+            silent: true,
+            showWhen: false,
+            visibility: NotificationVisibility.public,
+          ),
+        ),
+      );
+    } catch (error) {
+      // A missing plugin (tests, desktop) must never break the timer.
+      debugPrint('ongoing focus notification failed: $error');
+    }
+  }
+
+  /// Removes the ongoing focus notification.
+  Future<void> cancelOngoingFocus() async {
+    try {
+      await _plugin.cancel(kOngoingFocusId);
+    } catch (error) {
+      debugPrint('ongoing focus cancel failed: $error');
+    }
   }
 
   /// Shows a notification right away, used to verify permission state.

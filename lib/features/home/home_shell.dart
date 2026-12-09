@@ -50,13 +50,28 @@ class HomeShell extends ConsumerStatefulWidget {
   ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends ConsumerState<HomeShell> {
-  int _i = 0;
+class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
+  /// The selected tab survives Android killing the process in the
+  /// background: the engine restores the bucket on the next launch.
+  final RestorableInt _tab = RestorableInt(0);
+
+  int get _i => _tab.value;
+  set _i(int value) => _tab.value = value;
+
+  @override
+  String? get restorationId => 'home_shell';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(_tab, 'tab');
+  }
+
   late final List<Widget> _pages;
 
   @override
   void dispose() {
     shellIntent.removeListener(_consumeShellIntent);
+    _tab.dispose();
     super.dispose();
   }
 

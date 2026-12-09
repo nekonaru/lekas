@@ -5413,6 +5413,72 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Perubahan tidak bisa dibatalkan'**
   String get undoFailed;
+
+  /// No description provided for @focusOngoingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Fokus berjalan'**
+  String get focusOngoingTitle;
+
+  /// No description provided for @focusOngoingBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {time}'**
+  String focusOngoingBody(String time);
+
+  /// No description provided for @biometricUnlock.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka dengan perangkat ini'**
+  String get biometricUnlock;
+
+  /// No description provided for @whatsNewTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Yang baru'**
+  String get whatsNewTitle;
+
+  /// No description provided for @whatsNewHeadline.
+  ///
+  /// In id, this message translates to:
+  /// **'Lekas makin baik'**
+  String get whatsNewHeadline;
+
+  /// No description provided for @whatsNewContinue.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get whatsNewContinue;
+
+  /// No description provided for @whatsNewResponsive.
+  ///
+  /// In id, this message translates to:
+  /// **'Rel samping di tablet dan foldable, bilah bawah di ponsel.'**
+  String get whatsNewResponsive;
+
+  /// No description provided for @whatsNewRestore.
+  ///
+  /// In id, this message translates to:
+  /// **'Aplikasi terbuka lagi di tab terakhir setelah Android menutupnya.'**
+  String get whatsNewRestore;
+
+  /// No description provided for @whatsNewOngoingTimer.
+  ///
+  /// In id, this message translates to:
+  /// **'Timer fokus menampilkan sisa waktu di notifikasi selama berjalan.'**
+  String get whatsNewOngoingTimer;
+
+  /// No description provided for @whatsNewDeviceUnlock.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka dengan sidik jari, wajah, atau kunci layar dari layar kunci.'**
+  String get whatsNewDeviceUnlock;
+
+  /// No description provided for @whatsNewShortcuts.
+  ///
+  /// In id, this message translates to:
+  /// **'Shortcut peluncur dan tile Pengaturan Cepat membuka tambah cepat, Hari Ini, dan kartu.'**
+  String get whatsNewShortcuts;
 }
 
 class _AppLocalizationsDelegate

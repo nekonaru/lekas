@@ -2969,4 +2969,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undoFailed => 'Could not undo the change';
+
+  @override
+  String get focusOngoingTitle => 'Focus running';
+
+  @override
+  String focusOngoingBody(String time) {
+    return '$time left';
+  }
+
+  @override
+  String get biometricUnlock => 'Unlock with this device';
+
+  @override
+  String get whatsNewTitle => 'What\'s new';
+
+  @override
+  String get whatsNewHeadline => 'Lekas got better';
+
+  @override
+  String get whatsNewContinue => 'Continue';
+
+  @override
+  String get whatsNewResponsive =>
+      'A side rail on tablets and foldables, the bottom bar on phones.';
+
+  @override
+  String get whatsNewRestore =>
+      'The app reopens on the tab you left after Android closes it.';
+
+  @override
+  String get whatsNewOngoingTimer =>
+      'The focus timer keeps its remaining time in a notification while it runs.';
+
+  @override
+  String get whatsNewDeviceUnlock =>
+      'Unlock with your fingerprint, face or screen lock from the lock screen.';
+
+  @override
+  String get whatsNewShortcuts =>
+      'Launcher shortcuts and a Quick Settings tile open quick add, Today and cards.';
 }
