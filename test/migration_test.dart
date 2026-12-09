@@ -44,6 +44,7 @@ void main() {
     'idx_class_exceptions_slot',
     'idx_class_notes_space',
     'idx_class_slots_space',
+    'idx_exam_topics_task',
     'idx_flash_cards_due',
     'idx_focus_sessions_task',
     'idx_habit_checks_habit_date',

@@ -423,6 +423,23 @@ class CardReviews extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// One topic to study for an exam (schema 16). An exam is a task typed
+/// quiz, midterm or final; its topics are the checklist the coverage meter
+/// reads, so coverage no longer depends only on generated study tasks.
+@TableIndex(name: 'idx_exam_topics_task', columns: {#examId})
+class ExamTopics extends Table {
+  TextColumn get id => text()();
+  TextColumn get examId => text()();
+  TextColumn get title => text()();
+  BoolColumn get done => boolean().withDefault(const Constant(false))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// One finished exam simulation (schema 14). The score is kept so the
 /// learner can see progress per topic across sessions instead of only the
 /// last result. History reads order by created_at, so schema 15 indexes it.
@@ -518,6 +535,7 @@ class HabitChecks extends Table {
   HabitChecks,
   SimulationResults,
   CardReviews,
+  ExamTopics,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -708,11 +726,13 @@ class AppDatabase extends _$AppDatabase {
             await m.createIndex(idxSimulationsCreated);
           }
           if (from < 16) {
-            // The review log behind retention and per-card history
-            // (schema 16).
+            // The review log behind retention and per-card history, and the
+            // per exam topic checklist (schema 16).
             await m.createTable(cardReviews);
             await m.createIndex(idxCardReviewsCard);
             await m.createIndex(idxCardReviewsAt);
+            await m.createTable(examTopics);
+            await m.createIndex(idxExamTopicsTask);
           }
           // Refresh planner statistics after any schema change.
           await m.database.customStatement('PRAGMA optimize');

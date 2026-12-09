@@ -3032,4 +3032,10 @@ class AppLocalizationsId extends AppLocalizations {
   String retentionBody(int count) {
     return '$count ulasan';
   }
+
+  @override
+  String get addExamTopic => 'Tambah materi';
+
+  @override
+  String get examTopicHint => 'Bab atau materi yang dipelajari';
 }

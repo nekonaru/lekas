@@ -3029,4 +3029,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String retentionBody(int count) {
     return '$count reviews';
   }
+
+  @override
+  String get addExamTopic => 'Add a topic';
+
+  @override
+  String get examTopicHint => 'Chapter or material to study';
 }

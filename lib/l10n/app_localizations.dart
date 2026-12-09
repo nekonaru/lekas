@@ -5515,6 +5515,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} ulasan'**
   String retentionBody(int count);
+
+  /// No description provided for @addExamTopic.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah materi'**
+  String get addExamTopic;
+
+  /// No description provided for @examTopicHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Bab atau materi yang dipelajari'**
+  String get examTopicHint;
 }
 
 class _AppLocalizationsDelegate

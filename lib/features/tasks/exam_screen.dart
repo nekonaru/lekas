@@ -17,12 +17,19 @@ class ExamScreen extends ConsumerStatefulWidget {
 }
 
 class _ExamScreenState extends ConsumerState<ExamScreen> {
-  late Future<(List<Task>, List<FlashCard>)> _dataFuture;
+  late Future<(List<Task>, List<FlashCard>, Map<String, List<ExamTopic>>)>
+      _dataFuture;
   bool _planning = false;
 
   @override
   void initState() {
     super.initState();
+    _reload();
+  }
+
+  /// Reads the three sources once. Called again after a plan, a topic or a
+  /// delete changed the data.
+  void _reload() {
     _dataFuture = () async {
       final tasks = await ref
           .read(taskRepositoryProvider)
@@ -30,8 +37,44 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
       final cards = await ref
           .read(flashcardRepositoryProvider)
           .cardsOf(widget.spaceId);
-      return (tasks, cards);
+      final topics =
+          await ref.read(examTopicRepositoryProvider).getAllTopics();
+      return (tasks, cards, topics);
     }();
+  }
+
+  /// Adds one topic to an exam from a short dialog.
+  Future<void> _addTopic(Task exam, int sortOrder) async {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = TextEditingController();
+    final title = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.addExamTopic),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(hintText: l10n.examTopicHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    final trimmed = title?.trim() ?? '';
+    if (trimmed.isEmpty || !mounted) return;
+    await ref
+        .read(examTopicRepositoryProvider)
+        .addTopic(exam.id, trimmed, sortOrder: sortOrder);
+    if (mounted) setState(_reload);
   }
 
   Future<void> _createPlan(Task exam) async {
@@ -74,6 +117,54 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
     );
   }
 
+  /// The checklist of one exam: checked topics feed the coverage meter, and
+  /// a topic is added or removed without leaving the card.
+  Widget _topicsSection(Task exam, List<ExamTopic> topics) {
+    final l10n = AppLocalizations.of(context)!;
+    final repo = ref.read(examTopicRepositoryProvider);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final topic in topics)
+            Row(
+              children: [
+                Checkbox(
+                  value: topic.done,
+                  onChanged: (value) async {
+                    await repo.toggleTopic(topic.id, value ?? false);
+                    if (mounted) setState(_reload);
+                  },
+                ),
+                Expanded(
+                  child: Text(
+                    topic.title,
+                    style: topic.done
+                        ? const TextStyle(decoration: TextDecoration.lineThrough)
+                        : null,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, size: 18),
+                  tooltip: l10n.deleteLabel,
+                  onPressed: () async {
+                    await repo.deleteTopic(topic.id);
+                    if (mounted) setState(_reload);
+                  },
+                ),
+              ],
+            ),
+          TextButton.icon(
+            onPressed: () => _addTopic(exam, topics.length),
+            icon: const Icon(Icons.add, size: 18),
+            label: Text(l10n.addExamTopic),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -81,7 +172,8 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.examStudyMaterialsTitle)),
-      body: FutureBuilder<(List<Task>, List<FlashCard>)>(
+      body: FutureBuilder<
+          (List<Task>, List<FlashCard>, Map<String, List<ExamTopic>>)>(
         future: _dataFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -89,6 +181,7 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
           }
           final allTasks = snapshot.data?.$1 ?? const <Task>[];
           final cards = snapshot.data?.$2 ?? const <FlashCard>[];
+          final topicsByExam = snapshot.data?.$3 ?? const <String, List<ExamTopic>>{};
           final exams = allTasks.where((t) =>
               t.type == 'quiz' || t.type == 'midterm' || t.type == 'final').toList();
 
@@ -108,6 +201,10 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
             cards: [
               for (final card in cards)
                 (repetitions: card.repetitions, lapses: card.lapses),
+            ],
+            topics: [
+              for (final list in topicsByExam.values)
+                for (final topic in list) (done: topic.done),
             ],
           );
 
@@ -169,6 +266,7 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
                     value: coverage.percent / 100,
                   ),
                 ),
+                _topicsSection(exam, topicsByExam[exam.id] ?? const []),
                   ],
                 ),
               );

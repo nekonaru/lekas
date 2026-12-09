@@ -8,6 +8,7 @@ library;
 
 typedef CoverageTask = ({String id, String status, String? sourceText});
 typedef CoverageCard = ({int repetitions, int lapses});
+typedef CoverageTopic = ({bool done});
 
 class ExamCoverage {
   const ExamCoverage({
@@ -42,12 +43,15 @@ bool isStudyPlanTask(CoverageTask task) =>
 ExamCoverage buildExamCoverage({
   required Iterable<CoverageTask> tasks,
   required Iterable<CoverageCard> cards,
+  Iterable<CoverageTopic> topics = const [],
 }) {
   final plan = tasks.where(isStudyPlanTask).toList();
+  final topicList = topics.toList();
   final reviewed = cards.where((card) => card.repetitions > 0).length;
   return ExamCoverage(
-    topicsTotal: plan.length,
-    topicsDone: plan.where((task) => task.status == 'done').length,
+    topicsTotal: plan.length + topicList.length,
+    topicsDone: plan.where((task) => task.status == 'done').length +
+        topicList.where((topic) => topic.done).length,
     cardsTotal: cards.length,
     cardsReviewed: reviewed,
   );

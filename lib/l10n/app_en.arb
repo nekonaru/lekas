@@ -1017,5 +1017,7 @@
   "skipOccurrenceHint": "Move a repeating task to its next date",
   "retentionTitle": "Card retention (30 days)",
   "retentionBody": "{count} reviews",
-  "@retentionBody": { "placeholders": { "count": { "type": "int" } } }
+  "@retentionBody": { "placeholders": { "count": { "type": "int" } } },
+  "addExamTopic": "Add a topic",
+  "examTopicHint": "Chapter or material to study"
 }

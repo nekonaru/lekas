@@ -1017,5 +1017,7 @@
   "skipOccurrenceHint": "Pindahkan tugas berulang ke tanggal berikutnya",
   "retentionTitle": "Retensi kartu (30 hari)",
   "retentionBody": "{count} ulasan",
-  "@retentionBody": { "placeholders": { "count": { "type": "int" } } }
+  "@retentionBody": { "placeholders": { "count": { "type": "int" } } },
+  "addExamTopic": "Tambah materi",
+  "examTopicHint": "Bab atau materi yang dipelajari"
 }
