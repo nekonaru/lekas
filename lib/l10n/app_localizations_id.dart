@@ -3038,4 +3038,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get examTopicHint => 'Bab atau materi yang dipelajari';
+
+  @override
+  String get amoledMode => 'AMOLED hitam';
+
+  @override
+  String get amoledOn => 'Aktif, hitam pekat';
+
+  @override
+  String get amoledOff => 'Nonaktif';
 }

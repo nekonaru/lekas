@@ -258,6 +258,12 @@ final accentColorProvider = FutureProvider<Color?>((ref) async {
   return value == null ? null : Color(value);
 });
 
+/// Pure black dark surfaces for OLED screens.
+final amoledProvider = FutureProvider<bool>((ref) async {
+  final repo = ref.watch(settingsRepositoryProvider);
+  return (await repo.get('amoled_black')) == '1';
+});
+
 /// Text scale multiplier on top of the system setting. One of 0.85, 1.0,
 /// 1.15 or 1.3, stored as a short word and defaulted to normal.
 final fontScaleProvider = FutureProvider<double>((ref) async {

@@ -44,6 +44,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _weeklySummary = true;
   bool _autoUpdateCheck = true;
   bool _checkingUpdate = false;
+  bool _amoled = false;
 
   @override
   void initState() {
@@ -71,6 +72,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final evening = await settings.get('summary_evening_enabled');
     final weekly = await settings.get('summary_weekly_enabled');
     final autoUpdate = await settings.get('auto_update_check');
+    final amoled = await settings.get('amoled_black');
     if (!mounted) return;
     setState(() {
       _language = language;
@@ -85,7 +87,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _eveningSummary = evening != '0';
       _weeklySummary = weekly != '0';
       _autoUpdateCheck = autoUpdate != '0';
+      _amoled = amoled == '1';
     });
+  }
+
+  /// Pure black dark surfaces, for OLED screens.
+  Future<void> _toggleAmoled() async {
+    final next = !_amoled;
+    await ref
+        .read(settingsRepositoryProvider)
+        .set('amoled_black', next ? '1' : '0');
+    if (!mounted) return;
+    ref.invalidate(amoledProvider);
+    setState(() => _amoled = next);
   }
 
   Future<void> _pickLanguage() async {
@@ -577,6 +591,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ? l10n.fontXlarge
                           : l10n.fontNormal,
               onTap: _pickFontScale,
+            ),
+            _tintedTile(
+              Icons.contrast,
+              Color(0xFF6B7280),
+              l10n.amoledMode,
+              subtitle: _amoled ? l10n.amoledOn : l10n.amoledOff,
+              onTap: _toggleAmoled,
             ),
           ]),
 

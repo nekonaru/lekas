@@ -3035,4 +3035,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get examTopicHint => 'Chapter or material to study';
+
+  @override
+  String get amoledMode => 'AMOLED black';
+
+  @override
+  String get amoledOn => 'On, pure black';
+
+  @override
+  String get amoledOff => 'Off';
 }

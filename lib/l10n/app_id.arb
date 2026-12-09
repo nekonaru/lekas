@@ -1019,5 +1019,8 @@
   "retentionBody": "{count} ulasan",
   "@retentionBody": { "placeholders": { "count": { "type": "int" } } },
   "addExamTopic": "Tambah materi",
-  "examTopicHint": "Bab atau materi yang dipelajari"
+  "examTopicHint": "Bab atau materi yang dipelajari",
+  "amoledMode": "AMOLED hitam",
+  "amoledOn": "Aktif, hitam pekat",
+  "amoledOff": "Nonaktif"
 }

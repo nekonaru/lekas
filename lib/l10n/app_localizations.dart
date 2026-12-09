@@ -5527,6 +5527,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Bab atau materi yang dipelajari'**
   String get examTopicHint;
+
+  /// No description provided for @amoledMode.
+  ///
+  /// In id, this message translates to:
+  /// **'AMOLED hitam'**
+  String get amoledMode;
+
+  /// No description provided for @amoledOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif, hitam pekat'**
+  String get amoledOn;
+
+  /// No description provided for @amoledOff.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif'**
+  String get amoledOff;
 }
 
 class _AppLocalizationsDelegate

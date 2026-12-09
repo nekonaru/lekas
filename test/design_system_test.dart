@@ -66,6 +66,15 @@ void main() {
       });
     }
 
+    test('an AMOLED theme uses pure black surfaces', () {
+      final scheme = AppTheme.darkTheme(amoled: true).colorScheme;
+      expect(scheme.surface, Colors.black);
+      expect(scheme.surfaceContainerLowest, Colors.black);
+      // Status colours still come from the scheme, not from black.
+      expect(scheme.primary, isNot(Colors.black));
+      expect(AppTheme.darkTheme().colorScheme.surface, isNot(Colors.black));
+    });
+
     test('the ladder ranks black and white at the extremes', () {
       expect(contrastRatio(0, 0, 0, 255, 255, 255), closeTo(21, 0.1));
       expect(contrastRatio(255, 255, 255, 255, 255, 255), closeTo(1, 0.1));

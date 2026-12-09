@@ -72,7 +72,28 @@ class AppTheme {
 
   static ThemeData lightTheme({Color? seed}) => _base(Brightness.light, seed);
 
-  static ThemeData darkTheme({Color? seed}) => _base(Brightness.dark, seed);
+  static ThemeData darkTheme({Color? seed, bool amoled = false}) {
+    final base = _base(Brightness.dark, seed);
+    if (!amoled) return base;
+    // Pure black surfaces save power on OLED panels; only the neutral
+    // surfaces move, so brand and status colours keep their contrast.
+    final scheme = base.colorScheme.copyWith(
+      surface: Colors.black,
+      surfaceContainerLowest: Colors.black,
+      surfaceContainerLow: const Color(0xFF0A0A0F),
+      surfaceContainer: const Color(0xFF101017),
+      surfaceContainerHigh: const Color(0xFF17171F),
+      surfaceContainerHighest: const Color(0xFF1F1F29),
+    );
+    return base.copyWith(
+      colorScheme: scheme,
+      scaffoldBackgroundColor: Colors.black,
+      appBarTheme: base.appBarTheme.copyWith(backgroundColor: Colors.black),
+      navigationBarTheme:
+          base.navigationBarTheme.copyWith(backgroundColor: Colors.black),
+      cardTheme: base.cardTheme.copyWith(color: scheme.surfaceContainerLow),
+    );
+  }
 
   static ColorScheme _scheme(Brightness brightness, Color? seed) {
     final light = brightness == Brightness.light;

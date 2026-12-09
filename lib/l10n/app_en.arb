@@ -1019,5 +1019,8 @@
   "retentionBody": "{count} reviews",
   "@retentionBody": { "placeholders": { "count": { "type": "int" } } },
   "addExamTopic": "Add a topic",
-  "examTopicHint": "Chapter or material to study"
+  "examTopicHint": "Chapter or material to study",
+  "amoledMode": "AMOLED black",
+  "amoledOn": "On, pure black",
+  "amoledOff": "Off"
 }

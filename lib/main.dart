@@ -310,6 +310,7 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
     final locale = ref.watch(localeProvider);
     final themeMode = ref.watch(themeModeProvider);
     final accent = ref.watch(accentColorProvider);
+    final amoled = ref.watch(amoledProvider);
     final fontScale = ref.watch(fontScaleProvider);
     final lockEnabled = ref.watch(appLockEnabledProvider).valueOrNull ?? false;
     // Read by didPopRoute without touching ref from the observer callback.
@@ -404,7 +405,10 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: AppTheme.lightTheme(seed: accent.valueOrNull),
-      darkTheme: AppTheme.darkTheme(seed: accent.valueOrNull),
+      darkTheme: AppTheme.darkTheme(
+        seed: accent.valueOrNull,
+        amoled: amoled.valueOrNull ?? false,
+      ),
       themeMode: themeMode.value ?? ThemeMode.system,
       // The unlock gate sits above the running app, so unlocking never
       // rebuilds the navigation stack behind it.
