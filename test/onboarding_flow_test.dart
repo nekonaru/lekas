@@ -146,27 +146,17 @@ void main() {
     }
   });
 
-  testWidgets('finishing setup lands on the shell, not a black screen',
+  testWidgets('one welcome step lands on the shell, not a black screen',
       (tester) async {
     final container = await pumpFreshApp(tester);
 
     expect(find.byType(OnboardingScreen), findsOneWidget);
+    // The setup asks only for language and level now: no first course or
+    // habit wizard, those live in the app's own empty states.
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Mulai'), findsOneWidget);
 
-    // Step 0 to the first space form.
     await tester.tap(find.text('Mulai'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expect(find.byType(TextField), findsNWidgets(2));
-
-    // Step 1 to the optional first habit, then finish the run. This used
-    // to pop the root route and leave an empty navigator behind, which
-    // showed up as a black screen on the device.
-    await tester.tap(find.text('Simpan & Lanjut'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Satu kebiasaan kecil'), findsOneWidget);
-    await tester.tap(find.text('Selesai'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
@@ -177,7 +167,23 @@ void main() {
     final settings = container.read(settingsRepositoryProvider);
     expect(await settings.get('onboarded'), 'true');
     expect(await settings.getLanguage(), 'id');
+    expect(await settings.get('level'), 'college');
 
+    await disposeTree(tester);
+  });
+
+  testWidgets('a double tap on start finishes once', (tester) async {
+    final container = await pumpFreshApp(tester);
+
+    await tester.tap(find.text('Mulai'));
+    await tester.tap(find.text('Mulai'), warnIfMissed: false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(HomeShell), findsOneWidget);
+    expect(await container.read(settingsRepositoryProvider).get('onboarded'),
+        'true');
     await disposeTree(tester);
   });
 }

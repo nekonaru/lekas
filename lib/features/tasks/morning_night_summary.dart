@@ -31,48 +31,38 @@ class MorningNightSummaryScreen extends ConsumerWidget {
           final today = DateUtil.startOfDay(now);
           final tomorrow = today.add(const Duration(days: 1));
 
-          /// Whether the task is due today or earlier (overdue included) and
-          /// not yet done.
-          bool dueBeforeOrToday(Task t) {
-            if (t.deadline == null) return false;
-            final deadline =
-                DateTime.fromMillisecondsSinceEpoch(t.deadline!).toLocal();
-            return deadline.isBefore(today) ||
-                DateUtil.isSameDay(deadline, today);
-          }
-
-          bool dueTomorrow(Task t) {
-            if (t.deadline == null) return false;
-            final deadline =
-                DateTime.fromMillisecondsSinceEpoch(t.deadline!).toLocal();
-            return DateUtil.isSameDay(deadline, tomorrow);
-          }
-
-          // The row needs no `bool dueBefore` helper with a String argument;
-          // this keeps the exact same logic inline where it is used.
-          final todayTodo = tasks
-              .where((t) => t.status != 'done' && dueBeforeOrToday(t))
-              .toList()
-            ..sort((a, b) => a.deadline!.compareTo(b.deadline!));
-          final tomorrowTodo = tasks
-              .where((t) => t.status != 'done' && dueTomorrow(t))
-              .toList()
-            ..sort((a, b) => a.deadline!.compareTo(b.deadline!));
-          final overdue = tasks
-              .where((t) => t.status != 'done' && t.deadline != null &&
-                  DateTime.fromMillisecondsSinceEpoch(t.deadline!).toLocal().isBefore(today))
-              .toList()
-            ..sort((a, b) => a.deadline!.compareTo(b.deadline!));
-
-          final doneToday = tasks
-              .where((t) =>
-                  t.status == 'done' &&
-                  t.completedAt != null &&
+          // One pass into three buckets instead of four separate filters
+          // over the whole task list on every rebuild.
+          final todayTodo = <Task>[];
+          final tomorrowTodo = <Task>[];
+          final overdue = <Task>[];
+          var doneToday = 0;
+          for (final task in tasks) {
+            if (task.status == 'done') {
+              if (task.completedAt != null &&
                   DateUtil.isSameDay(
-                    DateTime.fromMillisecondsSinceEpoch(t.completedAt!).toLocal(),
+                    DateTime.fromMillisecondsSinceEpoch(task.completedAt!)
+                        .toLocal(),
                     today,
-                  ))
-              .length;
+                  )) {
+                doneToday += 1;
+              }
+              continue;
+            }
+            final deadlineRaw = task.deadline;
+            if (deadlineRaw == null) continue;
+            final deadline =
+                DateTime.fromMillisecondsSinceEpoch(deadlineRaw).toLocal();
+            final isToday = DateUtil.isSameDay(deadline, today);
+            final isOverdue = deadline.isBefore(today);
+            if (isToday || isOverdue) todayTodo.add(task);
+            if (isOverdue) overdue.add(task);
+            if (DateUtil.isSameDay(deadline, tomorrow)) tomorrowTodo.add(task);
+          }
+          int byDeadline(Task a, Task b) => a.deadline!.compareTo(b.deadline!);
+          todayTodo.sort(byDeadline);
+          tomorrowTodo.sort(byDeadline);
+          overdue.sort(byDeadline);
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 24, 16, 40),

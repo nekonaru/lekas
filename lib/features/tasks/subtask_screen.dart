@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../data/providers.dart';
 import '../../data/models.dart';
+import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
 class SubtaskScreen extends ConsumerStatefulWidget {
@@ -15,45 +15,111 @@ class SubtaskScreen extends ConsumerStatefulWidget {
 }
 
 class _SubtaskScreenState extends ConsumerState<SubtaskScreen> {
-  final _titleController = TextEditingController();
+  /// One stream shared by the list and the add button, so the two do not
+  /// open two database watches.
+  late final Stream<List<Subtask>> _subtasks =
+      ref.read(subtaskRepositoryProvider).watchSubtasks(widget.taskId);
 
-  @override
-  void dispose() {
-    _titleController.dispose();
-    super.dispose();
+  /// Asks for a title, then appends the subtask.
+  Future<void> _add(int nextOrder) async {
+    final l10n = AppLocalizations.of(context)!;
+    final repo = ref.read(subtaskRepositoryProvider);
+    final controller = TextEditingController();
+    final title = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.addSubtaskTitle),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(hintText: l10n.subtaskTitleHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    final trimmed = title?.trim() ?? '';
+    if (trimmed.isEmpty || !mounted) return;
+    await repo.insertSubtask(
+      Subtask(
+        id: const Uuid().v4(),
+        taskId: widget.taskId,
+        title: trimmed,
+        done: false,
+        sortOrder: nextOrder,
+        updatedAt: DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
+  }
+
+  Future<void> _edit(Subtask subtask) async {
+    final l10n = AppLocalizations.of(context)!;
+    final repo = ref.read(subtaskRepositoryProvider);
+    final controller = TextEditingController(text: subtask.title);
+    final title = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.editSubtaskTitle),
+        content: TextField(controller: controller, autofocus: true),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    final trimmed = title?.trim() ?? '';
+    if (trimmed.isEmpty || !mounted) return;
+    await repo.updateSubtask(
+      subtask.copyWith(
+        title: trimmed,
+        updatedAt: DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.watch(subtaskRepositoryProvider);
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.subtasksTitle)),
-      body: FutureBuilder<List<Subtask>>(
-        future: repo.getSubtasks(widget.taskId),
+      // A stream, not a future: a toggle, edit or delete refreshes the list
+      // without a second query, and a drag writes the order it shows.
+      body: StreamBuilder<List<Subtask>>(
+        stream: _subtasks,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-          final subtasks = snapshot.data ?? [];
-
+          final subtasks = snapshot.data ?? const <Subtask>[];
           if (subtasks.isEmpty) {
             return Center(child: Text(l10n.noSubtasksYet));
           }
-
           return ReorderableListView.builder(
             itemCount: subtasks.length,
             onReorderItem: (oldIndex, newIndex) async {
-              setState(() {
-                final moved = subtasks.removeAt(oldIndex);
-                subtasks.insert(newIndex, moved);
-              });
-              // Persist the drop position as an explicit sort order so the
-              // list reopens in the same sequence.
-              for (var i = 0; i < subtasks.length; i++) {
-                await repo.updateSubtask(subtasks[i].copyWith(sortOrder: i));
-              }
+              final reordered = [...subtasks];
+              final moved = reordered.removeAt(oldIndex);
+              reordered.insert(newIndex, moved);
+              await repo.reorderSubtasks(reordered);
             },
             itemBuilder: (context, index) {
               final subtask = subtasks[index];
@@ -61,62 +127,19 @@ class _SubtaskScreenState extends ConsumerState<SubtaskScreen> {
                 key: ValueKey('subtask:${subtask.id}'),
                 title: Text(subtask.title),
                 value: subtask.done,
-                onChanged: (v) async {
-                  await repo.toggleSubtask(subtask.id, v ?? false);
-                  if (mounted) setState(() {});
-                },
+                onChanged: (v) => repo.toggleSubtask(subtask.id, v ?? false),
                 secondary: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
                       tooltip: l10n.editLabel,
                       icon: const Icon(Icons.edit, size: 20),
-                      onPressed: () async {
-                        _titleController.text = subtask.title;
-                        await showDialog(
-                          context: context,
-                          builder: (_) => AlertDialog(
-                            title: Text(l10n.editSubtaskTitle),
-                            content: TextField(
-                              controller: _titleController,
-                              autofocus: true,
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: Text(l10n.cancel),
-                              ),
-                              TextButton(
-                                onPressed: () async {
-                                  final navigator = Navigator.of(context);
-                                  await repo.updateSubtask(
-                                    subtask.copyWith(
-                                      title: _titleController.text,
-                                      updatedAt:
-                                          DateTime.now().millisecondsSinceEpoch,
-                                    ),
-                                  );
-                                  navigator.pop();
-                                  if (mounted) setState(() {});
-                                },
-                                child: Text(l10n.save),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
+                      onPressed: () => _edit(subtask),
                     ),
                     IconButton(
                       tooltip: l10n.deleteLabel,
-                      icon: const Icon(
-                        Icons.delete,
-                        size: 20,
-                        color: Colors.red,
-                      ),
-                      onPressed: () async {
-                        await repo.deleteSubtask(subtask.id);
-                        if (mounted) setState(() {});
-                      },
+                      icon: Icon(Icons.delete, size: 20, color: colors.error),
+                      onPressed: () => repo.deleteSubtask(subtask.id),
                     ),
                   ],
                 ),
@@ -125,29 +148,13 @@ class _SubtaskScreenState extends ConsumerState<SubtaskScreen> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          if (_titleController.text.isEmpty) return;
-          // New rows append after the last one the list shows instead of
-          // all starting at zero and scrambling the order.
-          final existing = await ref
-              .read(subtaskRepositoryProvider)
-              .getSubtasks(widget.taskId);
-          await repo.insertSubtask(
-            Subtask(
-              id: const Uuid().v4(),
-              taskId: widget.taskId,
-              title: _titleController.text,
-              done: false,
-              sortOrder: existing.length,
-              updatedAt: DateTime.now().millisecondsSinceEpoch,
-            ),
-          );
-          _titleController.clear();
-          if (mounted) setState(() {});
-        },
-        icon: const Icon(Icons.add),
-        label: Text(l10n.addLabel),
+      floatingActionButton: StreamBuilder<List<Subtask>>(
+        stream: _subtasks,
+        builder: (context, snapshot) => FloatingActionButton.extended(
+          onPressed: () => _add(snapshot.data?.length ?? 0),
+          icon: const Icon(Icons.add),
+          label: Text(l10n.addLabel),
+        ),
       ),
     );
   }

@@ -45,6 +45,27 @@ class SubtaskRepository {
     await db.update(db.subtasks).replace(subtask);
   }
 
+  /// Writes the new position of every subtask in one batch after a drag.
+  /// One update per row used to be one isolate round trip per row.
+  Future<void> reorderSubtasks(List<Subtask> ordered) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.batch((batch) {
+      for (var i = 0; i < ordered.length; i++) {
+        final id = ordered[i].id;
+        // A batch update without a where clause rewrites every row, so the
+        // primary key filter is explicit here.
+        batch.update(
+          db.subtasks,
+          SubtasksCompanion(
+            sortOrder: Value(i),
+            updatedAt: Value(now),
+          ),
+          where: (t) => t.id.equals(id),
+        );
+      }
+    });
+  }
+
   Future<void> toggleSubtask(String id, bool done) async {
     // Column update only: replace() here would blank taskId and title.
     await (db.update(db.subtasks)..where((t) => t.id.equals(id))).write(

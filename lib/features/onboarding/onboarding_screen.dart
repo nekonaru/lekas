@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../core/theme.dart';
 import '../../core/components/lekas_logo.dart';
 import '../../core/components/motion.dart';
 import '../../data/providers.dart';
-import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
+/// The first run screen: one welcome step that picks the language and the
+/// level, then hands over to the shell. Creating the first course and habit
+/// is left to the empty states of the app itself, where the user can also
+/// skip them without a wizard.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -17,25 +19,50 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  int _step = 0;
-  final _nameController = TextEditingController();
-  final _codeController = TextEditingController();
-  final _habitController = TextEditingController();
   String _level = 'college';
   String _language = 'id';
+  bool _finishing = false;
+
+  /// Seeds the choice from the language actually on screen, once. Later
+  /// locale changes (the user tapping a language) must not overwrite the
+  /// selection, but the first frame always agrees with the visible text.
+  bool _languageSeeded = false;
 
   @override
-  void dispose() {
-    _nameController.dispose();
-    _codeController.dispose();
-    _habitController.dispose();
-    super.dispose();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_languageSeeded) return;
+    _languageSeeded = true;
+    _language =
+        Localizations.localeOf(context).languageCode == 'en' ? 'en' : 'id';
+  }
+
+  Future<void> _finish() async {
+    if (_finishing) return;
+    setState(() => _finishing = true);
+    final settings = ref.read(settingsRepositoryProvider);
+    try {
+      await settings.set('language', _language);
+      await settings.set('level', _level);
+      await settings.set('onboarded', 'true');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _finishing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.saveFailed)),
+      );
+      return;
+    }
+    if (!mounted) return;
+    // Onboarding is the root route, so popping it would empty the navigator
+    // and leave a black screen (the v1.4.1 bug on real devices). Flip the
+    // flag instead and let _Home swap this screen for the shell in place.
+    ref.invalidate(onboardedProvider);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -58,119 +85,36 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
               const SizedBox(height: 20),
               Text(
-                _step == 0
-                    ? l10n.welcome
-                    : _step == 1
-                        ? l10n.addFirstSpace
-                        : l10n.onboardHabitTitle,
+                l10n.welcome,
                 style: Theme.of(context).textTheme.headlineMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                _step == 0
-                    ? l10n.welcomeSubtitle
-                    : _step == 1
-                        ? l10n.enterFirstCourseSubtitle
-                        : l10n.onboardHabitSubtitle,
+                l10n.welcomeSubtitle,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 32),
-              if (_step == 2) ...[
-                TextField(
-                  controller: _habitController,
-                  decoration: InputDecoration(
-                    labelText: l10n.onboardHabitName,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.onboardHabitSubtitle,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                ),
-              ] else if (_step == 0) ...[
-                _languageSelector(l10n),
-                const SizedBox(height: 16),
-                _levelSelector(l10n),
-                const SizedBox(height: 24),
-              ] else ...[
-                TextField(
-                  controller: _nameController,
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    labelText: l10n.spaceNameLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _codeController,
-                  decoration: InputDecoration(
-                    labelText: l10n.spaceCode,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 24),
-              ],
-              const Spacer(),
-              _stepDots(),
+              _languageSelector(l10n),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  if (_step > 0)
-                    TextButton(
-                      onPressed: () => setState(() => _step--),
-                      child: Text(l10n.back),
-                    ),
-                  const Spacer(),
-                  ElevatedButton(
-                    onPressed: _next,
-                    child: Text(
-                      _step == 0
-                          ? l10n.start
-                          : _step == 1
-                              ? l10n.saveContinue
-                              : l10n.finish,
-                    ),
-                  ),
-                ],
+              _levelSelector(l10n),
+              const Spacer(),
+              ElevatedButton(
+                onPressed: _finishing ? null : _finish,
+                child: _finishing
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.start),
               ),
               const SizedBox(height: 16),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  /// Two dots that stretch into a pill on the active step and shrink back
-  /// on the other, so moving forward reads as one motion instead of a
-  /// page swap.
-  Widget _stepDots() {
-    final colors = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (var step = 0; step < 3; step++) ...[
-          if (step > 0) const SizedBox(width: 8),
-          AnimatedContainer(
-            duration: AppMotion.fast,
-            curve: AppMotion.ease,
-            width: _step == step ? 24 : 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: _step == step
-                  ? colors.primary
-                  : colors.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
-        ],
-      ],
     );
   }
 
@@ -280,56 +224,5 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     await ref.read(settingsRepositoryProvider).setLanguage(language);
     if (!mounted) return;
     ref.invalidate(localeProvider);
-  }
-
-  bool _savingSpace = false;
-
-  void _next() {
-    if (_step == 0 || _step == 1) {
-      setState(() => _step++);
-    } else if (!_savingSpace) {
-      _saveSpace();
-    }
-  }
-
-  Future<void> _saveSpace() async {
-    _savingSpace = true;
-    final spaceRepo = ref.read(spaceRepositoryProvider);
-    final settingsRepo = ref.read(settingsRepositoryProvider);
-    final fallbackName = AppLocalizations.of(context)!.firstCourseFallback;
-    final space = Space(
-      id: const Uuid().v4(),
-      name: _nameController.text.isEmpty ? fallbackName : _nameController.text,
-      code: _codeController.text.isEmpty ? null : _codeController.text,
-      color: AppTheme.containerColors[0].toARGB32(),
-      level: _level,
-      kind: 'course',
-      archived: false,
-      sortOrder: 0,
-      createdAt: DateTime.now().millisecondsSinceEpoch,
-      updatedAt: DateTime.now().millisecondsSinceEpoch,
-    );
-    try {
-      await spaceRepo.insertSpace(space);
-      final habitName = _habitController.text.trim();
-      if (habitName.isNotEmpty) {
-        await ref.read(habitRepositoryProvider).createHabit(name: habitName);
-      }
-      await settingsRepo.set('language', _language);
-      await settingsRepo.set('level', _level);
-      await settingsRepo.set('onboarded', 'true');
-    } catch (_) {
-      if (!mounted) return;
-      _savingSpace = false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.saveFailed)),
-      );
-      return;
-    }
-    if (!mounted) return;
-    // Onboarding is the root route, so popping it would empty the navigator
-    // and leave a black screen (the v1.4.1 bug on real devices). Flip the
-    // flag instead and let _Home swap this screen for the shell in place.
-    ref.invalidate(onboardedProvider);
   }
 }
