@@ -34,6 +34,8 @@ import 'package:lekas/features/tasks/trash_screen.dart';
 import 'package:lekas/features/tasks/tugas_berulang_screen.dart';
 import 'package:lekas/l10n/app_localizations.dart';
 
+import 'test_surface.dart';
+
 /// The finished feature screens sat behind no menu at all, so their logic was
 /// unreachable for a user. These tests open every menu entry and require the
 /// right screen to come up: a renamed key, a missing tile or a screen that
@@ -161,6 +163,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
+    usePhoneSurface(tester);
     await tester.pumpWidget(host(db, const HomeShell()));
     await settle(tester);
 
@@ -193,6 +196,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
+    usePhoneSurface(tester);
     await tester.pumpWidget(host(db, const HomeShell()));
     await settle(tester);
     await openTab(tester, 'Settings');
@@ -254,6 +258,7 @@ void main() {
       ),
     );
 
+    usePhoneSurface(tester);
     await tester.pumpWidget(host(db, const HomeShell()));
     await settle(tester);
     await openTab(tester, 'Semester');
@@ -299,6 +304,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
+    usePhoneSurface(tester);
     await tester.pumpWidget(host(db, const HomeShell()));
     await settle(tester);
     await openTab(tester, 'Categories');

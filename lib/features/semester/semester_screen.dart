@@ -292,16 +292,21 @@ class _ActiveSemesterHero extends StatelessWidget {
             children: [
               Icon(Icons.school_outlined, size: 16, color: Colors.white.withValues(alpha: 0.85)),
               const SizedBox(width: 8),
-              Text(
-                l10n.semesterActiveLabel.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.4,
-                  color: Colors.white.withValues(alpha: 0.85),
+              // Flexible, not Spacer + Text: three 48dp actions plus the
+              // label overflowed a 360dp phone by 58 pixels.
+              Expanded(
+                child: Text(
+                  l10n.semesterActiveLabel.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
                 ),
               ),
-              const Spacer(),
               IconButton(
                 icon: const Icon(Icons.school_outlined, size: 20),
                 color: Colors.white.withValues(alpha: 0.9),
@@ -362,7 +367,10 @@ class _ActiveSemesterHero extends StatelessWidget {
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   l10n.tasksDoneOf(stats.doneTasks, stats.totalTasks),
@@ -373,7 +381,6 @@ class _ActiveSemesterHero extends StatelessWidget {
                   ),
                 ),
                 if (stats.overdueTasks > 0) ...[
-                  const SizedBox(width: 10),
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 2),

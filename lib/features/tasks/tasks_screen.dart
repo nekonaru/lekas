@@ -149,7 +149,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: Row(
+            // Wrap, not Row: two chips with icon and label overflowed a
+            // 360dp phone by 104 pixels.
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 FilterChip(
                   avatar: const Icon(Icons.filter_list, size: 18),
@@ -162,7 +166,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   showCheckmark: false,
                   onSelected: (_) => _openFilter(),
                 ),
-                const SizedBox(width: 8),
                 FilterChip(
                   avatar: const Icon(Icons.folder_outlined, size: 18),
                   label: Text(l10n.groupByCategory),

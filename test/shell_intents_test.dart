@@ -14,6 +14,8 @@ import 'package:lekas/features/study/flashcards_screen.dart';
 import 'package:lekas/features/today/today_screen.dart';
 import 'package:lekas/l10n/app_localizations.dart';
 
+import 'test_surface.dart';
+
 /// A shortcut tapped while the shell is already running must act on the
 /// existing shell, never push a second one. These checks drive the shared
 /// [shellIntent] notifier the way the Navigator route handler does.
@@ -61,6 +63,8 @@ void main() {
   }
 
   Future<AppDatabase> pumpShell(WidgetTester tester) async {
+    // The phone layout, with the bottom NavigationBar these tests tap.
+    usePhoneSurface(tester);
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     await tester.pumpWidget(

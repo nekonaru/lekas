@@ -36,6 +36,7 @@ import '../spaces/spaces_screen.dart';
 import '../today/today_screen.dart';
 import '../../core/shell_intents.dart';
 import '../../core/theme.dart';
+import '../../domain/layout.dart';
 import '../../core/constants.dart';
 import '../../core/components/lekas_logo.dart';
 import '../../core/version_checker.dart';
@@ -225,7 +226,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       l10n.settingsTitle,
     ];
 
-    return PopScope(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Phones keep the bottom bar; tablets, foldables and wide windows
+        // get a side rail so the content keeps the vertical space.
+        final wide = usesNavigationRail(constraints.maxWidth);
+        return PopScope(
       // Android back first returns to the Today tab, then leaves the app,
       // the order every native tabbed app uses.
       canPop: _i == 0,
@@ -383,42 +389,77 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           _drawerFooter(context),
         ],
       ),
-      // A short fade and slide between tabs: the swap reads as one motion
-      // instead of a hard cut, and it settles fast for tests.
       // Material 3 fade-through between tabs: the old page fades out while
       // the new one fades in and settles from 94% scale.
-      body: AnimatedSwitcher(
-        duration: AppMotion.normal,
-        switchInCurve: AppMotion.ease,
-        switchOutCurve: AppMotion.ease,
-        transitionBuilder: (child, animation) {
-          final curved =
-              CurvedAnimation(parent: animation, curve: AppMotion.ease);
-          return FadeTransition(
-            opacity: curved,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
-              child: child,
+      body: wide
+          ? Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: _i,
+                  onDestinationSelected: _selectTab,
+                  labelType:
+                      shellLayoutFor(constraints.maxWidth) ==
+                              ShellLayout.expanded
+                          ? NavigationRailLabelType.all
+                          : NavigationRailLabelType.selected,
+                  destinations: [
+                    for (var index = 0; index < labels.length; index++)
+                      NavigationRailDestination(
+                        icon: Icon(_icons(index)),
+                        selectedIcon: Icon(_selectedIcons(index)),
+                        label: Text(labels[index]),
+                      ),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: _tabContent()),
+              ],
+            )
+          : _tabContent(),
+      bottomNavigationBar: wide
+          ? null
+          : NavigationBar(
+              selectedIndex: _i,
+              onDestinationSelected: _selectTab,
+              destinations: labels.asMap().entries.map((e) {
+                return NavigationDestination(
+                  icon: Icon(_icons(e.key)),
+                  selectedIcon: Icon(_selectedIcons(e.key)),
+                  label: e.value,
+                );
+              }).toList(),
             ),
-          );
-        },
-        child: KeyedSubtree(key: ValueKey(_i), child: _pages[_i]),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _i,
-        onDestinationSelected: (v) {
-          HapticFeedback.selectionClick();
-          setState(() => _i = v);
-        },
-        destinations: labels.asMap().entries.map((e) {
-          return NavigationDestination(
-            icon: Icon(_icons(e.key)),
-            selectedIcon: Icon(_selectedIcons(e.key)),
-            label: e.value,
-          );
-        }).toList(),
-      ),
-      ),
+    );
+      },
+    );
+  }
+
+  /// Switches tabs from either the bottom bar or the rail, with the same
+  /// tactile answer.
+  void _selectTab(int index) {
+    if (index == _i) return;
+    HapticFeedback.selectionClick();
+    setState(() => _i = index);
+  }
+
+  Widget _tabContent() {
+    return AnimatedSwitcher(
+      duration: AppMotion.normal,
+      switchInCurve: AppMotion.ease,
+      switchOutCurve: AppMotion.ease,
+      transitionBuilder: (child, animation) {
+        final curved =
+            CurvedAnimation(parent: animation, curve: AppMotion.ease);
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
+            child: child,
+          ),
+        );
+      },
+      child: KeyedSubtree(key: ValueKey(_i), child: _pages[_i]),
     );
   }
 
