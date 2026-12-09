@@ -73,6 +73,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Report Card (SMA)** | Rapor screen on the Semester tab: every subject of the active semester with its average, KKM verdict and attendance count, the semester average up top, and one tap to share the report as text |
 | **Semester** | Active-semester tab: hero with course count, task progress and overdue badge, the course list, other semesters one tap away; create, rename, activate and delete semesters (courses cascade, their tasks move to the Inbox) |
 | **Tasks** | Type, deadline, priority, status, weight, estimate, individual or group, with subtasks, tags and attachments |
+| **Start date** | A task with a future start date stays off Today until that day, while the task list still shows it |
 | **Task filters and grouping** | Category, status (not done or done) and sort (nearest or farthest deadline, recently created, highest priority) on one shared filter sheet; optionally grouped by category with per-group counts |
 | **Global search** | One drawer entry searches tasks, flashcards, habits and subjects, with grouped results and one tap to the owning screen |
 | **Daily review** | A shareable end-of-day recap of finished tasks, overdue work, focus minutes and habits |
@@ -80,15 +81,18 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Study streak** | A day counts when you finish a task, run a focus session or check a habit |
 | **Break after focus** | A five minute break starts automatically after a focus session, with a skip button |
 | **Files per course** | Modules, notes, papers and archives under a real folder tree stored directly in phone storage; each course gets its own subfolder, visible to any file manager |
+| **Attachment previews** | Images show a thumbnail in the attachment list instead of only a file name |
 | **Attendance per course** | Mark present, absent, excused or sick per meeting; every past record can be edited or deleted |
 | **Bring list per course** | Editable, reorderable and checkable per course |
 | **Task dependencies** | Prerequisites per task; blocked tasks wait in their own section, a finished prerequisite sends one soft "ready to start" notice, and a save that would close a loop is refused |
 | **Personal target and grade prediction** | A target date before the deadline, plus grade prediction inside a space |
 | **Inbox and trash** | Quick capture without a course (the Uncategorized row on the Categories tab), and a trash that keeps deleted tasks restorable |
 | **Recurring tasks** | Daily, weekly, monthly or named weekdays; completing one in Today creates the next with the same rhythm |
+| **Skip a repeat** | Move a repeating task to its next occurrence from its detail screen without completing it |
 | **Saved search views** | Save the current query, category, type, status and sort as a view and reopen it in one tap from Saved Views |
 | **Quick links** | Your own drawer links to the sites you open every day (portal, e-learning, library), stored and opened through the platform channel |
 | **Study plans** | One tap on an exam creates review tasks seven, three and one days before the deadline, with a coverage meter of finished review topics and reviewed cards |
+| **Exam topics** | A checklist of chapters per exam, added and checked on the exam card, that feeds the coverage meter |
 | **Template placeholders** | Applying a template asks for a date and fills `{title}`, `{date}`, `{time}`, `{category}` and `{weekday}` in its title and subtasks |
 | **Batch edit undo** | A mass edit shows an undo banner that restores every touched task and tag in one tap |
 | **Class promotion** | Promote a school year by copying the course structure into a new semester without touching old grades or tasks |
@@ -113,6 +117,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Card tags and filters** | Tag a card with comma separated labels and filter a deck by all, due, often forgotten, not mastered, ready to test or a chosen tag |
 | **Image cards** | Attach a local image copied into app storage; it shows above the card during review and travels with a backup |
 | **Mastery report** | Study Stats groups cards into mastered, learning and needs review, and recommends what the next session should focus on |
+| **Card retention** | Every review is logged, and Study Stats shows the 30-day recall percentage next to mastery |
 | **Simulation history** | Every finished exam simulation is saved, with per-deck scores over time instead of only the last result |
 | **Focus timer** | An adjustable work and break timer inside Focus mode that records every session, with a day-grouped session log and total minutes |
 | **Study Stats** | Focus minutes today and this week, the day streak of completed tasks, a 14-day bar chart, a 90-day activity heatmap, focus per subject and flashcard totals |
@@ -133,6 +138,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | Feature | Description |
 |---------|-------------|
 | **Local reminders** | H-3, H-1, 3 hours, 30 minutes, quiet hours from 22.00 to 06.00, plus morning, night and weekly summaries; exams get an early H-7 reminder |
+| **Ongoing timer notice** | A silent, non dismissible notification shows the running focus timer and its remaining time |
 | **Overdue digest** | One notification a day at 09:00 listing every task that passed its deadline |
 | **Reminder checker** | The Cek Pengingat screen runs the same checks as the reminder service when a notification seems missing |
 | **System health** | A read-only screen shows the schema version, index count, backup age, notification and exact alarm state, and any route waiting from a notification |
@@ -165,7 +171,11 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **English and Indonesian UI** | Indonesian by default; switch to English in Settings |
 | **Grouped Settings** | Settings opens with a brand header (mark, tagline, version chip) and grouped rounded cards with tinted icons: Appearance, Reminders, Backup, Tools, Shortcuts, School, Sponsors and About |
 | **Themes** | Light, dark, or follow system |
+| **AMOLED black** | Pure black dark surfaces for OLED screens, one switch in Appearance |
 | **Accessibility** | Every icon-only action carries a screen reader label, icon buttons keep a 48dp tap target, text follows the system text scale plus an in-app size setting, and reduced motion is respected |
+| **Responsive layout** | A side navigation rail on tablets, foldables and wide windows, the bottom bar on phones |
+| **Device unlock** | The lock screen can use the phone's own biometric or screen lock, then fall back to the PIN |
+| **Tab restoration** | After Android closes the app in the background it reopens on the tab you left |
 
 ---
 

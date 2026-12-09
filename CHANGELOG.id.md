@@ -2,6 +2,34 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.0.0
+
+Rilis fondasi v6: shell responsif, state dipulihkan, buka dengan perangkat, notifikasi timer langsung, tanggal mulai, lewati tugas berulang, retensi kartu, materi ujian, dan tema AMOLED.
+
+### Fitur baru
+
+- **Shell responsif.** Rel navigasi samping di tablet, foldable, dan jendela lebar, bilah bawah di ponsel.
+- **State dipulihkan.** Setelah Android menutup aplikasi di background, aplikasi terbuka lagi di tab terakhir.
+- **Yang baru.** Satu layar singkat per pembaruan, hanya muncul setelah upgrade.
+- **Timer fokus berjalan.** Notifikasi senyap yang tidak bisa ditutup menjaga sisa waktu tetap terlihat selama timer berjalan.
+- **Tile Pengaturan Cepat.** Tambah cepat langsung dari panel notifikasi.
+- **Buka dengan perangkat.** Layar kunci bisa memakai biometrik atau kunci layar ponsel, dengan PIN sebagai cadangan.
+- **Tanggal mulai.** Tugas dengan tanggal mulai di masa depan menunggu di luar Hari Ini, tetapi tetap tampil di daftar tugas.
+- **Lewati kemunculan.** Pindahkan tugas berulang ke kemunculan berikutnya tanpa menyelesaikannya.
+- **Pratinjau lampiran.** Lampiran gambar tampil sebagai thumbnail.
+- **Retensi kartu.** Setiap ulasan dicatat dan Statistik Belajar menampilkan persentase ingat 30 hari.
+- **Materi ujian.** Checklist bab per ujian yang mengisi meter cakupan.
+- **AMOLED hitam.** Permukaan gelap hitam pekat untuk layar OLED.
+
+### Peningkatan
+
+- **Skema 16** menambah log ulasan dan materi ujian, dengan migrasi dari semua versi lama.
+- **Poles native.** Predictive back, layar pembuka bermerek, ikon notifikasi monokrom, bahasa per-aplikasi, shortcut aplikasi, dan prompt kredensial perangkat.
+
+### Perbaikan bug
+
+- **Overflow di ponsel 360dp.** Hero semester dan chip filter tugas tidak lagi meluber di layar sempit.
+
 ## v5.3.0
 
 Pertama kali dibuka lebih singkat dan editor subtugas yang hidup, dengan ringkasan pagi cukup satu putaran atas daftar tugas.

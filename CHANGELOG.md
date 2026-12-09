@@ -2,6 +2,34 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.0.0
+
+The v6 foundation release: a responsive shell, restored state, device unlock, a live timer notice, start dates, repeat skipping, card retention, exam topics and an AMOLED theme.
+
+### New features
+
+- **Responsive shell.** A side navigation rail on tablets, foldables and wide windows, the bottom bar on phones.
+- **Restored state.** After Android closes the app in the background it reopens on the tab you left.
+- **What's new.** One short screen per update, shown only after an upgrade.
+- **Ongoing focus timer.** A silent, non dismissible notification keeps the remaining time visible while the timer runs.
+- **Quick Settings tile.** Quick add opens straight from the notification shade.
+- **Device unlock.** The lock screen can use the phone's own biometric or screen lock, with the PIN as the fallback.
+- **Start dates.** A task with a future start date waits off Today while the task list still shows it.
+- **Skip a repeat.** Move a repeating task to its next occurrence without completing it.
+- **Attachment previews.** Image attachments show a thumbnail.
+- **Card retention.** Every review is logged and Study Stats shows the 30 day recall percentage.
+- **Exam topics.** A per exam checklist of chapters that feeds the coverage meter.
+- **AMOLED black.** Pure black dark surfaces for OLED screens.
+
+### Improvements
+
+- **Schema 16** adds the review log and exam topics, with a migration from every older version.
+- **Native polish.** Predictive back, a branded launch screen, a monochrome notification icon, per-app language, app shortcuts and a device credential prompt.
+
+### Bug fixes
+
+- **Overflow on a 360dp phone.** The semester hero and the task filter chips no longer overflow on a narrow screen.
+
 ## v5.3.0
 
 A shorter first run and a live subtask editor, with the morning summary reduced to one pass over the task list.

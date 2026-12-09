@@ -73,6 +73,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Rapor (SMA)** | Layar Rapor di tab Semester: semua mata pelajaran semester aktif dengan rata-ratanya, verdict KKM, dan jumlah kehadiran, rata-rata semester di atas, serta satu ketuk untuk membagikan rapor sebagai teks |
 | **Semester** | Tab semester aktif: hero dengan jumlah mata kuliah, progres tugas, dan lencana terlambat, daftar mata kuliah, semester lain sekali ketuk; buat, ubah nama, aktifkan, dan hapus semester (mata kuliahnya ikut terhapus, tugasnya pindah ke Inbox) |
 | **Tugas** | Tipe, deadline, prioritas, status, bobot, estimasi, individu atau kelompok, dengan subtugas, tag, dan lampiran |
+| **Tanggal mulai** | Tugas dengan tanggal mulai di masa depan tidak muncul di Hari Ini sampai harinya tiba, tetapi tetap ada di daftar tugas |
 | **Filter dan pengelompokan tugas** | Kategori, status (belum selesai atau selesai), dan urutan (deadline terdekat atau terjauh, terbaru dibuat, prioritas tertinggi) dalam satu sheet filter; opsi pengelompokan per kategori dengan jumlah per grup |
 | **Cari semua data** | Satu entri di drawer mencari tugas, kartu belajar, kebiasaan, dan mata pelajaran dengan hasil dikelompokkan dan satu ketukan ke layar yang bersangkutan |
 | **Refleksi harian** | Rekap akhir hari yang bisa dibagikan: tugas selesai, tugas terlambat, menit fokus, dan kebiasaan |
@@ -80,15 +81,18 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Streak belajar** | Satu hari dihitung saat kamu menyelesaikan tugas, menjalankan sesi fokus, atau mencentang kebiasaan |
 | **Jeda setelah fokus** | Istirahat lima menit otomatis setelah sesi fokus, dengan tombol lewati |
 | **Berkas per mata kuliah** | Modul, catatan, soal, dan arsip di pohon folder sungguhan pada penyimpanan HP; setiap mata kuliah punya subfolder sendiri, terlihat oleh file manager apa pun |
+| **Pratinjau lampiran** | Gambar tampil sebagai thumbnail di daftar lampiran, bukan hanya nama file |
 | **Kehadiran per mata kuliah** | Tandai hadir, absen, izin, atau sakit per pertemuan; setiap catatan lama bisa diubah atau dihapus |
 | **Daftar bawaan per mata kuliah** | Bisa diedit, diurutkan ulang, dan dicentang per item |
 | **Dependensi tugas** | Prasyarat per tugas; tugas yang terblokir menunggu di bagian tersendiri, prasyarat yang selesai mengirim satu pemberitahuan lembut "siap dimulai", dan penyimpanan yang akan membentuk putaran ditolak |
 | **Target pribadi dan prediksi nilai** | Tanggal target sebelum deadline, plus prediksi nilai di dalam sebuah space |
 | **Inbox dan tempat sampah** | Pencatatan cepat tanpa mata kuliah (baris Tanpa Kategori di tab Kategori), dan tempat sampah yang membuat tugas terhapus tetap bisa dipulihkan |
 | **Tugas berulang** | Berulang harian, mingguan, bulanan, atau pada hari tertentu; mencentang selesai di Hari Ini membuat tugas berikutnya dengan ritme yang sama |
+| **Lewati kemunculan** | Pindahkan tugas berulang ke kemunculan berikutnya dari layar detail tanpa menyelesaikannya |
 | **Tampilan pencarian tersimpan** | Simpan query, kategori, jenis, status, dan urutan sebagai tampilan dan buka kembali dengan satu ketukan dari Tampilan Tersimpan |
 | **Tautan cepat** | Tautan buatanmu di drawer ke situs yang biasa kamu buka (portal, e-learning, perpustakaan), tersimpan dan terbuka lewat channel platform |
 | **Rencana belajar** | Satu ketukan pada ujian membuat tugas ulasan tujuh, tiga, dan satu hari sebelum deadline, dengan meter cakupan dari topik ulasan yang selesai dan kartu yang ditinjau |
+| **Materi ujian** | Checklist bab per ujian, ditambah dan dicentang di kartu ujian, yang mengisi meter cakupan |
 | **Placeholder templat** | Memakai templat menanyakan tanggal dan mengisi `{title}`, `{date}`, `{time}`, `{category}`, dan `{weekday}` pada judul serta subtugasnya |
 | **Undo edit massal** | Edit massal menampilkan banner undo yang memulihkan semua tugas dan tag yang tersentuh dalam satu ketukan |
 | **Naik kelas** | Promosikan tahun ajaran dengan menyalin struktur mata pelajaran ke semester baru tanpa mengubah nilai atau tugas lama |
@@ -113,6 +117,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Tag dan filter kartu** | Beri tag kartu dengan label dipisah koma dan saring deck berdasarkan semua, jatuh tempo, sering lupa, belum dikuasai, siap diuji, atau tag tertentu |
 | **Kartu bergambar** | Lampirkan gambar lokal yang disalin ke penyimpanan aplikasi; gambar muncul di atas kartu saat ulasan dan ikut bersama cadangan |
 | **Laporan penguasaan** | Statistik Belajar mengelompokkan kartu menjadi dikuasai, sedang dipelajari, dan perlu ulang, lalu menyarankan fokus sesi berikutnya |
+| **Retensi kartu** | Setiap ulasan dicatat, dan Statistik Belajar menampilkan persentase ingat 30 hari di samping penguasaan |
 | **Riwayat simulasi** | Setiap simulasi ujian yang selesai disimpan, dengan skor per deck dari waktu ke waktu, bukan hanya hasil terakhir |
 | **Timer fokus** | Timer kerja dan istirahat yang bisa diatur di dalam mode Fokus, mencatat setiap sesi, dengan log per hari dan total menit |
 | **Statistik Belajar** | Menit fokus hari ini dan 7 hari terakhir, hari beruntun dengan tugas selesai, grafik batang 14 hari, peta aktivitas 90 hari, fokus per mata pelajaran, dan total kartu |
@@ -133,6 +138,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | Fitur | Deskripsi |
 |-------|-----------|
 | **Pengingat lokal** | H-3, H-1, 3 jam, 30 menit, jam tenang pukul 22.00 sampai 06.00, plus ringkasan pagi, malam, dan mingguan; ujian mendapat pengingat awal H-7 |
+| **Notifikasi timer berjalan** | Notifikasi senyap yang tidak bisa ditutup menampilkan timer fokus yang berjalan beserta sisa waktunya |
 | **Rangkuman terlambat** | Satu notifikasi per hari pukul 09:00 yang mendaftar setiap tugas yang lewat deadline |
 | **Pemeriksa pengingat** | Layar Cek Pengingat menjalankan pemeriksaan yang sama dengan layanan pengingat saat notifikasi terasa hilang |
 | **Kesehatan sistem** | Layar read-only menampilkan versi skema, jumlah indeks, umur cadangan, status notifikasi dan alarm tepat, serta rute tertunda dari notifikasi |
@@ -165,7 +171,11 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Antarmuka Indonesia dan Inggris** | Indonesia secara default; ganti ke English di Pengaturan |
 | **Pengaturan terkelompok** | Pengaturan terbuka dengan header brand (mark, tagline, chip versi) dan kartu membulat dengan ikon berwarna: Tampilan, Pengingat, Cadangan, Alat, Pintasan, Sekolah, Sponsor, dan Tentang |
 | **Tema** | Terang, gelap, atau ikuti sistem |
+| **AMOLED hitam** | Permukaan gelap hitam pekat untuk layar OLED, satu sakelar di Tampilan |
 | **Aksesibilitas** | Setiap aksi berikon memiliki label pembaca layar, tombol ikon menjaga target sentuh 48dp, teks mengikuti skala teks sistem plus pengaturan ukuran di aplikasi, dan gerakan berkurang dihormati |
+| **Layout responsif** | Rel navigasi samping di tablet, foldable, dan jendela lebar, bilah bawah di ponsel |
+| **Buka dengan perangkat** | Layar kunci bisa memakai biometrik atau kunci layar ponsel, lalu kembali ke PIN |
+| **Restorasi tab** | Setelah Android menutup aplikasi di background, aplikasi terbuka lagi di tab terakhir |
 
 ---
 
