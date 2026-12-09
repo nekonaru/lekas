@@ -20,6 +20,7 @@ The v6 foundation release: a responsive shell, restored state, device unlock, a 
 - **Card retention.** Every review is logged and Study Stats shows the 30 day recall percentage.
 - **Exam topics.** A per exam checklist of chapters that feeds the coverage meter.
 - **AMOLED black.** Pure black dark surfaces for OLED screens.
+- **Daily capacity.** A bar on Today adds up the open task estimates against an editable daily minute budget and warns when the day is over budget.
 
 ### Improvements
 

@@ -1022,5 +1022,11 @@
   "examTopicHint": "Chapter or material to study",
   "amoledMode": "AMOLED black",
   "amoledOn": "On, pure black",
-  "amoledOff": "Off"
+  "amoledOff": "Off",
+  "dailyCapacityTitle": "Daily capacity",
+  "dailyCapacityMinutes": "Minutes available per day",
+  "dailyCapacityRemaining": "{minutes} minutes left today",
+  "@dailyCapacityRemaining": { "placeholders": { "minutes": { "type": "int" } } },
+  "dailyCapacityOver": "{minutes} minutes over budget",
+  "@dailyCapacityOver": { "placeholders": { "minutes": { "type": "int" } } }
 }

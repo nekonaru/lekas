@@ -5545,6 +5545,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Nonaktif'**
   String get amoledOff;
+
+  /// No description provided for @dailyCapacityTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kapasitas harian'**
+  String get dailyCapacityTitle;
+
+  /// No description provided for @dailyCapacityMinutes.
+  ///
+  /// In id, this message translates to:
+  /// **'Menit tersedia per hari'**
+  String get dailyCapacityMinutes;
+
+  /// No description provided for @dailyCapacityRemaining.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa {minutes} menit hari ini'**
+  String dailyCapacityRemaining(int minutes);
+
+  /// No description provided for @dailyCapacityOver.
+  ///
+  /// In id, this message translates to:
+  /// **'Lebih {minutes} menit dari kapasitas'**
+  String dailyCapacityOver(int minutes);
 }
 
 class _AppLocalizationsDelegate

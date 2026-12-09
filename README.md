@@ -108,6 +108,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Habit tracker** | Kebiasaan: check-off habits with a 7-day grid, long-press rest days that protect the streak, a 90-day check-in heatmap, an optional daily reminder with a chosen time and the weekly total in the drawer's Study section |
 | **Flashcards on Today** | A dismissible banner on Today opens the deck whenever cards are due |
 | **Energy suggestion** | Tasks carry a light, medium or heavy energy level; Today suggests a task that fits the time of day in a dismissible banner |
+| **Daily capacity** | A bar on Today adds up the estimates of the open tasks against your daily minute budget; tap it to change the budget |
 
 ### Study
 

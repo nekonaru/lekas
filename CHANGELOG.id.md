@@ -20,6 +20,7 @@ Rilis fondasi v6: shell responsif, state dipulihkan, buka dengan perangkat, noti
 - **Retensi kartu.** Setiap ulasan dicatat dan Statistik Belajar menampilkan persentase ingat 30 hari.
 - **Materi ujian.** Checklist bab per ujian yang mengisi meter cakupan.
 - **AMOLED hitam.** Permukaan gelap hitam pekat untuk layar OLED.
+- **Kapasitas harian.** Bar di Hari Ini menjumlahkan estimasi tugas terbuka terhadap anggaran menit harian yang bisa diubah dan memberi peringatan saat melebihi.
 
 ### Peningkatan
 

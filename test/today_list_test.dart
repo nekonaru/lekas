@@ -165,6 +165,31 @@ void main() {
     await unmountTree(tester);
   });
 
+  testWidgets('the capacity bar adds up the estimates', (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await TaskRepository(db).insertTask(Task(
+      id: 'estimate-1',
+      title: 'Long task',
+      priority: 1,
+      status: 'todo',
+      isGroup: false,
+      pinned: false,
+      inbox: false,
+      estimateMinutes: 60,
+      createdAt: 1,
+      updatedAt: 1,
+    ));
+
+    await tester.pumpWidget(host(db));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('today-capacity')), findsOneWidget);
+    expect(find.text('60/120'), findsOneWidget);
+
+    await unmountTree(tester);
+  });
+
   testWidgets('a task that starts later stays off Today', (tester) async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);

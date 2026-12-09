@@ -1022,5 +1022,11 @@
   "examTopicHint": "Bab atau materi yang dipelajari",
   "amoledMode": "AMOLED hitam",
   "amoledOn": "Aktif, hitam pekat",
-  "amoledOff": "Nonaktif"
+  "amoledOff": "Nonaktif",
+  "dailyCapacityTitle": "Kapasitas harian",
+  "dailyCapacityMinutes": "Menit tersedia per hari",
+  "dailyCapacityRemaining": "Sisa {minutes} menit hari ini",
+  "@dailyCapacityRemaining": { "placeholders": { "minutes": { "type": "int" } } },
+  "dailyCapacityOver": "Lebih {minutes} menit dari kapasitas",
+  "@dailyCapacityOver": { "placeholders": { "minutes": { "type": "int" } } }
 }

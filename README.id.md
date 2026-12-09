@@ -108,6 +108,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Pelacak kebiasaan** | Kebiasaan: centang kebiasaan harian dengan grid 7 hari, hari libur tekan-lama yang menjaga streak, heatmap centangan 90 hari, pengingat harian opsional dengan jam pilihan, dan total mingguan di bagian Belajar pada drawer |
 | **Kartu belajar di Hari Ini** | Banner yang bisa ditutup muncul di Hari Ini saat kartu jatuh tempo |
 | **Saran energi** | Tugas memiliki tingkat energi ringan, sedang, atau berat; Hari Ini menyarankan tugas yang cocok dengan jam saat ini lewat banner yang bisa ditutup |
+| **Kapasitas harian** | Bar di Hari Ini menjumlahkan estimasi tugas terbuka terhadap anggaran menit harianmu; ketuk untuk mengubah anggaran |
 
 ### Belajar
 

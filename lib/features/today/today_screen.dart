@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/date_util.dart';
+import '../../domain/capacity.dart';
 import '../../domain/energy.dart';
 import '../../domain/start_date.dart';
 import '../../domain/focus.dart';
@@ -60,6 +61,12 @@ class _SuggestionEntry extends _Entry {
   const _SuggestionEntry(this.task);
 
   final Task task;
+}
+
+class _CapacityEntry extends _Entry {
+  const _CapacityEntry(this.bar);
+
+  final Widget bar;
 }
 
 class TodayScreen extends ConsumerStatefulWidget {
@@ -139,6 +146,125 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     WidgetsBinding.instance.addObserver(this);
     _loadWarnings();
     _loadDueCards();
+    _loadCapacity();
+  }
+
+  /// The user's daily minute budget, editable from the capacity bar.
+  int _capacityMinutes = 120;
+
+  Future<void> _loadCapacity() async {
+    final raw = await ref
+        .read(settingsRepositoryProvider)
+        .get('daily_capacity_minutes');
+    final parsed = int.tryParse(raw ?? '');
+    if (!mounted) return;
+    setState(() => _capacityMinutes = parsed == null ? 120 : parsed.clamp(30, 960));
+  }
+
+  Future<void> _editCapacity() async {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = TextEditingController(text: '$_capacityMinutes');
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.dailyCapacityTitle),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: l10n.dailyCapacityMinutes,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    final parsed = int.tryParse(controller.text.trim());
+    controller.dispose();
+    if (saved != true || parsed == null || !mounted) return;
+    await ref
+        .read(settingsRepositoryProvider)
+        .set('daily_capacity_minutes', '${parsed.clamp(30, 960)}');
+    if (mounted) _loadCapacity();
+  }
+
+  /// A thin bar showing how much of today's budget the open tasks use, or
+  /// null when no open task carries an estimate.
+  Widget? _capacityBar(List<Task> tasks, DateTime now) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    final state = capacityState(
+      capacity: _capacityMinutes,
+      estimates: [
+        for (final task in tasks)
+          if (task.status != 'done' && hasStarted(task.startAt, now))
+            task.estimateMinutes,
+      ],
+    );
+    if (state.planned == 0) return null;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: _editCapacity,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.speed_outlined,
+                    size: 16,
+                    color: state.over ? colors.error : colors.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      state.over
+                          ? l10n.dailyCapacityOver(-state.remaining)
+                          : l10n.dailyCapacityRemaining(state.remaining),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: state.over ? colors.error : null,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${state.planned}/${state.capacity}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: state.ratio,
+                  minHeight: 5,
+                  color: state.over ? colors.error : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -618,8 +744,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
             allTasks.where((task) => hasStarted(task.startAt, now)),
             now,
           );
+          final capacity = _capacityBar(allTasks, now);
           final entries = <_Entry>[
             if (warning != null) _WarningEntry(warning),
+            if (capacity != null) _CapacityEntry(capacity),
             if (_dueCards > 0 && !_dismissedStudy) const _StudyEntry(),
             if (suggestion != null &&
                 _dismissedSuggestionId != suggestion.id)
@@ -670,6 +798,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                   _SuggestionEntry(:final task) => KeyedSubtree(
                     key: ValueKey('today-suggestion:${task.id}'),
                     child: _suggestionBanner(task),
+                  ),
+                  _CapacityEntry(:final bar) => KeyedSubtree(
+                    key: const ValueKey('today-capacity'),
+                    child: bar,
                   ),
                   _TitleEntry(:final section, :final count) =>
                     TaskSectionHeader(

@@ -3047,4 +3047,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get amoledOff => 'Nonaktif';
+
+  @override
+  String get dailyCapacityTitle => 'Kapasitas harian';
+
+  @override
+  String get dailyCapacityMinutes => 'Menit tersedia per hari';
+
+  @override
+  String dailyCapacityRemaining(int minutes) {
+    return 'Sisa $minutes menit hari ini';
+  }
+
+  @override
+  String dailyCapacityOver(int minutes) {
+    return 'Lebih $minutes menit dari kapasitas';
+  }
 }

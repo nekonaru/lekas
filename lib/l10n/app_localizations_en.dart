@@ -3044,4 +3044,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get amoledOff => 'Off';
+
+  @override
+  String get dailyCapacityTitle => 'Daily capacity';
+
+  @override
+  String get dailyCapacityMinutes => 'Minutes available per day';
+
+  @override
+  String dailyCapacityRemaining(int minutes) {
+    return '$minutes minutes left today';
+  }
+
+  @override
+  String dailyCapacityOver(int minutes) {
+    return '$minutes minutes over budget';
+  }
 }
