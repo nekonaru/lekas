@@ -3,8 +3,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../data/backup_service.dart';
 import '../../data/providers.dart';
+import '../../domain/markdown_export.dart';
 import '../../domain/study_package.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -109,6 +112,42 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               }
             },
           ),
+          ListTile(
+            title: Text(l10n.markdownExport),
+            subtitle: Text(l10n.markdownExportHint),
+            trailing: const Icon(Icons.article_outlined),
+            onTap: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              try {
+                final spaces =
+                    await ref.read(spaceRepositoryProvider).getSpaces();
+                final names = {for (final space in spaces) space.id: space.name};
+                final tasks = await ref
+                    .read(taskRepositoryProvider)
+                    .getTasks(includeInbox: true);
+                final cards =
+                    await ref.read(flashcardRepositoryProvider).allCards();
+                // Readable Markdown instead of a locked database dump.
+                final markdown =
+                    '${tasksToMarkdown(tasks, spaceNames: names)}\n\n'
+                    '${cardsToMarkdown(cards, spaceNames: names)}';
+                final dir = await getApplicationDocumentsDirectory();
+                final file = File(
+                  '${dir.path}/lekas-export-'
+                  '${DateTime.now().millisecondsSinceEpoch}.md',
+                );
+                await file.writeAsString(markdown);
+                await Share.shareXFiles(
+                  [XFile(file.path)],
+                  subject: l10n.markdownExport,
+                );
+              } catch (_) {
+                messenger.showSnackBar(
+                  SnackBar(content: Text(l10n.exportFailed)),
+                );
+              }
+            },
+          ),
           const Divider(),
           ListTile(
             title: Text(l10n.autoBackupFolder),
@@ -117,11 +156,14 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             onTap: () async {
               final messenger = ScaffoldMessenger.of(context);
               final folder = await ref.read(backupServiceProvider).pickBackupFolder();
-              if (folder != null) {
-                messenger.showSnackBar(
-                  SnackBar(content: Text(l10n.folderPicked(folder))),
-                );
-              }
+              if (folder == null) return;
+              // Remembered so the daily automatic backup knows where to go.
+              await ref
+                  .read(settingsRepositoryProvider)
+                  .set(BackupService.autoBackupFolderKey, folder);
+              messenger.showSnackBar(
+                SnackBar(content: Text(l10n.folderPicked(folder))),
+              );
             },
           ),
         ],

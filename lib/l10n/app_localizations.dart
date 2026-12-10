@@ -5803,6 +5803,72 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Target mingguan (1 sampai 7)'**
   String get habitWeeklyTargetLabel;
+
+  /// No description provided for @markdownExport.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor sebagai Markdown'**
+  String get markdownExport;
+
+  /// No description provided for @markdownExportHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan tugas dan kartu sebagai dokumen yang mudah dibaca'**
+  String get markdownExportHint;
+
+  /// No description provided for @healthIntegrity.
+  ///
+  /// In id, this message translates to:
+  /// **'Integritas data'**
+  String get healthIntegrity;
+
+  /// No description provided for @healthNotChecked.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum diperiksa'**
+  String get healthNotChecked;
+
+  /// No description provided for @healthCheck.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa'**
+  String get healthCheck;
+
+  /// No description provided for @healthIntegrityOk.
+  ///
+  /// In id, this message translates to:
+  /// **'Sehat: tidak ada baris yatim'**
+  String get healthIntegrityOk;
+
+  /// No description provided for @healthIntegrityIssues.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} baris yatim ditemukan'**
+  String healthIntegrityIssues(int count);
+
+  /// No description provided for @healthCrashLog.
+  ///
+  /// In id, this message translates to:
+  /// **'Log crash'**
+  String get healthCrashLog;
+
+  /// No description provided for @highContrastMode.
+  ///
+  /// In id, this message translates to:
+  /// **'Kontras tinggi'**
+  String get highContrastMode;
+
+  /// No description provided for @highContrastOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif, tinta lebih tegas'**
+  String get highContrastOn;
+
+  /// No description provided for @highContrastOff.
+  ///
+  /// In id, this message translates to:
+  /// **'Nonaktif'**
+  String get highContrastOff;
 }
 
 class _AppLocalizationsDelegate

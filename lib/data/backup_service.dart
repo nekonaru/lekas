@@ -401,4 +401,73 @@ class BackupService {
     final result = await FilePicker.platform.getDirectoryPath();
     return result;
   }
+
+  /// Settings key of the folder automatic backups are copied to.
+  static const String autoBackupFolderKey = 'backup_folder';
+
+  /// Copies [source] into [folder] as a dated backup, keeping only the
+  /// newest [keep] copies. Pure file work, so it is testable without a
+  /// platform directory picker.
+  Future<File> copyBackupTo(
+    File source,
+    String folder, {
+    int keep = 5,
+  }) async {
+    final dir = Directory(folder);
+    await dir.create(recursive: true);
+    final stamp = DateTime.now()
+        .toIso8601String()
+        .replaceAll(':', '-')
+        .split('.')
+        .first;
+    final target = File('${dir.path}/lekas_backup_$stamp.json');
+    await source.copy(target.path);
+
+    // Rotate: only the newest few copies stay, so the folder never grows
+    // without bound.
+    final copies = (await dir
+            .list()
+            .where((entry) =>
+                entry is File &&
+                entry.path
+                    .split(RegExp(r'[\\/]'))
+                    .last
+                    .startsWith('lekas_backup_') &&
+                entry.path.endsWith('.json'))
+            .toList())
+      ..sort((a, b) => b.path.compareTo(a.path));
+    for (final old in copies.skip(keep)) {
+      try {
+        await old.delete();
+      } catch (_) {
+        // A file locked by the system stays; the next run retries.
+      }
+    }
+    return target;
+  }
+
+  /// Runs the daily automatic backup when a folder was chosen and the last
+  /// one is a day old. Returns the written file, or null when nothing ran.
+  Future<File?> autoBackupIfDue({
+    DateTime? now,
+    Future<File> Function()? export,
+  }) async {
+    final settings = await db.select(db.settings).get();
+    String? folder;
+    String? lastAt;
+    for (final row in settings) {
+      if (row.key == autoBackupFolderKey) folder = row.value;
+      if (row.key == 'last_backup_at') lastAt = row.value;
+    }
+    if (folder == null || folder.isEmpty) return null;
+    final moment = now ?? DateTime.now();
+    final last = int.tryParse(lastAt ?? '');
+    if (last != null &&
+        moment.millisecondsSinceEpoch - last <
+            const Duration(hours: 24).inMilliseconds) {
+      return null;
+    }
+    final source = await (export ?? exportToJson)();
+    return copyBackupTo(source, folder);
+  }
 }

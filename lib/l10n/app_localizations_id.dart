@@ -3199,4 +3199,40 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get habitWeeklyTargetLabel => 'Target mingguan (1 sampai 7)';
+
+  @override
+  String get markdownExport => 'Ekspor sebagai Markdown';
+
+  @override
+  String get markdownExportHint =>
+      'Bagikan tugas dan kartu sebagai dokumen yang mudah dibaca';
+
+  @override
+  String get healthIntegrity => 'Integritas data';
+
+  @override
+  String get healthNotChecked => 'Belum diperiksa';
+
+  @override
+  String get healthCheck => 'Periksa';
+
+  @override
+  String get healthIntegrityOk => 'Sehat: tidak ada baris yatim';
+
+  @override
+  String healthIntegrityIssues(int count) {
+    return '$count baris yatim ditemukan';
+  }
+
+  @override
+  String get healthCrashLog => 'Log crash';
+
+  @override
+  String get highContrastMode => 'Kontras tinggi';
+
+  @override
+  String get highContrastOn => 'Aktif, tinta lebih tegas';
+
+  @override
+  String get highContrastOff => 'Nonaktif';
 }

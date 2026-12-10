@@ -61,6 +61,60 @@ void main() {
     return file;
   }
 
+  group('automatic backup rotation', () {
+    test('copies into the folder and keeps the newest five', () async {
+      final source = File('${temp.path}/source.json');
+      await source.writeAsString('{"version":"1.0"}');
+      final folder = Directory('${temp.path}/auto')..createSync();
+
+      // Six dated copies already there, oldest last by name.
+      for (var i = 0; i < 6; i++) {
+        await File('${folder.path}/lekas_backup_2020-01-0$i.json')
+            .writeAsString('{}');
+      }
+      await backup.copyBackupTo(source, folder.path, keep: 5);
+
+      final names = folder
+          .listSync()
+          .whereType<File>()
+          .map((file) => file.path.split(RegExp(r'[\\/]')).last)
+          .toList();
+      expect(names, hasLength(5));
+      // The oldest dated one was rotated out.
+      expect(names.contains('lekas_backup_2020-01-00.json'), isFalse);
+    });
+
+    test('nothing runs without a folder, and once a day with one', () async {
+      expect(await backup.autoBackupIfDue(), isNull);
+
+      final folder = Directory('${temp.path}/auto')..createSync();
+      await db.into(db.settings).insert(Setting(
+            key: BackupService.autoBackupFolderKey,
+            value: folder.path,
+          ));
+      final now = DateTime.now();
+      await db.into(db.settings).insert(Setting(
+            key: 'last_backup_at',
+            value: '${now.millisecondsSinceEpoch}',
+          ));
+      // A backup from a minute ago is not due again.
+      expect(await backup.autoBackupIfDue(now: now), isNull);
+      // A day later it is, and one copy lands in the folder. The export is
+      // injected because the real one writes to the app documents folder.
+      final later = now.add(const Duration(days: 1, minutes: 1));
+      final written = await backup.autoBackupIfDue(
+        now: later,
+        export: () async {
+          final file = File('${temp.path}/export.json');
+          await file.writeAsString('{"version":"1.0"}');
+          return file;
+        },
+      );
+      expect(written, isNotNull);
+      expect(folder.listSync().whereType<File>(), hasLength(1));
+    });
+  });
+
   group('import checks before it writes', () {
     test('a backup without a version is refused', () async {
       final file = await writeBackup({'spaces': []});

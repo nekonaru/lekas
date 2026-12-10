@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/crash_log.dart';
 import '../../core/design_tokens.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
@@ -20,6 +21,58 @@ class SystemHealthScreen extends ConsumerStatefulWidget {
 
 class _SystemHealthScreenState extends ConsumerState<SystemHealthScreen> {
   Future<_HealthData>? _data;
+  String? _integritySummary;
+  bool _integrityOk = true;
+  bool _checking = false;
+
+  /// Shows the local crash log, with a delete action when there is one.
+  Future<void> _showCrashLog() async {
+    final l10n = AppLocalizations.of(context)!;
+    final text = await readCrashLog();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.healthCrashLog),
+        content: SingleChildScrollView(
+          child: Text(
+            text ?? l10n.healthNone,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+          ),
+        ),
+        actions: [
+          if (text != null)
+            TextButton(
+              onPressed: () async {
+                await clearCrashLog();
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
+              },
+              child: Text(l10n.deleteLabel),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.closeLabel),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Runs the read-only integrity pass and keeps its one line result.
+  Future<void> _runIntegrity() async {
+    if (_checking) return;
+    setState(() => _checking = true);
+    final l10n = AppLocalizations.of(context)!;
+    final report = await ref.read(integrityServiceProvider).check();
+    if (!mounted) return;
+    setState(() {
+      _checking = false;
+      _integrityOk = report.isHealthy;
+      _integritySummary = report.isHealthy
+          ? l10n.healthIntegrityOk
+          : l10n.healthIntegrityIssues(report.orphanTotal);
+    });
+  }
 
   @override
   void initState() {
@@ -123,6 +176,36 @@ class _SystemHealthScreenState extends ConsumerState<SystemHealthScreen> {
                 l10n.healthPendingRoute,
                 d.pendingRoute ?? l10n.healthNone,
                 dark,
+              ),
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.bug_report_outlined),
+                title: Text(l10n.healthCrashLog),
+                trailing: TextButton(
+                  onPressed: _showCrashLog,
+                  child: Text(l10n.healthCheck),
+                ),
+              ),
+              ListTile(
+                dense: true,
+                title: Text(l10n.healthIntegrity),
+                subtitle: Text(_integritySummary ?? l10n.healthNotChecked),
+                trailing: TextButton(
+                  onPressed: _checking ? null : _runIntegrity,
+                  child: Text(l10n.healthCheck),
+                ),
+                leading: Icon(
+                  _integritySummary == null
+                      ? Icons.verified_outlined
+                      : _integrityOk
+                          ? Icons.verified
+                          : Icons.report_problem_outlined,
+                  color: _integritySummary == null
+                      ? null
+                      : _integrityOk
+                          ? AppSemantic.success(dark)
+                          : AppSemantic.error(dark),
+                ),
               ),
               const SizedBox(height: 12),
               Text(

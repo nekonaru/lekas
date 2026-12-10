@@ -72,6 +72,24 @@ class AppTheme {
 
   static ThemeData lightTheme({Color? seed}) => _base(Brightness.light, seed);
 
+  /// The same theme with stronger ink and edges: secondary text goes to the
+  /// full on-surface colour and the outline becomes solid, for readers who
+  /// need more separation. Colours keep their hue.
+  static ThemeData highContrast(ThemeData base) {
+    final scheme = base.colorScheme;
+    return base.copyWith(
+      colorScheme: scheme.copyWith(
+        onSurfaceVariant: scheme.onSurface,
+        outline: scheme.onSurface,
+        outlineVariant: scheme.onSurface.withValues(alpha: 0.6),
+      ),
+      dividerTheme: base.dividerTheme.copyWith(
+        color: scheme.onSurface.withValues(alpha: 0.4),
+        thickness: 1.2,
+      ),
+    );
+  }
+
   static ThemeData darkTheme({Color? seed, bool amoled = false}) {
     final base = _base(Brightness.dark, seed);
     if (!amoled) return base;

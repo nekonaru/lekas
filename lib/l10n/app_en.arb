@@ -1075,5 +1075,17 @@
   "habitEveryDay": "Every day",
   "habitWeeklyTarget": "{count} per week",
   "@habitWeeklyTarget": { "placeholders": { "count": { "type": "int" } } },
-  "habitWeeklyTargetLabel": "Weekly target (1 to 7)"
+  "habitWeeklyTargetLabel": "Weekly target (1 to 7)",
+  "markdownExport": "Export as Markdown",
+  "markdownExportHint": "Share tasks and cards as a readable document",
+  "healthIntegrity": "Data integrity",
+  "healthNotChecked": "Not checked",
+  "healthCheck": "Check",
+  "healthIntegrityOk": "Sound: no orphan rows",
+  "healthIntegrityIssues": "{count} orphan rows found",
+  "@healthIntegrityIssues": { "placeholders": { "count": { "type": "int" } } },
+  "healthCrashLog": "Crash log",
+  "highContrastMode": "High contrast",
+  "highContrastOn": "On, stronger ink",
+  "highContrastOff": "Off"
 }

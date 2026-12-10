@@ -7,6 +7,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'l10n/app_localizations.dart';
 import 'core/constants.dart';
+import 'core/crash_log.dart';
 import 'core/theme.dart';
 import 'data/providers.dart';
 import 'features/home/home_shell.dart';
@@ -35,6 +36,8 @@ final pendingShareProvider = StateProvider<String?>((ref) => null);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Keeps unexpected errors in a local file instead of losing them.
+  installCrashHandlers();
   // A checkbox tap on a home screen widget runs this in its own isolate
   // (design section 7.8).
   unawaited(
@@ -58,6 +61,12 @@ final appInitProvider = FutureProvider<void>((ref) async {
       // Applies the versioned settings migrations before anything reads a
       // key, so a renamed or dropped default has one place to live.
       await ref.read(settingsRepositoryProvider).migrateStoredSettings();
+      // One automatic backup copy a day, only when a folder was chosen.
+      try {
+        await ref.read(backupServiceProvider).autoBackupIfDue();
+      } catch (error) {
+        debugPrint('automatic backup failed: $error');
+      }
       final service = ref.watch(reminderServiceProvider);
       await service.init();
       await service.syncAll();
@@ -294,6 +303,10 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
     }
   }
 
+  /// Applies the optional high contrast pass to a built theme.
+  ThemeData _withContrast(ThemeData theme, bool on) =>
+      on ? AppTheme.highContrast(theme) : theme;
+
   @override
   Widget build(BuildContext context) {
     // Start the schedule without holding the first frame behind it: opening
@@ -311,6 +324,7 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
     final themeMode = ref.watch(themeModeProvider);
     final accent = ref.watch(accentColorProvider);
     final amoled = ref.watch(amoledProvider);
+    final highContrast = ref.watch(highContrastProvider).valueOrNull ?? false;
     final fontScale = ref.watch(fontScaleProvider);
     final lockEnabled = ref.watch(appLockEnabledProvider).valueOrNull ?? false;
     // Read by didPopRoute without touching ref from the observer callback.
@@ -404,10 +418,16 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
       locale: locale.value ?? const Locale('id'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: AppTheme.lightTheme(seed: accent.valueOrNull),
-      darkTheme: AppTheme.darkTheme(
-        seed: accent.valueOrNull,
-        amoled: amoled.valueOrNull ?? false,
+      theme: _withContrast(
+        AppTheme.lightTheme(seed: accent.valueOrNull),
+        highContrast,
+      ),
+      darkTheme: _withContrast(
+        AppTheme.darkTheme(
+          seed: accent.valueOrNull,
+          amoled: amoled.valueOrNull ?? false,
+        ),
+        highContrast,
       ),
       themeMode: themeMode.value ?? ThemeMode.system,
       // The unlock gate sits above the running app, so unlocking never

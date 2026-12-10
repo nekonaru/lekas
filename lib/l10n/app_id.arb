@@ -1075,5 +1075,17 @@
   "habitEveryDay": "Setiap hari",
   "habitWeeklyTarget": "{count} per minggu",
   "@habitWeeklyTarget": { "placeholders": { "count": { "type": "int" } } },
-  "habitWeeklyTargetLabel": "Target mingguan (1 sampai 7)"
+  "habitWeeklyTargetLabel": "Target mingguan (1 sampai 7)",
+  "markdownExport": "Ekspor sebagai Markdown",
+  "markdownExportHint": "Bagikan tugas dan kartu sebagai dokumen yang mudah dibaca",
+  "healthIntegrity": "Integritas data",
+  "healthNotChecked": "Belum diperiksa",
+  "healthCheck": "Periksa",
+  "healthIntegrityOk": "Sehat: tidak ada baris yatim",
+  "healthIntegrityIssues": "{count} baris yatim ditemukan",
+  "@healthIntegrityIssues": { "placeholders": { "count": { "type": "int" } } },
+  "healthCrashLog": "Log crash",
+  "highContrastMode": "Kontras tinggi",
+  "highContrastOn": "Aktif, tinta lebih tegas",
+  "highContrastOff": "Nonaktif"
 }

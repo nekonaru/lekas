@@ -45,6 +45,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _autoUpdateCheck = true;
   bool _checkingUpdate = false;
   bool _amoled = false;
+  bool _highContrast = false;
 
   @override
   void initState() {
@@ -73,6 +74,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final weekly = await settings.get('summary_weekly_enabled');
     final autoUpdate = await settings.get('auto_update_check');
     final amoled = await settings.get('amoled_black');
+    final highContrast = await settings.get('high_contrast');
     if (!mounted) return;
     setState(() {
       _language = language;
@@ -88,7 +90,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _weeklySummary = weekly != '0';
       _autoUpdateCheck = autoUpdate != '0';
       _amoled = amoled == '1';
+      _highContrast = highContrast == '1';
     });
+  }
+
+  /// Stronger ink and edges for readers who need more separation.
+  Future<void> _toggleHighContrast() async {
+    final next = !_highContrast;
+    await ref
+        .read(settingsRepositoryProvider)
+        .set('high_contrast', next ? '1' : '0');
+    if (!mounted) return;
+    ref.invalidate(highContrastProvider);
+    setState(() => _highContrast = next);
   }
 
   /// Pure black dark surfaces, for OLED screens.
@@ -598,6 +612,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               l10n.amoledMode,
               subtitle: _amoled ? l10n.amoledOn : l10n.amoledOff,
               onTap: _toggleAmoled,
+            ),
+            _tintedTile(
+              Icons.tonality_outlined,
+              Color(0xFF111827),
+              l10n.highContrastMode,
+              subtitle: _highContrast
+                  ? l10n.highContrastOn
+                  : l10n.highContrastOff,
+              onTap: _toggleHighContrast,
             ),
           ]),
 

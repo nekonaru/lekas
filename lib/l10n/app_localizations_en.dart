@@ -3195,4 +3195,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitWeeklyTargetLabel => 'Weekly target (1 to 7)';
+
+  @override
+  String get markdownExport => 'Export as Markdown';
+
+  @override
+  String get markdownExportHint =>
+      'Share tasks and cards as a readable document';
+
+  @override
+  String get healthIntegrity => 'Data integrity';
+
+  @override
+  String get healthNotChecked => 'Not checked';
+
+  @override
+  String get healthCheck => 'Check';
+
+  @override
+  String get healthIntegrityOk => 'Sound: no orphan rows';
+
+  @override
+  String healthIntegrityIssues(int count) {
+    return '$count orphan rows found';
+  }
+
+  @override
+  String get healthCrashLog => 'Crash log';
+
+  @override
+  String get highContrastMode => 'High contrast';
+
+  @override
+  String get highContrastOn => 'On, stronger ink';
+
+  @override
+  String get highContrastOff => 'Off';
 }

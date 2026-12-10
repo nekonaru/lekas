@@ -31,6 +31,7 @@ import 'diagnostic_repository.dart';
 import 'grade_component_repository.dart';
 import 'exam_topic_repository.dart';
 import 'journal_repository.dart';
+import 'integrity_service.dart';
 import 'saved_filter_repository.dart';
 import 'task_dep_repository.dart';
 import 'backup_service.dart';
@@ -187,6 +188,10 @@ final journalRepositoryProvider = Provider<JournalRepository>((ref) {
   return JournalRepository(ref.read(appDatabaseProvider));
 });
 
+final integrityServiceProvider = Provider<IntegrityService>((ref) {
+  return IntegrityService(ref.read(appDatabaseProvider));
+});
+
 final savedFilterRepositoryProvider = Provider<SavedFilterRepository>((ref) {
   return SavedFilterRepository(ref.read(appDatabaseProvider));
 });
@@ -267,6 +272,12 @@ final accentColorProvider = FutureProvider<Color?>((ref) async {
 final amoledProvider = FutureProvider<bool>((ref) async {
   final repo = ref.watch(settingsRepositoryProvider);
   return (await repo.get('amoled_black')) == '1';
+});
+
+/// Stronger ink and edges for readers who need more separation.
+final highContrastProvider = FutureProvider<bool>((ref) async {
+  final repo = ref.watch(settingsRepositoryProvider);
+  return (await repo.get('high_contrast')) == '1';
 });
 
 /// Text scale multiplier on top of the system setting. One of 0.85, 1.0,

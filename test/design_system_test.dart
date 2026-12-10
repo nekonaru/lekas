@@ -66,6 +66,16 @@ void main() {
       });
     }
 
+    test('high contrast strengthens secondary text and edges', () {
+      final base = AppTheme.lightTheme();
+      final high = AppTheme.highContrast(base);
+      expect(high.colorScheme.onSurfaceVariant, high.colorScheme.onSurface);
+      expect(high.colorScheme.outline, high.colorScheme.onSurface);
+      // The normal theme keeps the softer secondary ink.
+      expect(base.colorScheme.onSurfaceVariant,
+          isNot(base.colorScheme.onSurface));
+    });
+
     test('an AMOLED theme uses pure black surfaces', () {
       final scheme = AppTheme.darkTheme(amoled: true).colorScheme;
       expect(scheme.surface, Colors.black);
