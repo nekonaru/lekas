@@ -5611,6 +5611,48 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'IPK kumulatif {value}'**
   String cumulativeGpa(String value);
+
+  /// No description provided for @projectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai yang dibutuhkan'**
+  String get projectionTitle;
+
+  /// No description provided for @projectionTargetLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Target rata-rata'**
+  String get projectionTargetLabel;
+
+  /// No description provided for @projectionNoWeights.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur bobot komponen dulu, di halaman mata pelajaran.'**
+  String get projectionNoWeights;
+
+  /// No description provided for @projectionNoRemaining.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua komponen berbobot sudah dinilai. Rata-rata sekarang {current}.'**
+  String projectionNoRemaining(String current);
+
+  /// No description provided for @projectionImpossible.
+  ///
+  /// In id, this message translates to:
+  /// **'Target setinggi ini tidak tercapai: bahkan 100 di sisanya masih kurang {needed}.'**
+  String projectionImpossible(String needed);
+
+  /// No description provided for @projectionSecured.
+  ///
+  /// In id, this message translates to:
+  /// **'Target aman: bahkan nol di sisanya tetap tercapai.'**
+  String get projectionSecured;
+
+  /// No description provided for @projectionNeeded.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu butuh {needed} pada sisa bobot {weight}%.'**
+  String projectionNeeded(String needed, String weight);
 }
 
 class _AppLocalizationsDelegate

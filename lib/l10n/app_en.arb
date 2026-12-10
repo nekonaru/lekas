@@ -1036,5 +1036,15 @@
   "typedWrong": "Not quite",
   "answerLabel": "Answer",
   "cumulativeGpa": "Cumulative GPA {value}",
-  "@cumulativeGpa": { "placeholders": { "value": { "type": "String" } } }
+  "@cumulativeGpa": { "placeholders": { "value": { "type": "String" } } },
+  "projectionTitle": "Needed grade",
+  "projectionTargetLabel": "Target average",
+  "projectionNoWeights": "Set component weights first, in the subject page.",
+  "projectionNoRemaining": "Every weighted component is graded. Current average {current}.",
+  "@projectionNoRemaining": { "placeholders": { "current": { "type": "String" } } },
+  "projectionImpossible": "A target this high is out of reach: even 100 on the rest gives {needed} short.",
+  "@projectionImpossible": { "placeholders": { "needed": { "type": "String" } } },
+  "projectionSecured": "Target secured: even zeros on the rest keep it.",
+  "projectionNeeded": "You need {needed} on the remaining {weight}% of the weight.",
+  "@projectionNeeded": { "placeholders": { "needed": { "type": "String" }, "weight": { "type": "String" } } }
 }

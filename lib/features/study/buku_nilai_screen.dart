@@ -107,6 +107,88 @@ class _BukuNilaiScreenState extends ConsumerState<BukuNilaiScreen> {
     if (mounted) _reloadConfig();
   }
 
+  /// "What do I need on the rest to reach this target": target in, needed
+  /// average on the ungraded weight out, recomputed as the target changes.
+  Future<void> _showProjection() async {
+    final l10n = AppLocalizations.of(context)!;
+    final config = await _config;
+    final scores =
+        await ref.read(scoreRepositoryProvider).getScores(widget.spaceId);
+    if (!mounted) return;
+    final controller = TextEditingController(text: '${config.kkm}');
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          final target = double.tryParse(controller.text.trim());
+          final projection = target == null
+              ? null
+              : projectFinalGrade(
+                  scores: [
+                    for (final score in scores)
+                      ScoreLike(label: score.label, value: score.value),
+                  ],
+                  weightsByLabel: config.weights,
+                  target: target,
+                );
+          final String message;
+          if (projection == null) {
+            message = '';
+          } else if (projection.totalWeight <= 0) {
+            message = l10n.projectionNoWeights;
+          } else if (projection.needed == null) {
+            message = l10n.projectionNoRemaining(
+              projection.current.toStringAsFixed(1),
+            );
+          } else if (projection.impossible) {
+            message = l10n.projectionImpossible(
+              projection.needed!.toStringAsFixed(1),
+            );
+          } else if (projection.reached) {
+            message = l10n.projectionSecured;
+          } else {
+            message = l10n.projectionNeeded(
+              projection.needed!.toStringAsFixed(1),
+              projection.remainingWeight.toStringAsFixed(0),
+            );
+          }
+          return AlertDialog(
+            title: Text(l10n.projectionTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l10n.projectionTargetLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                  onChanged: (_) => setDialogState(() {}),
+                ),
+                const SizedBox(height: 12),
+                if (message.isNotEmpty)
+                  Text(
+                    message,
+                    style: Theme.of(dialogContext).textTheme.bodyMedium,
+                  ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(l10n.closeLabel),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    controller.dispose();
+  }
+
   Future<void> _exportCsv() async {
     final l10n = AppLocalizations.of(context)!;
     // Score events for this subject, newest first is fine for a ledger.
@@ -182,6 +264,11 @@ class _BukuNilaiScreenState extends ConsumerState<BukuNilaiScreen> {
       appBar: AppBar(
         title: Text('${l10n.gradeBookTitle} · ${widget.spaceName}'),
         actions: [
+          IconButton(
+            tooltip: l10n.projectionTitle,
+            icon: const Icon(Icons.flag_outlined),
+            onPressed: _showProjection,
+          ),
           IconButton(
             tooltip: l10n.exportCsv,
             icon: const Icon(Icons.share_outlined),

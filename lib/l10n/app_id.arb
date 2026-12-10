@@ -1036,5 +1036,15 @@
   "typedWrong": "Belum tepat",
   "answerLabel": "Jawaban",
   "cumulativeGpa": "IPK kumulatif {value}",
-  "@cumulativeGpa": { "placeholders": { "value": { "type": "String" } } }
+  "@cumulativeGpa": { "placeholders": { "value": { "type": "String" } } },
+  "projectionTitle": "Nilai yang dibutuhkan",
+  "projectionTargetLabel": "Target rata-rata",
+  "projectionNoWeights": "Atur bobot komponen dulu, di halaman mata pelajaran.",
+  "projectionNoRemaining": "Semua komponen berbobot sudah dinilai. Rata-rata sekarang {current}.",
+  "@projectionNoRemaining": { "placeholders": { "current": { "type": "String" } } },
+  "projectionImpossible": "Target setinggi ini tidak tercapai: bahkan 100 di sisanya masih kurang {needed}.",
+  "@projectionImpossible": { "placeholders": { "needed": { "type": "String" } } },
+  "projectionSecured": "Target aman: bahkan nol di sisanya tetap tercapai.",
+  "projectionNeeded": "Kamu butuh {needed} pada sisa bobot {weight}%.",
+  "@projectionNeeded": { "placeholders": { "needed": { "type": "String" }, "weight": { "type": "String" } } }
 }

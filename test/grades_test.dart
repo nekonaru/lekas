@@ -93,4 +93,68 @@ void main() {
     expect(meetsKkm(75.0, 75), isTrue);
     expect(meetsKkm(74.9, 75), isFalse);
   });
+
+  group('needed grade projection', () {
+    test('solves the score needed on the remaining weight', () {
+      // UTS 50 with weight 40 is graded; UAS 60 is still open.
+      final projection = projectFinalGrade(
+        scores: const [ScoreLike(label: 'UTS', value: 50)],
+        weightsByLabel: const {'uts': 40, 'uas': 60},
+        target: 70,
+      );
+      // (50*40 + x*60) / 100 = 70  ->  x = (7000 - 2000) / 60
+      expect(projection.needed, closeTo(5000 / 60, 1e-9));
+      expect(projection.current, 50);
+      expect(projection.remainingWeight, 60);
+      expect(projection.impossible, isFalse);
+    });
+
+    test('flags a target that is out of reach or already secured', () {
+      final impossible = projectFinalGrade(
+        scores: const [ScoreLike(label: 'UTS', value: 10)],
+        weightsByLabel: const {'uts': 50, 'uas': 50},
+        target: 90,
+      );
+      // x = (9000 - 500) / 50 = 170
+      expect(impossible.impossible, isTrue);
+
+      final secured = projectFinalGrade(
+        scores: const [ScoreLike(label: 'UTS', value: 95)],
+        weightsByLabel: const {'uts': 50, 'uas': 50},
+        target: 60,
+      );
+      // x = (6000 - 4750) / 50 = 25, still positive: not secured.
+      expect(secured.reached, isFalse);
+
+      final reached = projectFinalGrade(
+        scores: const [ScoreLike(label: 'UTS', value: 100)],
+        weightsByLabel: const {'uts': 90, 'uas': 10},
+        target: 90,
+      );
+      // x = (9000 - 9000) / 10 = 0
+      expect(reached.reached, isTrue);
+    });
+
+    test('nothing needed when every weighted component is graded', () {
+      final projection = projectFinalGrade(
+        scores: const [
+          ScoreLike(label: 'UTS', value: 80),
+          ScoreLike(label: 'UAS', value: 90),
+        ],
+        weightsByLabel: const {'uts': 40, 'uas': 60},
+        target: 85,
+      );
+      expect(projection.needed, isNull);
+      expect(projection.remainingWeight, 0);
+    });
+
+    test('no weights means no projection', () {
+      final projection = projectFinalGrade(
+        scores: const [ScoreLike(label: 'UTS', value: 80)],
+        weightsByLabel: const {},
+        target: 80,
+      );
+      expect(projection.needed, isNull);
+    });
+  });
 }

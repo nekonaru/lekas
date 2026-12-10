@@ -3083,4 +3083,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String cumulativeGpa(String value) {
     return 'Cumulative GPA $value';
   }
+
+  @override
+  String get projectionTitle => 'Needed grade';
+
+  @override
+  String get projectionTargetLabel => 'Target average';
+
+  @override
+  String get projectionNoWeights =>
+      'Set component weights first, in the subject page.';
+
+  @override
+  String projectionNoRemaining(String current) {
+    return 'Every weighted component is graded. Current average $current.';
+  }
+
+  @override
+  String projectionImpossible(String needed) {
+    return 'A target this high is out of reach: even 100 on the rest gives $needed short.';
+  }
+
+  @override
+  String get projectionSecured =>
+      'Target secured: even zeros on the rest keep it.';
+
+  @override
+  String projectionNeeded(String needed, String weight) {
+    return 'You need $needed on the remaining $weight% of the weight.';
+  }
 }

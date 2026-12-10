@@ -3086,4 +3086,33 @@ class AppLocalizationsId extends AppLocalizations {
   String cumulativeGpa(String value) {
     return 'IPK kumulatif $value';
   }
+
+  @override
+  String get projectionTitle => 'Nilai yang dibutuhkan';
+
+  @override
+  String get projectionTargetLabel => 'Target rata-rata';
+
+  @override
+  String get projectionNoWeights =>
+      'Atur bobot komponen dulu, di halaman mata pelajaran.';
+
+  @override
+  String projectionNoRemaining(String current) {
+    return 'Semua komponen berbobot sudah dinilai. Rata-rata sekarang $current.';
+  }
+
+  @override
+  String projectionImpossible(String needed) {
+    return 'Target setinggi ini tidak tercapai: bahkan 100 di sisanya masih kurang $needed.';
+  }
+
+  @override
+  String get projectionSecured =>
+      'Target aman: bahkan nol di sisanya tetap tercapai.';
+
+  @override
+  String projectionNeeded(String needed, String weight) {
+    return 'Kamu butuh $needed pada sisa bobot $weight%.';
+  }
 }
