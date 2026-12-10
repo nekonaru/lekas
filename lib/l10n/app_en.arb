@@ -1096,5 +1096,14 @@
   "windDownBody": "One gentle nudge in the evening to stop and sleep",
   "windDownTimeLabel": "Reminder time",
   "windDownReminderTitle": "Time to wind down",
-  "windDownReminderBody": "Close the laptop, stretch, and get some sleep."
+  "windDownReminderBody": "Close the laptop, stretch, and get some sleep.",
+  "encryptedBackup": "Encrypted backup",
+  "encryptedBackupHint": "Save a password protected copy, safe in a cloud folder",
+  "encryptedImport": "Restore an encrypted backup",
+  "encryptedImportHint": "Open a .lekas file with its password",
+  "encryptedPasswordTitle": "Backup password",
+  "encryptedPasswordLabel": "Password",
+  "encryptedPasswordConfirm": "Repeat the password",
+  "passwordMismatch": "The passwords do not match",
+  "wrongPassword": "Wrong password, or the file is damaged"
 }

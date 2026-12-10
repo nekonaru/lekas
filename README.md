@@ -171,6 +171,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Spreadsheet import (.csv)** | Import a CSV with a title column; tags split by semicolons are created on the fly, capped at 1000 rows |
 | **Backup and restore** | JSON export and import, everything stored locally with Drift (SQLite), including simulation history |
 | **Automatic backups** | Pick a folder once and a dated copy is written there at most once a day, keeping the newest five |
+| **Encrypted backup** | A password protected backup file (PBKDF2 and AES-GCM) that can sit safely in a cloud folder and restores with the same password |
 | **Markdown export** | Share tasks and cards as a readable Markdown document any notes app can open |
 | **Study package export** | Share one JSON file with tasks, subtasks, cards, habits, grades, class slots and simulation history, safe to send to a friend |
 | **Import and merge** | Merge a backup into the current database without losing what is already there |

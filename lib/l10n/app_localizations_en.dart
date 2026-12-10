@@ -3260,4 +3260,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get windDownReminderBody =>
       'Close the laptop, stretch, and get some sleep.';
+
+  @override
+  String get encryptedBackup => 'Encrypted backup';
+
+  @override
+  String get encryptedBackupHint =>
+      'Save a password protected copy, safe in a cloud folder';
+
+  @override
+  String get encryptedImport => 'Restore an encrypted backup';
+
+  @override
+  String get encryptedImportHint => 'Open a .lekas file with its password';
+
+  @override
+  String get encryptedPasswordTitle => 'Backup password';
+
+  @override
+  String get encryptedPasswordLabel => 'Password';
+
+  @override
+  String get encryptedPasswordConfirm => 'Repeat the password';
+
+  @override
+  String get passwordMismatch => 'The passwords do not match';
+
+  @override
+  String get wrongPassword => 'Wrong password, or the file is damaged';
 }

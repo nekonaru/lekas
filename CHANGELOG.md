@@ -14,6 +14,7 @@ The planning and wellbeing release: full text search, a journal with a wind-down
 - **Habit schedules and targets.** Weekdays and a weekly target per habit, editable from the card; off days keep the streak alive.
 - **Selective promotion.** Choose exactly which courses a class promotion copies into the new semester.
 - **Automatic backups.** Pick a folder once and a dated copy is written there at most once a day, keeping the newest five.
+- **Encrypted backups.** A password protected backup (PBKDF2 with AES-GCM) that is safe in a cloud folder and restores with the same password.
 - **Markdown export.** Share tasks and cards as a readable document.
 - **Integrity check and crash log.** System Health can verify the database and orphans, and shows the local crash log.
 - **High contrast theme.** Stronger ink and edges on top of either theme.

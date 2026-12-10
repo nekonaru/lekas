@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lekas/data/backup_crypto.dart';
 import 'package:lekas/data/backup_service.dart';
 import 'package:lekas/data/database.dart';
 import 'package:lekas/data/task_repository.dart';
@@ -60,6 +61,21 @@ void main() {
     await file.writeAsString(payload is String ? payload : jsonEncode(payload));
     return file;
   }
+
+  group('encrypted backups', () {
+    test('the wrong password is refused before anything is written', () async {
+      final file = File('${temp.path}/wrong.lekas');
+      final sealed = BackupCrypto.encrypt(
+        plain: utf8.encode('{"version":"1.0"}'),
+        password: 'benar',
+      );
+      await file.writeAsBytes(sealed);
+      await expectLater(
+        backup.importEncryptedFromJson(file, password: 'salah'),
+        throwsA(isA<BackupPasswordException>()),
+      );
+    });
+  });
 
   group('automatic backup rotation', () {
     test('copies into the folder and keeps the newest five', () async {

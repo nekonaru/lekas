@@ -171,6 +171,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Impor spreadsheet (.csv)** | Impor CSV dengan kolom title; tag yang dipisah titik koma dibuat saat impor, dibatasi 1000 baris |
 | **Cadangkan dan pulihkan** | Ekspor dan impor JSON, semuanya disimpan lokal dengan Drift (SQLite), termasuk riwayat simulasi |
 | **Cadangan otomatis** | Pilih folder sekali dan salinan bertanggal ditulis di sana paling banyak sekali sehari, menyimpan lima terbaru |
+| **Cadangan terenkripsi** | File cadangan terlindungi sandi (PBKDF2 dan AES-GCM) yang aman disimpan di folder cloud dan dipulihkan dengan sandi yang sama |
 | **Ekspor Markdown** | Bagikan tugas dan kartu sebagai dokumen Markdown yang bisa dibuka aplikasi catatan apa pun |
 | **Ekspor paket belajar** | Bagikan satu file JSON berisi tugas, subtugas, kartu, kebiasaan, nilai, jadwal kelas, dan riwayat simulasi, aman dikirim ke teman |
 | **Impor dan gabung** | Gabungkan cadangan ke database saat ini tanpa kehilangan yang sudah ada |

@@ -14,6 +14,7 @@ Rilis perencanaan dan kesejahteraan: pencarian teks penuh, jurnal dengan penging
 - **Jadwal dan target kebiasaan.** Hari dalam pekan dan target mingguan per kebiasaan, bisa diubah dari kartunya; hari libur menjaga streak.
 - **Promosi selektif.** Pilih tepat mata pelajaran mana yang disalin naik kelas ke semester baru.
 - **Cadangan otomatis.** Pilih folder sekali dan salinan bertanggal ditulis maksimal sekali sehari, menyimpan lima terbaru.
+- **Cadangan terenkripsi.** Cadangan terlindungi sandi (PBKDF2 dengan AES-GCM) yang aman di folder cloud dan dipulihkan dengan sandi yang sama.
 - **Ekspor Markdown.** Bagikan tugas dan kartu sebagai dokumen yang mudah dibaca.
 - **Pemeriksaan integritas dan log crash.** Kesehatan Sistem bisa memeriksa database dan baris yatim, serta menampilkan log crash lokal.
 - **Tema kontras tinggi.** Tinta dan tepi lebih tegas di atas tema mana pun.

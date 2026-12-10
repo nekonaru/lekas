@@ -3264,4 +3264,32 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get windDownReminderBody =>
       'Tutup laptop, regangkan badan, lalu tidur cukup.';
+
+  @override
+  String get encryptedBackup => 'Cadangan terenkripsi';
+
+  @override
+  String get encryptedBackupHint =>
+      'Simpan salinan terlindungi sandi, aman di folder cloud';
+
+  @override
+  String get encryptedImport => 'Pulihkan cadangan terenkripsi';
+
+  @override
+  String get encryptedImportHint => 'Buka file .lekas beserta sandinya';
+
+  @override
+  String get encryptedPasswordTitle => 'Sandi cadangan';
+
+  @override
+  String get encryptedPasswordLabel => 'Sandi';
+
+  @override
+  String get encryptedPasswordConfirm => 'Ulangi sandi';
+
+  @override
+  String get passwordMismatch => 'Sandi tidak sama';
+
+  @override
+  String get wrongPassword => 'Sandi salah, atau file rusak';
 }

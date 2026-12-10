@@ -1096,5 +1096,14 @@
   "windDownBody": "Satu nudge lembut di malam hari untuk berhenti dan tidur",
   "windDownTimeLabel": "Jam pengingat",
   "windDownReminderTitle": "Waktunya bersiap tidur",
-  "windDownReminderBody": "Tutup laptop, regangkan badan, lalu tidur cukup."
+  "windDownReminderBody": "Tutup laptop, regangkan badan, lalu tidur cukup.",
+  "encryptedBackup": "Cadangan terenkripsi",
+  "encryptedBackupHint": "Simpan salinan terlindungi sandi, aman di folder cloud",
+  "encryptedImport": "Pulihkan cadangan terenkripsi",
+  "encryptedImportHint": "Buka file .lekas beserta sandinya",
+  "encryptedPasswordTitle": "Sandi cadangan",
+  "encryptedPasswordLabel": "Sandi",
+  "encryptedPasswordConfirm": "Ulangi sandi",
+  "passwordMismatch": "Sandi tidak sama",
+  "wrongPassword": "Sandi salah, atau file rusak"
 }

@@ -5923,6 +5923,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tutup laptop, regangkan badan, lalu tidur cukup.'**
   String get windDownReminderBody;
+
+  /// No description provided for @encryptedBackup.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangan terenkripsi'**
+  String get encryptedBackup;
+
+  /// No description provided for @encryptedBackupHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan salinan terlindungi sandi, aman di folder cloud'**
+  String get encryptedBackupHint;
+
+  /// No description provided for @encryptedImport.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulihkan cadangan terenkripsi'**
+  String get encryptedImport;
+
+  /// No description provided for @encryptedImportHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka file .lekas beserta sandinya'**
+  String get encryptedImportHint;
+
+  /// No description provided for @encryptedPasswordTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandi cadangan'**
+  String get encryptedPasswordTitle;
+
+  /// No description provided for @encryptedPasswordLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandi'**
+  String get encryptedPasswordLabel;
+
+  /// No description provided for @encryptedPasswordConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Ulangi sandi'**
+  String get encryptedPasswordConfirm;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandi tidak sama'**
+  String get passwordMismatch;
+
+  /// No description provided for @wrongPassword.
+  ///
+  /// In id, this message translates to:
+  /// **'Sandi salah, atau file rusak'**
+  String get wrongPassword;
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:uuid/uuid.dart';
 import '../data/database.dart';
 import '../data/models.dart';
+import 'backup_crypto.dart';
 import 'package:drift/drift.dart';
 
 /// Thrown when a backup file cannot be trusted. The message is shown to
@@ -62,8 +63,9 @@ class BackupService {
   /// corrupt or hostile file cannot exhaust memory while decoding.
   static const int maxBackupBytes = 50 * 1024 * 1024;
 
-  /// Exports all data to a JSON file.
-  Future<File> exportToJson() async {
+  /// The whole database as one compact JSON string, shared by the plain
+  /// and the password protected export.
+  Future<String> _buildJsonString() async {
     final data = <String, dynamic>{};
     data['version'] = backupVersion;
     data['exportedAt'] = DateTime.now().millisecondsSinceEpoch;
@@ -107,6 +109,12 @@ class BackupService {
     // A large backup is encoded off the UI thread so a 50 MB file does not
     // freeze a frame. jsonEncode is a pure top-level function.
     final jsonString = await compute(jsonEncode, data);
+    return jsonString;
+  }
+
+  /// Exports all data to a JSON file.
+  Future<File> exportToJson() async {
+    final jsonString = await _buildJsonString();
     final dir = await getApplicationDocumentsDirectory();
     final file = File('${dir.path}/lekas_backup_${DateTime.now().millisecondsSinceEpoch}.json');
     await file.writeAsString(jsonString);
@@ -116,6 +124,49 @@ class BackupService {
       value: '${DateTime.now().millisecondsSinceEpoch}',
     ));
     return file;
+  }
+
+  /// The same backup, sealed with a password (PBKDF2 + AES-GCM) into a
+  /// `.lekas` file. Safe to keep in a cloud folder.
+  Future<File> exportEncryptedToJson(String password) async {
+    final jsonString = await _buildJsonString();
+    final sealed = BackupCrypto.encrypt(
+      plain: utf8.encode(jsonString),
+      password: password,
+    );
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File(
+      '${dir.path}/lekas_backup_${DateTime.now().millisecondsSinceEpoch}.lekas',
+    );
+    await file.writeAsBytes(sealed);
+    await db.into(db.settings).insertOnConflictUpdate(Setting(
+      key: 'last_backup_at',
+      value: '${DateTime.now().millisecondsSinceEpoch}',
+    ));
+    return file;
+  }
+
+  /// Imports a `.lekas` file by decrypting it to a temporary JSON file and
+  /// running the same validated import as a plain backup.
+  Future<Map<String, int>> importEncryptedFromJson(
+    File file, {
+    required String password,
+    String mode = 'replace',
+  }) async {
+    final bytes = await file.readAsBytes();
+    // A wrong password throws BackupPasswordException, which the caller
+    // shows as its own message.
+    final plain = BackupCrypto.decrypt(envelope: bytes, password: password);
+    final temp = File(
+      '${Directory.systemTemp.path}/lekas_decrypted_'
+      '${DateTime.now().microsecondsSinceEpoch}.json',
+    );
+    try {
+      await temp.writeAsBytes(plain);
+      return await importFromJson(temp, mode: mode);
+    } finally {
+      if (await temp.exists()) await temp.delete();
+    }
   }
 
   /// Imports data from a JSON file. Mode is 'replace' or 'merge'.
