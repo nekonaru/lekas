@@ -71,11 +71,13 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **School (SMA) mode** | Level switch to School turns courses into subjects with a Kelas (10, 11 or 12) picked in the space form, shows it on the subject page, speaks subject wording everywhere (Manage Subjects, Subjects This Semester); demo data seeds a Matematika sample with scores |
 | **Grade Book (SMA)** | Per-subject score log with live average (uses component weights when present), a green or red KKM verdict, and an editable KKM setting |
 | **Report Card (SMA)** | Rapor screen on the Semester tab: every subject of the active semester with its average, KKM verdict and attendance count, the semester average up top, and one tap to share the report as text |
+| **Needed grade** | The grade book projects the score still needed on the ungraded components to reach a target average |
 | **Semester** | Active-semester tab: hero with course count, task progress and overdue badge, the course list, other semesters one tap away; create, rename, activate and delete semesters (courses cascade, their tasks move to the Inbox) |
 | **Tasks** | Type, deadline, priority, status, weight, estimate, individual or group, with subtasks, tags and attachments |
 | **Start date** | A task with a future start date stays off Today until that day, while the task list still shows it |
 | **Task filters and grouping** | Category, status (not done or done) and sort (nearest or farthest deadline, recently created, highest priority) on one shared filter sheet; optionally grouped by category with per-group counts |
 | **Global search** | One drawer entry searches tasks, flashcards, habits and subjects, with grouped results and one tap to the owning screen |
+| **Command palette** | A search field in the app bar over every screen and action: tab entries switch the shell, the rest open as pages |
 | **Daily review** | A shareable end-of-day recap of finished tasks, overdue work, focus minutes and habits |
 | **Estimate accuracy** | Study Stats compares planned minutes with focus minutes actually recorded for those tasks |
 | **Study streak** | A day counts when you finish a task, run a focus session or check a habit |
@@ -90,6 +92,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Recurring tasks** | Daily, weekly, monthly or named weekdays; completing one in Today creates the next with the same rhythm |
 | **Skip a repeat** | Move a repeating task to its next occurrence from its detail screen without completing it |
 | **Saved search views** | Save the current query, category, type, status and sort as a view and reopen it in one tap from Saved Views |
+| **Merge duplicates** | From a task with twins, merge them all: notes, subtasks, tags, files and dependencies move to the survivor and the rest go to the trash |
 | **Quick links** | Your own drawer links to the sites you open every day (portal, e-learning, library), stored and opened through the platform channel |
 | **Study plans** | One tap on an exam creates review tasks seven, three and one days before the deadline, with a coverage meter of finished review topics and reviewed cards |
 | **Exam topics** | A checklist of chapters per exam, added and checked on the exam card, that feeds the coverage meter |
@@ -115,6 +118,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | Feature | Description |
 |---------|-------------|
 | **Flashcards** | A general deck plus one deck per subject with spaced repetition (SM-2); tap to flip, grade Again, Hard or Easy, due counts visible per deck, per-deck CSV share and import, an optional daily review reminder, and question-answer, cloze, multiple-choice, ordering and matching-pair cards |
+| **Typed answer cards** | A card type where you type the answer; case, extra spaces and a trailing period are forgiven before the expected answer is shown |
 | **Card tags and filters** | Tag a card with comma separated labels and filter a deck by all, due, often forgotten, not mastered, ready to test or a chosen tag |
 | **Image cards** | Attach a local image copied into app storage; it shows above the card during review and travels with a backup |
 | **Mastery report** | Study Stats groups cards into mastered, learning and needs review, and recommends what the next session should focus on |

@@ -13,10 +13,60 @@ class DuplicateDetectionScreen extends ConsumerStatefulWidget {
   const DuplicateDetectionScreen({super.key});
 
   @override
-  ConsumerState<DuplicateDetectionScreen> createState() => _DuplicateDetectionScreenState();
+  ConsumerState<DuplicateDetectionScreen> createState() =>
+      _DuplicateDetectionScreenState();
 }
 
-class _DuplicateDetectionScreenState extends ConsumerState<DuplicateDetectionScreen> {
+class _DuplicateDetectionScreenState
+    extends ConsumerState<DuplicateDetectionScreen> {
+  late Future<List<Task>> _tasks;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  /// One read per visit, refreshed after a merge.
+  void _reload() {
+    _tasks = ref.read(taskRepositoryProvider).getTasks(includeInbox: false);
+  }
+
+  /// Folds every twin into [task] after a confirmation: the children move
+  /// over and the merged rows go to the trash, where they can be restored.
+  Future<void> _merge(Task task, List<Task> matches, BuildContext sheet) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.mergeDuplicatesTitle),
+        content: Text(l10n.mergeDuplicatesBody(matches.length)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.mergeDuplicatesAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await ref.read(taskRepositoryProvider).mergeTasks(
+          survivorId: task.id,
+          mergedIds: matches.map((match) => match.id),
+        );
+    if (!mounted) return;
+    if (sheet.mounted) Navigator.pop(sheet);
+    setState(_reload);
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.mergedDuplicatesToast(matches.length))),
+    );
+  }
+
   /// Shows every other task whose normalized title matches, or says that
   /// this task has no twin yet (design section 7.9).
   void _showDuplicates(Task task, List<Task> tasks) {
@@ -35,28 +85,35 @@ class _DuplicateDetectionScreenState extends ConsumerState<DuplicateDetectionScr
             ? Text(l10n.noDuplicateFound)
             : SizedBox(
                 width: double.maxFinite,
-                child: ListView(
+                child: ListView.builder(
                   shrinkWrap: true,
-                  children: [
-                    for (final match in matches)
-                      ListTile(
-                        title: Text(match.title),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () {
-                          Navigator.pop(dialogContext);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  TaskDetailScreen(taskId: match.id),
-                            ),
-                          );
-                        },
-                      ),
-                  ],
+                  itemCount: matches.length,
+                  itemBuilder: (context, index) {
+                    final match = matches[index];
+                    return ListTile(
+                      title: Text(match.title),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        Navigator.pop(dialogContext);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                TaskDetailScreen(taskId: match.id),
+                          ),
+                        );
+                      },
+                    );
+                  },
                 ),
               ),
         actions: [
+          if (matches.isNotEmpty)
+            FilledButton.icon(
+              onPressed: () => _merge(task, matches, dialogContext),
+              icon: const Icon(Icons.merge_type),
+              label: Text(l10n.mergeDuplicatesAction),
+            ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child: Text(l10n.cancel),
@@ -69,12 +126,11 @@ class _DuplicateDetectionScreenState extends ConsumerState<DuplicateDetectionScr
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final repo = ref.watch(taskRepositoryProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.duplicateDetectionTitle)),
       body: FutureBuilder<List<Task>>(
-        future: repo.getTasks(includeInbox: false),
+        future: _tasks,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());

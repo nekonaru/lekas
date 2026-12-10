@@ -3115,4 +3115,26 @@ class AppLocalizationsId extends AppLocalizations {
   String projectionNeeded(String needed, String weight) {
     return 'Kamu butuh $needed pada sisa bobot $weight%.';
   }
+
+  @override
+  String get mergeDuplicatesTitle => 'Gabungkan duplikat';
+
+  @override
+  String get mergeDuplicatesAction => 'Gabungkan';
+
+  @override
+  String mergeDuplicatesBody(int count) {
+    return 'Pindahkan catatan, subtugas, tag, dan file dari $count duplikat ke tugas ini, lalu kirim ke sampah?';
+  }
+
+  @override
+  String mergedDuplicatesToast(int count) {
+    return '$count duplikat digabungkan';
+  }
+
+  @override
+  String get commandPaletteTitle => 'Palet perintah';
+
+  @override
+  String get commandPaletteHint => 'Cari aksi dan layar';
 }

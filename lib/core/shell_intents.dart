@@ -7,7 +7,15 @@ library;
 
 import 'package:flutter/foundation.dart';
 
-enum ShellIntent { today, cards, quickAdd }
+enum ShellIntent {
+  today,
+  spaces,
+  semester,
+  calendar,
+  settings,
+  cards,
+  quickAdd,
+}
 
 final ValueNotifier<ShellIntent?> shellIntent =
     ValueNotifier<ShellIntent?>(null);

@@ -432,6 +432,89 @@ class TaskRepository {
     });
   }
 
+  /// Folds [mergedIds] into [survivorId]: subtasks, tags, attachments,
+  /// reminders, events, focus sessions, dependencies and children move to the
+  /// survivor, then the merged rows are soft deleted so the trash can still
+  /// bring them back.
+  Future<void> mergeTasks({
+    required String survivorId,
+    required Iterable<String> mergedIds,
+  }) async {
+    final ids = mergedIds.where((id) => id != survivorId).toSet().toList();
+    if (ids.isEmpty) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.transaction(() async {
+      // Children and simple owners: one update each.
+      await (db.update(db.subtasks)..where((t) => t.taskId.isIn(ids)))
+          .write(SubtasksCompanion(taskId: Value(survivorId)));
+      await (db.update(db.attachments)..where((t) => t.taskId.isIn(ids)))
+          .write(AttachmentsCompanion(taskId: Value(survivorId)));
+      await (db.update(db.reminders)..where((t) => t.taskId.isIn(ids)))
+          .write(RemindersCompanion(taskId: Value(survivorId)));
+      await (db.update(db.taskEvents)..where((t) => t.taskId.isIn(ids)))
+          .write(TaskEventsCompanion(taskId: Value(survivorId)));
+      await (db.update(db.focusSessions)..where((t) => t.taskId.isIn(ids)))
+          .write(FocusSessionsCompanion(taskId: Value(survivorId)));
+      await (db.update(db.tasks)..where((t) => t.parentId.isIn(ids)))
+          .write(TasksCompanion(parentId: Value(survivorId)));
+
+      // Tags: copy the links first so an existing survivor tag wins the
+      // primary key, then drop the old links.
+      final links = await (db.select(db.taskTags)
+            ..where((t) => t.taskId.isIn(ids)))
+          .get();
+      for (final link in links) {
+        await db.into(db.taskTags).insert(
+              TaskTag(taskId: survivorId, tagId: link.tagId),
+              mode: InsertMode.insertOrIgnore,
+            );
+      }
+      await (db.delete(db.taskTags)..where((t) => t.taskId.isIn(ids))).go();
+
+      // Dependencies point both ways: rebuild them against the survivor and
+      // never leave a self edge or a duplicate.
+      final deps = await (db.select(db.taskDeps)
+            ..where((t) => t.taskId.isIn(ids) | t.dependsOn.isIn(ids)))
+          .get();
+      await (db.delete(db.taskDeps)
+            ..where((t) => t.taskId.isIn(ids) | t.dependsOn.isIn(ids)))
+          .go();
+      for (final dep in deps) {
+        final taskId = ids.contains(dep.taskId) ? survivorId : dep.taskId;
+        final dependsOn =
+            ids.contains(dep.dependsOn) ? survivorId : dep.dependsOn;
+        if (taskId == dependsOn) continue;
+        await db.into(db.taskDeps).insert(
+              TaskDep(taskId: taskId, dependsOn: dependsOn),
+              mode: InsertMode.insertOrIgnore,
+            );
+      }
+
+      // The earliest deadline of the group is not lost when the survivor
+      // had none.
+      final survivor = await getTask(survivorId);
+      if (survivor.deadline == null) {
+        final deadlines = (await (db.select(db.tasks)
+                  ..where((t) => t.id.isIn(ids) & t.deadline.isNotNull()))
+                .get())
+            .map((t) => t.deadline!)
+            .toList()
+          ..sort();
+        if (deadlines.isNotEmpty) {
+          await (db.update(db.tasks)..where((t) => t.id.equals(survivorId)))
+              .write(TasksCompanion(deadline: Value(deadlines.first)));
+        }
+      }
+
+      await (db.update(db.tasks)..where((t) => t.id.isIn(ids))).write(
+        TasksCompanion(
+          deletedAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+    });
+  }
+
   /// Removes a trashed task for good. This one really deletes the row,
   /// which is what the trash screen promises to the user.
   ///

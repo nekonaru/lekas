@@ -1046,5 +1046,13 @@
   "@projectionImpossible": { "placeholders": { "needed": { "type": "String" } } },
   "projectionSecured": "Target secured: even zeros on the rest keep it.",
   "projectionNeeded": "You need {needed} on the remaining {weight}% of the weight.",
-  "@projectionNeeded": { "placeholders": { "needed": { "type": "String" }, "weight": { "type": "String" } } }
+  "@projectionNeeded": { "placeholders": { "needed": { "type": "String" }, "weight": { "type": "String" } } },
+  "mergeDuplicatesTitle": "Merge duplicates",
+  "mergeDuplicatesAction": "Merge",
+  "mergeDuplicatesBody": "Move the notes, subtasks, tags and files of {count} duplicate(s) into this task, then send them to the trash?",
+  "@mergeDuplicatesBody": { "placeholders": { "count": { "type": "int" } } },
+  "mergedDuplicatesToast": "{count} duplicate(s) merged",
+  "@mergedDuplicatesToast": { "placeholders": { "count": { "type": "int" } } },
+  "commandPaletteTitle": "Command palette",
+  "commandPaletteHint": "Search actions and screens"
 }

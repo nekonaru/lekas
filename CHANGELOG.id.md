@@ -2,6 +2,18 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.1.0
+
+Rilis belajar dan perencanaan: kartu jawaban ketik, IPK kumulatif, proyeksi nilai yang dibutuhkan, gabung duplikat, dan palet perintah.
+
+### Fitur baru
+
+- **Kartu jawaban ketik.** Tipe kartu tempat kamu mengetik jawaban; huruf besar, spasi berlebih, dan titik akhir dimaafkan sebelum jawaban yang diharapkan ditampilkan.
+- **IPK kumulatif.** Transkrip menampilkan IPK berbobot SKS dari semua semester, bukan hanya semester aktif.
+- **Nilai yang dibutuhkan.** Buku nilai memproyeksikan nilai yang masih dibutuhkan pada komponen yang belum dinilai untuk mencapai target rata-rata, dan memberi tahu bila mustahil atau sudah aman.
+- **Gabung duplikat.** Tugas yang punya kembaran bisa menyerapnya: catatan, subtugas, tag, file, dan dependensi pindah ke yang dipertahankan, sisanya ke sampah dan masih bisa dipulihkan.
+- **Palet perintah.** Kolom cari di app bar atas semua layar dan aksi; entri tab memindah tab shell, sisanya terbuka sebagai halaman.
+
 ## v6.0.0
 
 Rilis fondasi v6: shell responsif, state dipulihkan, buka dengan perangkat, notifikasi timer langsung, tanggal mulai, lewati tugas berulang, retensi kartu, materi ujian, dan tema AMOLED.

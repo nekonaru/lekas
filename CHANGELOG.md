@@ -2,6 +2,18 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.1.0
+
+The learning and planning release: typed answer cards, a cumulative GPA, a needed-grade projection, merging duplicates and a command palette.
+
+### New features
+
+- **Typed answer cards.** A card type where you type the answer; case, extra spaces and a trailing period are forgiven before the expected answer is shown.
+- **Cumulative GPA.** The transcript shows the SKS weighted IPK across every semester, not only the active one.
+- **Needed grade.** The grade book projects the score still needed on the ungraded components to reach a target average, and says when it is out of reach or already secured.
+- **Merge duplicates.** A task with twins can absorb them: notes, subtasks, tags, files and dependencies move to the survivor and the rest go to the trash, where they can be restored.
+- **Command palette.** A search field in the app bar over every screen and action; tab entries switch the shell tab, the rest open as pages.
+
 ## v6.0.0
 
 The v6 foundation release: a responsive shell, restored state, device unlock, a live timer notice, start dates, repeat skipping, card retention, exam topics and an AMOLED theme.

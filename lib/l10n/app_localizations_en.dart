@@ -3112,4 +3112,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String projectionNeeded(String needed, String weight) {
     return 'You need $needed on the remaining $weight% of the weight.';
   }
+
+  @override
+  String get mergeDuplicatesTitle => 'Merge duplicates';
+
+  @override
+  String get mergeDuplicatesAction => 'Merge';
+
+  @override
+  String mergeDuplicatesBody(int count) {
+    return 'Move the notes, subtasks, tags and files of $count duplicate(s) into this task, then send them to the trash?';
+  }
+
+  @override
+  String mergedDuplicatesToast(int count) {
+    return '$count duplicate(s) merged';
+  }
+
+  @override
+  String get commandPaletteTitle => 'Command palette';
+
+  @override
+  String get commandPaletteHint => 'Search actions and screens';
 }

@@ -1046,5 +1046,13 @@
   "@projectionImpossible": { "placeholders": { "needed": { "type": "String" } } },
   "projectionSecured": "Target aman: bahkan nol di sisanya tetap tercapai.",
   "projectionNeeded": "Kamu butuh {needed} pada sisa bobot {weight}%.",
-  "@projectionNeeded": { "placeholders": { "needed": { "type": "String" }, "weight": { "type": "String" } } }
+  "@projectionNeeded": { "placeholders": { "needed": { "type": "String" }, "weight": { "type": "String" } } },
+  "mergeDuplicatesTitle": "Gabungkan duplikat",
+  "mergeDuplicatesAction": "Gabungkan",
+  "mergeDuplicatesBody": "Pindahkan catatan, subtugas, tag, dan file dari {count} duplikat ke tugas ini, lalu kirim ke sampah?",
+  "@mergeDuplicatesBody": { "placeholders": { "count": { "type": "int" } } },
+  "mergedDuplicatesToast": "{count} duplikat digabungkan",
+  "@mergedDuplicatesToast": { "placeholders": { "count": { "type": "int" } } },
+  "commandPaletteTitle": "Palet perintah",
+  "commandPaletteHint": "Cari aksi dan layar"
 }

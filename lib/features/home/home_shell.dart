@@ -42,6 +42,7 @@ import '../../core/components/lekas_logo.dart';
 import '../../core/version_checker.dart';
 import '../settings/update_dialog.dart';
 import '../../l10n/app_localizations.dart';
+import 'command_palette.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
@@ -145,6 +146,14 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
       switch (intent) {
         case ShellIntent.today:
           setState(() => _i = 0);
+        case ShellIntent.spaces:
+          setState(() => _i = 1);
+        case ShellIntent.semester:
+          setState(() => _i = 2);
+        case ShellIntent.calendar:
+          setState(() => _i = 3);
+        case ShellIntent.settings:
+          setState(() => _i = 4);
         case ShellIntent.cards:
           _push(const FlashcardsScreen());
         case ShellIntent.quickAdd:
@@ -256,6 +265,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
       child: Scaffold(
       key: _scaffoldKey,
       appBar: AppBar(
+        actions: const [CommandPaletteButton()],
         title: AnimatedSwitcher(
           duration: AppMotion.fast,
           switchInCurve: AppMotion.ease,

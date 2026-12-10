@@ -71,11 +71,13 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Mode SMA** | Alih jenjang ke SMA mengubah mata kuliah menjadi mata pelajaran dengan Kelas (10, 11, atau 12) yang dipilih di form ruang, tampil di halaman mata pelajaran, dan memakai istilah sekolah di semua tempat (Kelola Mata Pelajaran, Mata Pelajaran Semester Ini); contoh data berisi Matematika dengan nilai |
 | **Buku Nilai (SMA)** | Log nilai per mata pelajaran dengan rata-rata langsung (memakai bobot komponen bila ada), verdict KKM hijau atau merah, dan pengaturan KKM yang bisa diubah |
 | **Rapor (SMA)** | Layar Rapor di tab Semester: semua mata pelajaran semester aktif dengan rata-ratanya, verdict KKM, dan jumlah kehadiran, rata-rata semester di atas, serta satu ketuk untuk membagikan rapor sebagai teks |
+| **Nilai yang dibutuhkan** | Buku nilai memproyeksikan nilai yang masih dibutuhkan pada komponen yang belum dinilai untuk mencapai target rata-rata |
 | **Semester** | Tab semester aktif: hero dengan jumlah mata kuliah, progres tugas, dan lencana terlambat, daftar mata kuliah, semester lain sekali ketuk; buat, ubah nama, aktifkan, dan hapus semester (mata kuliahnya ikut terhapus, tugasnya pindah ke Inbox) |
 | **Tugas** | Tipe, deadline, prioritas, status, bobot, estimasi, individu atau kelompok, dengan subtugas, tag, dan lampiran |
 | **Tanggal mulai** | Tugas dengan tanggal mulai di masa depan tidak muncul di Hari Ini sampai harinya tiba, tetapi tetap ada di daftar tugas |
 | **Filter dan pengelompokan tugas** | Kategori, status (belum selesai atau selesai), dan urutan (deadline terdekat atau terjauh, terbaru dibuat, prioritas tertinggi) dalam satu sheet filter; opsi pengelompokan per kategori dengan jumlah per grup |
 | **Cari semua data** | Satu entri di drawer mencari tugas, kartu belajar, kebiasaan, dan mata pelajaran dengan hasil dikelompokkan dan satu ketukan ke layar yang bersangkutan |
+| **Palet perintah** | Kolom cari di app bar atas semua layar dan aksi: entri tab memindah shell, sisanya terbuka sebagai halaman |
 | **Refleksi harian** | Rekap akhir hari yang bisa dibagikan: tugas selesai, tugas terlambat, menit fokus, dan kebiasaan |
 | **Akurasi estimasi** | Statistik Belajar membandingkan menit yang direncanakan dengan menit fokus yang benar-benar tercatat |
 | **Streak belajar** | Satu hari dihitung saat kamu menyelesaikan tugas, menjalankan sesi fokus, atau mencentang kebiasaan |
@@ -90,6 +92,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Tugas berulang** | Berulang harian, mingguan, bulanan, atau pada hari tertentu; mencentang selesai di Hari Ini membuat tugas berikutnya dengan ritme yang sama |
 | **Lewati kemunculan** | Pindahkan tugas berulang ke kemunculan berikutnya dari layar detail tanpa menyelesaikannya |
 | **Tampilan pencarian tersimpan** | Simpan query, kategori, jenis, status, dan urutan sebagai tampilan dan buka kembali dengan satu ketukan dari Tampilan Tersimpan |
+| **Gabung duplikat** | Dari tugas yang punya kembaran, gabungkan semuanya: catatan, subtugas, tag, file, dan dependensi pindah ke yang dipertahankan, sisanya ke sampah |
 | **Tautan cepat** | Tautan buatanmu di drawer ke situs yang biasa kamu buka (portal, e-learning, perpustakaan), tersimpan dan terbuka lewat channel platform |
 | **Rencana belajar** | Satu ketukan pada ujian membuat tugas ulasan tujuh, tiga, dan satu hari sebelum deadline, dengan meter cakupan dari topik ulasan yang selesai dan kartu yang ditinjau |
 | **Materi ujian** | Checklist bab per ujian, ditambah dan dicentang di kartu ujian, yang mengisi meter cakupan |
@@ -115,6 +118,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | Fitur | Deskripsi |
 |-------|-----------|
 | **Kartu Belajar** | Deck umum plus satu deck per mata pelajaran dengan pengulangan berjeda (SM-2); ketuk untuk membalik, nilai Lupa, Sulit, atau Mudah, jumlah jatuh tempo terlihat per deck, ekspor/impor CSV per deck, pengingat ulasan harian opsional, serta kartu tanya-jawab, isian, pilihan ganda, urutan, dan pasangan |
+| **Kartu jawaban ketik** | Tipe kartu tempat kamu mengetik jawaban; huruf besar, spasi berlebih, dan titik akhir dimaafkan sebelum jawaban yang diharapkan ditampilkan |
 | **Tag dan filter kartu** | Beri tag kartu dengan label dipisah koma dan saring deck berdasarkan semua, jatuh tempo, sering lupa, belum dikuasai, siap diuji, atau tag tertentu |
 | **Kartu bergambar** | Lampirkan gambar lokal yang disalin ke penyimpanan aplikasi; gambar muncul di atas kartu saat ulasan dan ikut bersama cadangan |
 | **Laporan penguasaan** | Statistik Belajar mengelompokkan kartu menjadi dikuasai, sedang dipelajari, dan perlu ulang, lalu menyarankan fokus sesi berikutnya |

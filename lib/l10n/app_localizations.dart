@@ -5653,6 +5653,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kamu butuh {needed} pada sisa bobot {weight}%.'**
   String projectionNeeded(String needed, String weight);
+
+  /// No description provided for @mergeDuplicatesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Gabungkan duplikat'**
+  String get mergeDuplicatesTitle;
+
+  /// No description provided for @mergeDuplicatesAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Gabungkan'**
+  String get mergeDuplicatesAction;
+
+  /// No description provided for @mergeDuplicatesBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindahkan catatan, subtugas, tag, dan file dari {count} duplikat ke tugas ini, lalu kirim ke sampah?'**
+  String mergeDuplicatesBody(int count);
+
+  /// No description provided for @mergedDuplicatesToast.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} duplikat digabungkan'**
+  String mergedDuplicatesToast(int count);
+
+  /// No description provided for @commandPaletteTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Palet perintah'**
+  String get commandPaletteTitle;
+
+  /// No description provided for @commandPaletteHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari aksi dan layar'**
+  String get commandPaletteHint;
 }
 
 class _AppLocalizationsDelegate
