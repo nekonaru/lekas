@@ -170,7 +170,13 @@ class _FokusHariIniScreenState extends ConsumerState<FokusHariIniScreen> {
                     }
                   },
                 ),
-              FocusTimerCard(focusTaskId: activeFocus?.id),
+              // Keyed by the task: when the focus changes (a task done, one
+              // removed) the timer must start over for the new task instead
+              // of recording the old session against it.
+              FocusTimerCard(
+                key: ValueKey('focus-timer:${activeFocus?.id}'),
+                focusTaskId: activeFocus?.id,
+              ),
             ],
           );
         },

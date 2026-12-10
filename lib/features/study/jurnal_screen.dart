@@ -88,13 +88,24 @@ class _JurnalScreenState extends ConsumerState<JurnalScreen> {
     super.dispose();
   }
 
-  Future<void> _load(String date) async {
+  /// What the controller last received from the database, to tell a typed
+  /// draft from loaded text.
+  String _loadedText = '';
+
+  /// Loads a day into the form. A read that finishes after the user started
+  /// typing does not wipe the draft; picking a day from history passes
+  /// [force] because replacing the text is the point then.
+  Future<void> _load(String date, {bool force = false}) async {
     final entry = await ref.read(journalRepositoryProvider).entryOf(date);
     if (!mounted) return;
+    final dirty = _controller.text != _loadedText;
     setState(() {
       _date = date;
       _mood = entry?.mood;
-      _controller.text = entry?.note ?? '';
+      if (force || !dirty) {
+        _controller.text = entry?.note ?? '';
+        _loadedText = _controller.text;
+      }
     });
   }
 
@@ -154,7 +165,7 @@ class _JurnalScreenState extends ConsumerState<JurnalScreen> {
               IconButton(
                 icon: const Icon(Icons.today),
                 tooltip: l10n.todayTitle,
-                onPressed: () => _load(dayKeyOf(DateTime.now())),
+                onPressed: () => _load(dayKeyOf(DateTime.now()), force: true),
               ),
             ],
           ),
@@ -258,7 +269,7 @@ class _JurnalScreenState extends ConsumerState<JurnalScreen> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       subtitle: Text(entry.date),
-                      onTap: () => _load(entry.date),
+                      onTap: () => _load(entry.date, force: true),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete_outline),
                         tooltip: l10n.deleteLabel,

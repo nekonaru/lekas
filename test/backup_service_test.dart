@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lekas/data/backup_crypto.dart';
 import 'package:lekas/data/backup_service.dart';
 import 'package:lekas/data/database.dart';
+import 'package:lekas/data/semester_repository.dart';
+import 'package:lekas/data/settings_repository.dart';
 import 'package:lekas/data/task_repository.dart';
 
 /// The import used to hand raw JSON maps straight to drift, which threw on
@@ -335,6 +337,146 @@ void main() {
 
       final rows = await db.select(db.attachments).get();
       expect(rows.map((row) => row.id), ['ok']);
+    });
+  });
+
+  group('backward compatibility and device data', () {
+    test('a column added after the backup imports with its default', () async {
+      // A backup from before schema 17 has no semesters.archived, and one
+      // from before schema 12 has no flash_cards.kind or sortOrder.
+      final file = await writeBackup({
+        'version': '1.0',
+        'semesters': [
+          {
+            'id': 'sem-1',
+            'name': 'Semester 1',
+            'isActive': true,
+            'createdAt': now,
+            'updatedAt': now,
+          },
+        ],
+        'flash_cards': [
+          {
+            'id': 'card-1',
+            'front': 'Fotosintesis?',
+            'back': 'Kloroplas',
+            'dueAt': now,
+            'intervalDays': 0,
+            'easeFactor': 2.5,
+            'repetitions': 0,
+            'lapses': 0,
+            'createdAt': now,
+            'updatedAt': now,
+          },
+        ],
+      });
+
+      await backup.importFromJson(file, mode: 'replace');
+
+      final semester = await db.select(db.semesters).getSingle();
+      expect(semester.archived, isFalse);
+      final card = await db.select(db.flashCards).getSingle();
+      expect(card.kind, 'qa');
+      expect(card.sortOrder, 0);
+    });
+
+    test('a backup cannot change the app lock of this device', () async {
+      final settings = SettingsRepository(db);
+      await settings.set('app_lock_enabled', '1');
+      await settings.set('app_lock_pin', 'local-hash');
+      await settings.set('app_lock_salt', 'local-salt');
+
+      final file = await writeBackup({
+        'version': '1.0',
+        'settings': [
+          {'key': 'app_lock_enabled', 'value': '0'},
+          {'key': 'app_lock_pin', 'value': 'other-device-hash'},
+          {'key': 'app_lock_salt', 'value': 'other-salt'},
+          {'key': 'language', 'value': 'en'},
+        ],
+      });
+
+      await backup.importFromJson(file, mode: 'replace');
+
+      expect(await settings.get('app_lock_enabled'), '1');
+      expect(await settings.get('app_lock_pin'), 'local-hash');
+      expect(await settings.get('app_lock_salt'), 'local-salt');
+      // Ordinary settings do come from the file.
+      expect(await settings.get('language'), 'en');
+    });
+
+    test('a merge import never leaves two active semesters', () async {
+      // The local default semester is active, and the file carries another.
+      final file = await writeBackup({
+        'version': '1.0',
+        'semesters': [
+          {
+            'id': 'sem-file',
+            'name': 'Kelas 12',
+            'isActive': true,
+            'archived': false,
+            'createdAt': now + 1,
+            'updatedAt': now + 1,
+          },
+        ],
+      });
+
+      await backup.importFromJson(file, mode: 'merge');
+
+      final rows = await db.select(db.semesters).get();
+      expect(rows.where((semester) => semester.isActive), hasLength(1));
+      // activeSemester() reads a single row: two actives used to throw.
+      expect(
+        (await SemesterRepository(db).activeSemester())?.id,
+        isNotNull,
+      );
+    });
+
+    test('journal entries travel with the backup', () async {
+      final file = await writeBackup({
+        'version': '1.0',
+        'journal_entries': [
+          {
+            'id': 'j1',
+            'date': '2026-12-10',
+            'mood': 4,
+            'note': 'catatan hari ini',
+            'createdAt': now,
+            'updatedAt': now,
+          },
+        ],
+      });
+
+      await backup.importFromJson(file, mode: 'replace');
+
+      final rows = await db.select(db.journalEntries).get();
+      expect(rows.single.date, '2026-12-10');
+      expect(rows.single.note, 'catatan hari ini');
+    });
+
+    test('a merge keeps the local row, a replace takes the file row',
+        () async {
+      await tasks.insertTask(Task(
+        id: 't1',
+        title: 'Versi lokal',
+        priority: 1,
+        status: 'todo',
+        isGroup: false,
+        pinned: false,
+        inbox: false,
+        createdAt: now,
+        updatedAt: now,
+      ));
+      final file = await writeBackup({
+        'version': '1.0',
+        'tasks': [taskJson()],
+      });
+
+      await backup.importFromJson(file, mode: 'merge');
+      expect((await tasks.getTask('t1')).title, 'Versi lokal');
+
+      await backup.importFromJson(file, mode: 'replace');
+      expect((await tasks.getTask('t1')).title, 'Laprak');
     });
   });
 }

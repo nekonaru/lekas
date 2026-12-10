@@ -95,11 +95,13 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                     leading: const Icon(Icons.key_outlined),
                     title: Text(l10n.changePinLabel),
                     onTap: () async {
-                      final navigator = Navigator.of(context);
                       if (!await _verifyStep()) return;
-                      if (!mounted) return;
-                      final pin = await navigator.push<String>(
-                        MaterialPageRoute(builder: (_) => const _PinSetupDialog()),
+                      if (!context.mounted) return;
+                      // A dialog, not a pushed page: the same widget used by
+                      // the enable flow, with a modal barrier.
+                      final pin = await showDialog<String>(
+                        context: context,
+                        builder: (_) => const _PinSetupDialog(),
                       );
                       if (pin == null || !mounted) return;
                       await ref.read(lockServiceProvider).setPin(pin);

@@ -211,7 +211,12 @@ class _ShareIntakeScreenState extends ConsumerState<ShareIntakeScreen> {
     final l10n = AppLocalizations.of(context);
     if (l10n == null) return;
     setState(() => _saving = true);
+    // Captured before the first await: backing out of the screen while rows
+    // are being written must not turn the next ref.read into a StateError.
     final repository = ref.read(taskRepositoryProvider);
+    final tagRepo = ref.read(tagRepositoryProvider);
+    final subtaskRepo = ref.read(subtaskRepositoryProvider);
+    final attachmentRepo = ref.read(attachmentRepositoryProvider);
     final now = DateTime.now().millisecondsSinceEpoch;
     // The full shared message used to be copied into notes and sourceText
     // of every saved task, so one hostile megabyte grew with every row.
@@ -257,9 +262,9 @@ class _ShareIntakeScreenState extends ConsumerState<ShareIntakeScreen> {
       ));
       await saveParsedExtras(
         taskId: taskId,
-        tags: ref.read(tagRepositoryProvider),
-        subtasks: ref.read(subtaskRepositoryProvider),
-        attachments: ref.read(attachmentRepositoryProvider),
+        tags: tagRepo,
+        subtasks: subtaskRepo,
+        attachments: attachmentRepo,
         tag: wanted('tag') ? parsed?.tag : null,
         subtaskTitles:
             wanted('subtasks') ? parsed?.subtasks ?? const [] : const [],

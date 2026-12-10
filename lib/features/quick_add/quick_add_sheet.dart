@@ -616,8 +616,22 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     final now = DateTime.now();
     final parsed = _parsed;
     final taskId = const Uuid().v4();
+    // Everything from ref is captured before the first await: the sheet can
+    // be dismissed while the write is in flight, and ref would then throw
+    // and silently drop the extras.
+    final db = ref.read(appDatabaseProvider);
+    final taskRepo = ref.read(taskRepositoryProvider);
+    final tagRepo = ref.read(tagRepositoryProvider);
+    final subtaskRepo = ref.read(subtaskRepositoryProvider);
+    final attachmentRepo = ref.read(attachmentRepositoryProvider);
+    final reminders = ref.read(reminderServiceProvider);
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref.read(taskRepositoryProvider).insertTask(Task(
+      // The task row and its extras are one write: a failure must not leave
+      // a task without its subtasks, or a retry would duplicate it.
+      await db.transaction(() async {
+      await taskRepo.insertTask(Task(
           id: taskId,
           spaceId: _spaceId,
           title: (_title ?? text).trim(),
@@ -647,9 +661,9 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     // Design section 7.15: tag, subtasks and links live beside the row.
     await saveParsedExtras(
       taskId: taskId,
-      tags: ref.read(tagRepositoryProvider),
-      subtasks: ref.read(subtaskRepositoryProvider),
-      attachments: ref.read(attachmentRepositoryProvider),
+      tags: tagRepo,
+      subtasks: subtaskRepo,
+      attachments: attachmentRepo,
       tag: _stillWanted('tag') ? parsed?.tag : null,
       // Design section 7.16: subtasks copied from an old task replace
       // whatever the parser found for this text.
@@ -657,21 +671,21 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
           (_stillWanted('subtasks') ? parsed?.subtasks ?? const [] : const []),
       links: _stillWanted('links') ? parsed?.links ?? const [] : const [],
     );
+      });
 
     if (_deadline != null) {
       // Design 4.1: notification permission is asked the first time a task
       // with a deadline is saved.
-      final service = ref.read(reminderServiceProvider);
-      if (await service.notificationsEnabled() == false) {
-        await service.requestNotificationPermission();
+      if (await reminders.notificationsEnabled() == false) {
+        await reminders.requestNotificationPermission();
       }
-      await service.syncAll();
+      await reminders.syncAll();
     }
 
     if (!mounted) return;
     HapticFeedback.lightImpact();
-    Navigator.pop(context, true);
-    ScaffoldMessenger.of(context).showSnackBar(
+    navigator.pop(true);
+    messenger.showSnackBar(
       SnackBar(content: Text(l10n.savedTasksCount(1))),
     );
   } catch (_) {

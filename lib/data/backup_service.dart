@@ -63,6 +63,25 @@ class BackupService {
   /// corrupt or hostile file cannot exhaust memory while decoding.
   static const int maxBackupBytes = 50 * 1024 * 1024;
 
+  /// Settings that belong to the device, not to the data: the app lock
+  /// and a route waiting for a notification.
+  static const Set<String> _lockKeys = {
+    'app_lock_enabled',
+    'app_lock_pin',
+    'app_lock_salt',
+  };
+  static const String kPendingRouteSettingKey = 'pending_route';
+
+  /// Columns added after an older backup could have been written, with the
+  /// value the old file implies. Kept next to the migration history so a new
+  /// non-nullable column gets its entry here at the same time.
+  static const Map<String, Map<String, Object>> _backupDefaults = {
+    'semesters': {'archived': false},
+    'spaces': {'sortOrder': 0},
+    'habit_checks': {'kind': 'check'},
+    'flash_cards': {'kind': 'qa', 'sortOrder': 0},
+  };
+
   /// The whole database as one compact JSON string, shared by the plain
   /// and the password protected export.
   Future<String> _buildJsonString() async {
@@ -103,6 +122,7 @@ class BackupService {
     data['simulation_results'] = (await db.select(db.simulationResults).get()).map((e) => e.toJson()).toList();
     data['card_reviews'] = (await db.select(db.cardReviews).get()).map((e) => e.toJson()).toList();
     data['exam_topics'] = (await db.select(db.examTopics).get()).map((e) => e.toJson()).toList();
+    data['journal_entries'] = (await db.select(db.journalEntries).get()).map((e) => e.toJson()).toList();
 
     // Compact encoding: a backup is machine data, and indentation roughly
     // doubles the size of a large database.
@@ -248,6 +268,8 @@ class BackupService {
         _decode<CardReview>(data, 'card_reviews', CardReview.fromJson);
     final examTopics =
         _decode<ExamTopic>(data, 'exam_topics', ExamTopic.fromJson);
+    final journalEntries =
+        _decode<JournalEntry>(data, 'journal_entries', JournalEntry.fromJson);
 
     final stats = <String, int>{};
     void count(String key, List<dynamic> rows) {
@@ -286,10 +308,20 @@ class BackupService {
     count('simulation_results', simulations);
     count('card_reviews', cardReviews);
     count('exam_topics', examTopics);
+    count('journal_entries', journalEntries);
+
+    // The lock lives on this device only. A backup from another phone would
+    // otherwise enable it with a PIN the user may not know, so the current
+    // values are kept and the file's are ignored.
+    final localLock = <String, String?>{
+      for (final row in await db.select(db.settings).get())
+        if (_lockKeys.contains(row.key)) row.key: row.value,
+    };
 
     await db.transaction(() async {
       if (mode == 'replace') {
         // Children first: delete everything this app owns.
+        await db.delete(db.journalEntries).go();
         await db.delete(db.examTopics).go();
         await db.delete(db.cardReviews).go();
         await db.delete(db.simulationResults).go();
@@ -326,41 +358,62 @@ class BackupService {
       }
 
       // One batched write per table: a large backup used to cost one
-      // round trip per row.
+      // round trip per row. A merge never overwrites a local row: the
+      // screen promises it does not lose what is already there.
+      final writeMode = mode == 'replace'
+          ? InsertMode.insertOrReplace
+          : InsertMode.insertOrIgnore;
       await db.batch((batch) {
-        batch.insertAll(db.semesters, semesters, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.spaces, spaces, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.flashCards, flashCards, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.scores, scores, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.habits, habits, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.habitChecks, habitChecks, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.simulationResults, simulations, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.cardReviews, cardReviews, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.examTopics, examTopics, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.spaceAliases, aliases, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.spaceMeta, spaceMeta, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.tasks, tasks, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.subtasks, subtasks, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.classSlots, slots, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.tags, tags, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.taskTags, taskTags, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.attachments, attachments, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.reminders, reminders, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.taskEvents, events, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.focusSessions, sessions, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.taskTemplates, templates, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.parserPrefs, parserPrefs, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.settings, settings, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.taskDeps, deps, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.classExceptions, exceptions, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.spaceItems, items, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.quickLinks, quickLinks, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.classNotes, classNotes, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.diagnostics, diagnostics, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.gradeComponents, grades, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.savedFilters, filters, mode: InsertMode.insertOrReplace);
-        batch.insertAll(db.attendance, attendance, mode: InsertMode.insertOrReplace);
+        batch.insertAll(db.semesters, semesters, mode: writeMode);
+        batch.insertAll(db.spaces, spaces, mode: writeMode);
+        batch.insertAll(db.flashCards, flashCards, mode: writeMode);
+        batch.insertAll(db.scores, scores, mode: writeMode);
+        batch.insertAll(db.habits, habits, mode: writeMode);
+        batch.insertAll(db.habitChecks, habitChecks, mode: writeMode);
+        batch.insertAll(db.simulationResults, simulations, mode: writeMode);
+        batch.insertAll(db.cardReviews, cardReviews, mode: writeMode);
+        batch.insertAll(db.examTopics, examTopics, mode: writeMode);
+        batch.insertAll(db.journalEntries, journalEntries, mode: writeMode);
+        batch.insertAll(db.spaceAliases, aliases, mode: writeMode);
+        batch.insertAll(db.spaceMeta, spaceMeta, mode: writeMode);
+        batch.insertAll(db.tasks, tasks, mode: writeMode);
+        batch.insertAll(db.subtasks, subtasks, mode: writeMode);
+        batch.insertAll(db.classSlots, slots, mode: writeMode);
+        batch.insertAll(db.tags, tags, mode: writeMode);
+        batch.insertAll(db.taskTags, taskTags, mode: writeMode);
+        batch.insertAll(db.attachments, attachments, mode: writeMode);
+        batch.insertAll(db.reminders, reminders, mode: writeMode);
+        batch.insertAll(db.taskEvents, events, mode: writeMode);
+        batch.insertAll(db.focusSessions, sessions, mode: writeMode);
+        batch.insertAll(db.taskTemplates, templates, mode: writeMode);
+        batch.insertAll(db.parserPrefs, parserPrefs, mode: writeMode);
+        batch.insertAll(
+          db.settings,
+          [
+            for (final row in settings)
+              if (!_lockKeys.contains(row.key) &&
+                  row.key != kPendingRouteSettingKey)
+                row,
+          ],
+          mode: writeMode,
+        );
+        batch.insertAll(db.taskDeps, deps, mode: writeMode);
+        batch.insertAll(db.classExceptions, exceptions, mode: writeMode);
+        batch.insertAll(db.spaceItems, items, mode: writeMode);
+        batch.insertAll(db.quickLinks, quickLinks, mode: writeMode);
+        batch.insertAll(db.classNotes, classNotes, mode: writeMode);
+        batch.insertAll(db.diagnostics, diagnostics, mode: writeMode);
+        batch.insertAll(db.gradeComponents, grades, mode: writeMode);
+        batch.insertAll(db.savedFilters, filters, mode: writeMode);
+        batch.insertAll(db.attendance, attendance, mode: writeMode);
       });
+      if (mode == 'replace') {
+        for (final entry in localLock.entries) {
+          await db.into(db.settings).insertOnConflictUpdate(
+                Setting(key: entry.key, value: entry.value),
+              );
+        }
+      }
       // A backup written before schema 5 carries no semesters, and a replace
       // import wipes them: give the imported rows a home anyway, so no
       // space is left pointing at nothing.
@@ -390,15 +443,27 @@ class BackupService {
             ),
           );
     } else {
-      final actives = semesters.where((s) => s.isActive).toList();
+      // Exactly one active semester, and never an archived one. A merge
+      // import used to leave two active rows, which made activeSemester()
+      // throw on its single-row read.
+      final open = semesters.where((s) => !s.archived).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      final actives = semesters.where((s) => s.isActive && !s.archived).toList();
       final fallback = actives.isNotEmpty
           ? actives.first
-          : ([...semesters]..sort((a, b) => b.createdAt.compareTo(a.createdAt)))
-              .first;
-      if (!fallback.isActive) {
-        await (db.update(db.semesters)..where((t) => t.id.equals(fallback.id)))
-            .write(const SemestersCompanion(isActive: Value(true)));
-      }
+          : (open.isNotEmpty
+              ? open.first
+              : ([...semesters]
+                  ..sort((a, b) => b.createdAt.compareTo(a.createdAt))).first);
+      await (db.update(db.semesters)..where((t) => t.id.equals(fallback.id).not()))
+          .write(const SemestersCompanion(isActive: Value(false)));
+      await (db.update(db.semesters)..where((t) => t.id.equals(fallback.id)))
+          .write(SemestersCompanion(
+        isActive: const Value(true),
+        // A database where every semester was archived still needs one to
+        // hold new courses.
+        archived: open.isEmpty ? const Value(false) : const Value.absent(),
+      ));
       fallbackId = fallback.id;
     }
     final semesterIds =
@@ -434,10 +499,15 @@ class BackupService {
         throw BackupFormatException('Row $i of "$key" is not a JSON object.');
       }
       final json = item.map((dynamic k, dynamic v) => MapEntry(k.toString(), v));
-      // Older backups predate the spaces drag order column, so rows from a
-      // pre-v1.6.0 file have no sortOrder to decode. Default them to zero
-      // (alphabetical tie breaker) instead of rejecting the whole import.
-      if (key == 'spaces') json['sortOrder'] ??= 0;
+      // A backup written before a column existed has no key for it, and
+      // fromJson would fail on a missing non-nullable field. Each entry
+      // here is the value an old file implies.
+      final defaults = _backupDefaults[key];
+      if (defaults != null) {
+        for (final entry in defaults.entries) {
+          json.putIfAbsent(entry.key, () => entry.value);
+        }
+      }
       try {
         rows.add(fromJson(json));
       } catch (e) {

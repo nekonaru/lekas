@@ -281,7 +281,7 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                 ),
                 const Spacer(),
                 FilledButton(
-                  onPressed: _save,
+                  onPressed: _saving ? null : _save,
                   child: Text(l10n.save),
                 ),
               ],
@@ -308,8 +308,15 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
     );
   }
 
+  /// Guards a second tap while the write runs: two inserts would make two
+  /// tasks and pop twice.
+  bool _saving = false;
+
   Future<void> _save() async {
+    if (_saving) return;
     if (_titleController.text.isEmpty) return;
+    setState(() => _saving = true);
+    final l10n = AppLocalizations.of(context)!;
     final repo = ref.read(taskRepositoryProvider);
     final now = DateTime.now().millisecondsSinceEpoch;
     // Editing keeps the task's status, pin and group state: the old fresh
@@ -344,15 +351,24 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
             inbox: _spaceId == null,
             updatedAt: now,
           );
-    if (widget.task == null) {
-      await repo.insertTask(task);
-      if (_deadline != null) {
-        // Design 4.1: ask for notification permission the first time a task
-        // with a deadline is saved, right after the save succeeds.
-        await _askNotificationPermission();
+    try {
+      if (widget.task == null) {
+        await repo.insertTask(task);
+        if (_deadline != null) {
+          // Design 4.1: ask for notification permission the first time a
+          // task with a deadline is saved, right after the save succeeds.
+          await _askNotificationPermission();
+        }
+      } else {
+        await repo.updateTask(task);
       }
-    } else {
-      await repo.updateTask(task);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.saveFailed)),
+      );
+      return;
     }
     if (mounted) Navigator.pop(context);
   }

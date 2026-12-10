@@ -105,13 +105,15 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
   /// Mirrors the lock setting from the last build so the back handler can
   /// read it without touching ref from an observer callback.
   bool _lockEnabled = false;
+  bool _lockKnown = false;
 
   /// While the lock or the intro covers the app, the system back must not
   /// pop a route underneath it. This observer runs before the navigator's,
-  /// so returning true consumes the event.
+  /// so returning true consumes the event. An unread lock state counts as
+  /// covered, since it might be.
   @override
   Future<bool> didPopRoute() async {
-    if ((_lockEnabled && _locked) || !_introDone) return true;
+    if (!_lockKnown || (_lockEnabled && _locked) || !_introDone) return true;
     return false;
   }
 
@@ -326,9 +328,15 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
     final amoled = ref.watch(amoledProvider);
     final highContrast = ref.watch(highContrastProvider).valueOrNull ?? false;
     final fontScale = ref.watch(fontScaleProvider);
-    final lockEnabled = ref.watch(appLockEnabledProvider).valueOrNull ?? false;
+    final lockAsync = ref.watch(appLockEnabledProvider);
+    // Until the settings row is read the lock state is unknown, and the app
+    // must not show its content in that window (a deep link skips the intro
+    // that would otherwise cover it).
+    final lockKnown = lockAsync.hasValue || lockAsync.hasError;
+    final lockEnabled = lockAsync.valueOrNull ?? false;
     // Read by didPopRoute without touching ref from the observer callback.
     _lockEnabled = lockEnabled;
+    _lockKnown = lockKnown;
     // Keeps the schedule in line with every task change.
     ref.watch(reminderSyncProvider);
     // One soft notice when a completion frees a waiting task (design 5.27).
@@ -458,6 +466,14 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
             child: Stack(
               children: [
                 child!,
+                // The lock state is a database read; until it answers the
+                // content stays covered instead of being visible and
+                // tappable for a few frames.
+                if (!lockKnown)
+                  const AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: onBrand,
+                    child: _LockCover(),
+                  ),
                 if (lockEnabled && _locked)
                   AnnotatedRegion<SystemUiOverlayStyle>(
                     value: onBrand,
@@ -481,6 +497,22 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
   }
 }
 
+/// The brand cover shown for the few frames before the app lock state is
+/// known, so no screen content peeks through.
+class _LockCover extends StatelessWidget {
+  const _LockCover();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      color: Color(0xFF6366F1),
+      child: Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      ),
+    );
+  }
+}
+
 class _Home extends ConsumerStatefulWidget {
   const _Home();
 
@@ -489,6 +521,10 @@ class _Home extends ConsumerStatefulWidget {
 }
 
 class _HomeState extends ConsumerState<_Home> {
+  /// True once a shared message opened this launch, so the update screen
+  /// does not land on top of it.
+  bool _shareOpened = false;
+
   @override
   void initState() {
     super.initState();
@@ -507,6 +543,9 @@ class _HomeState extends ConsumerState<_Home> {
       final settings = ref.read(settingsRepositoryProvider);
       final seen = await settings.get(kWhatsNewSeenKey);
       if (!shouldShowWhatsNew(seen: seen, current: appVersion)) return;
+      // A shared message is what the user asked for; the update screen
+      // waits for the next launch instead of covering it.
+      if (_shareOpened) return;
       // Recorded before showing, so a crash can never loop the screen.
       await settings.set(kWhatsNewSeenKey, appVersion);
       if (!mounted) return;
@@ -528,6 +567,7 @@ class _HomeState extends ConsumerState<_Home> {
     ref.read(pendingShareProvider.notifier).state = null;
     final navigator = navigatorKey.currentState;
     if (navigator == null) return;
+    _shareOpened = true;
     navigator.push(MaterialPageRoute<void>(
       builder: (_) => ShareIntakeScreen(message: pending),
     ));

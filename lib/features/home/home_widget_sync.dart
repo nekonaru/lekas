@@ -115,11 +115,13 @@ Future<void> syncHomeWidgets(AppDatabase db, {DateTime? now}) async {
   // redrawn: a task edit used to redo all five platform calls, ten in total.
   for (final entry in payloads.entries) {
     if (_lastPayloads[entry.key] == entry.value) continue;
-    _lastPayloads[entry.key] = entry.value;
     await HomeWidget.saveWidgetData<String>(entry.key, entry.value);
     await HomeWidget.updateWidget(
       qualifiedAndroidName: _providerFor(entry.key),
     );
+    // Only after both platform calls succeeded: a transient failure must
+    // not mark the payload as written and leave the widget stale forever.
+    _lastPayloads[entry.key] = entry.value;
   }
 }
 

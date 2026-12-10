@@ -768,9 +768,6 @@ Future<void> _promoteSemester(
   Semester source,
 ) async {
   final l10n = AppLocalizations.of(context)!;
-  final controller = TextEditingController(
-    text: '${source.name} - ${l10n.promoteNextYear}',
-  );
   // Only the courses of this semester can be copied, and each one can be
   // left out, so a promotion is not all or nothing.
   final courses = (await ref.read(spaceRepositoryProvider).getSpaces())
@@ -780,7 +777,11 @@ Future<void> _promoteSemester(
           space.deletedAt == null)
       .toList()
     ..sort((a, b) => a.name.compareTo(b.name));
+  // Checked before the controller exists: an early return must not leak it.
   if (!context.mounted) return;
+  final controller = TextEditingController(
+    text: '${source.name} - ${l10n.promoteNextYear}',
+  );
   final selected = {for (final course in courses) course.id};
   final confirmed = await showDialog<bool>(
     context: context,

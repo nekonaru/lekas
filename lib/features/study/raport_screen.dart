@@ -30,10 +30,22 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
   @override
   void initState() {
     super.initState();
-    _data = _load();
+    _reload();
   }
 
-  void _reload() => setState(() => _data = _load());
+  /// Rebuilds the screen once the data lands: the app bar title and the GPA
+  /// action read `_isSchool`, which the FutureBuilder alone would not
+  /// refresh.
+  void _reload() {
+    final future = _load();
+    setState(() => _data = future);
+    future.then(
+      (_) {
+        if (mounted) setState(() {});
+      },
+      onError: (Object _) {},
+    );
+  }
 
   Future<_RaportData> _load() async {
     final level = await ref.read(levelProvider.future);
