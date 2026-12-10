@@ -2,6 +2,23 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.4.0
+
+Rilis kecil: pencarian global kini membaca indeks teks penuh SQL, dan beberapa query per frame serta kasus tepi penggabungan diperbaiki.
+
+### Fitur baru
+
+- **Pencarian global berindeks.** Pencarian tugas berjalan di atas indeks FTS5 (dengan fallback LIKE) di balik debounce 200 ms, jadi tetap cepat dengan ribuan tugas.
+
+### Peningkatan
+
+- **Bacaan di-cache.** Layar riwayat deadline dan tunda cerdas membaca tugasnya sekali, bukan di setiap rebuild.
+- **Gabung menjaga tag.** Menggabungkan cadangan yang punya tag bernama sama menautkan tugas impor ke tag lokal alih-alih membuatnya yatim.
+
+### Perbaikan bug
+
+- **Yang baru.** Versi ditandai sudah dilihat hanya setelah layarnya tampil, jadi push yang gagal dicoba lagi, bukan hilang.
+
 ## v6.3.1
 
 Rilis pemburuan bug: upgrade dari database sangat lama, kompatibilitas cadangan dan keamanan kunci perangkat, plus sekumpulan perbaikan async dan state dari audit menyeluruh.

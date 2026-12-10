@@ -2,6 +2,23 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.4.0
+
+A small release: global search now reads the SQL full text index, and a few remaining per-frame queries and merge edge cases are fixed.
+
+### New features
+
+- **Indexed global search.** Task search runs against the FTS5 index (with a LIKE fallback) behind a 200 ms debounce, so it stays fast with thousands of tasks.
+
+### Improvements
+
+- **Cached reads.** The deadline history and smart snooze screens read their task once instead of on every rebuild.
+- **Merge keeps tags.** Merging a backup that has a same-name tag links the imported tasks to the local tag instead of orphaning them.
+
+### Bug fixes
+
+- **What's new.** The version is marked seen only after the screen was shown, so a failed push is retried instead of lost.
+
 ## v6.3.1
 
 The bug-hunt release: upgrades from very old databases, backup compatibility and device-lock safety, plus a set of async and state fixes from a full audit.
