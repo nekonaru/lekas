@@ -75,7 +75,12 @@ void main() {
           updatedAt: now,
         ));
 
-    final result = await semesters.promoteSemester(source.id, 'Kelas 11');
+    // Only the chosen courses are copied.
+    final result = await semesters.promoteSemester(
+      source.id,
+      'Kelas 11',
+      courseIds: {'s1', 's2'},
+    );
 
     expect(result.copied, 2);
     expect(result.semester.isActive, isTrue);
@@ -89,6 +94,17 @@ void main() {
     // The old course and its grade are still there, unchanged.
     expect((await spaces.getSpace('s1')).semesterId, source.id);
     expect((await db.select(db.scores).get()).single.spaceId, 's1');
+
+    // A selective promotion copies only what was checked.
+    final partial = await semesters.promoteSemester(
+      source.id,
+      'Kelas 12',
+      courseIds: {'s2'},
+    );
+    expect(partial.copied, 1);
+    final only =
+        (await spaces.getSpaces()).where((s) => s.semesterId == partial.semester.id);
+    expect(only.map((s) => s.name), ['Biologi']);
   });
 
   test('archiving hides a semester and hands over the active flag',

@@ -1090,5 +1090,6 @@
   "highContrastOff": "Off",
   "clozeFromSentence": "Build from a sentence",
   "clozeSentenceLabel": "Sentence",
-  "clozeHiddenWordLabel": "Word to hide"
+  "clozeHiddenWordLabel": "Word to hide",
+  "promotePickCourses": "Courses to copy"
 }

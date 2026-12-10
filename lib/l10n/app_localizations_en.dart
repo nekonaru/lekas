@@ -3240,4 +3240,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clozeHiddenWordLabel => 'Word to hide';
+
+  @override
+  String get promotePickCourses => 'Courses to copy';
 }

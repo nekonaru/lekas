@@ -5887,6 +5887,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kata yang disembunyikan'**
   String get clozeHiddenWordLabel;
+
+  /// No description provided for @promotePickCourses.
+  ///
+  /// In id, this message translates to:
+  /// **'Mata pelajaran yang disalin'**
+  String get promotePickCourses;
 }
 
 class _AppLocalizationsDelegate

@@ -138,17 +138,20 @@ class SemesterRepository {
   /// and archived or deleted courses are left behind.
   Future<({Semester semester, int copied})> promoteSemester(
     String sourceId,
-    String name,
-  ) async {
+    String name, {
+    Set<String>? courseIds,
+  }) async {
     final source = await (db.select(db.semesters)
           ..where((t) => t.id.equals(sourceId)))
         .getSingleOrNull();
     if (source == null) throw StateError('semester not found: $sourceId');
-    final courses = await (db.select(db.spaces)
-          ..where((t) => t.semesterId.equals(sourceId) &
-              t.deletedAt.isNull() &
-              t.kind.equals('course')))
-        .get();
+    final courses = (await (db.select(db.spaces)
+              ..where((t) => t.semesterId.equals(sourceId) &
+                  t.deletedAt.isNull() &
+                  t.kind.equals('course')))
+            .get())
+        .where((course) => courseIds == null || courseIds.contains(course.id))
+        .toList();
     final created = await createSemester(name);
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.transaction(() async {

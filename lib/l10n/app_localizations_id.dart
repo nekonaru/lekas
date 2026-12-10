@@ -3244,4 +3244,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get clozeHiddenWordLabel => 'Kata yang disembunyikan';
+
+  @override
+  String get promotePickCourses => 'Mata pelajaran yang disalin';
 }

@@ -1090,5 +1090,6 @@
   "highContrastOff": "Nonaktif",
   "clozeFromSentence": "Buat dari kalimat",
   "clozeSentenceLabel": "Kalimat",
-  "clozeHiddenWordLabel": "Kata yang disembunyikan"
+  "clozeHiddenWordLabel": "Kata yang disembunyikan",
+  "promotePickCourses": "Mata pelajaran yang disalin"
 }

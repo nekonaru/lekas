@@ -771,46 +771,85 @@ Future<void> _promoteSemester(
   final controller = TextEditingController(
     text: '${source.name} - ${l10n.promoteNextYear}',
   );
+  // Only the courses of this semester can be copied, and each one can be
+  // left out, so a promotion is not all or nothing.
+  final courses = (await ref.read(spaceRepositoryProvider).getSpaces())
+      .where((space) =>
+          space.semesterId == source.id &&
+          space.kind == 'course' &&
+          space.deletedAt == null)
+      .toList()
+    ..sort((a, b) => a.name.compareTo(b.name));
+  if (!context.mounted) return;
+  final selected = {for (final course in courses) course.id};
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.promoteSemesterAction),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.promoteSemesterBody(source.name)),
-          const SizedBox(height: 12),
-          TextField(
-            controller: controller,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: l10n.semesterPeriodExample,
-              border: const OutlineInputBorder(),
-            ),
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (dialogContext, setDialogState) => AlertDialog(
+        title: Text(l10n.promoteSemesterAction),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.promoteSemesterBody(source.name)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                decoration: InputDecoration(
+                  labelText: l10n.semesterPeriodExample,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              if (courses.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.promotePickCourses,
+                  style: Theme.of(dialogContext).textTheme.labelLarge,
+                ),
+                for (final course in courses)
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(course.name),
+                    value: selected.contains(course.id),
+                    onChanged: (value) => setDialogState(() {
+                      if (value == true) {
+                        selected.add(course.id);
+                      } else {
+                        selected.remove(course.id);
+                      }
+                    }),
+                  ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (controller.text.trim().isEmpty) return;
+              Navigator.pop(dialogContext, true);
+            },
+            child: Text(l10n.confirmLabel),
           ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            if (controller.text.trim().isEmpty) return;
-            Navigator.pop(dialogContext, true);
-          },
-          child: Text(l10n.confirmLabel),
-        ),
-      ],
     ),
   );
   final name = controller.text.trim();
   Future<void>.delayed(const Duration(milliseconds: 400), controller.dispose);
   if (confirmed != true || name.isEmpty) return;
   final repo = ref.read(semesterRepositoryProvider);
-  final result = await repo.promoteSemester(source.id, name);
+  final result = await repo.promoteSemester(
+    source.id,
+    name,
+    courseIds: selected,
+  );
   if (!context.mounted) return;
   HapticFeedback.lightImpact();
   UndoSnackbar.show(
