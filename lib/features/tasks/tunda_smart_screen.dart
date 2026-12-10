@@ -15,13 +15,22 @@ class TundaSmartScreen extends ConsumerStatefulWidget {
 }
 
 class _TundaSmartScreenState extends ConsumerState<TundaSmartScreen> {
+  /// Read once: a future created in build restarts on every rebuild.
+  late final Future<Task> _task;
+
+  @override
+  void initState() {
+    super.initState();
+    _task = ref.read(taskRepositoryProvider).getTask(widget.taskId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.watch(taskRepositoryProvider);
 
     return FutureBuilder<Task>(
-      future: repo.getTask(widget.taskId),
+      future: _task,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());

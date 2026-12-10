@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,6 +26,13 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
   late Future<_Dataset> _data;
   String _query = '';
 
+  /// Task hits come from the SQL full text index (or its LIKE fallback),
+  /// debounced so a keystroke does not query. The last answer for the
+  /// current query wins: a slow older search never overwrites a newer one.
+  Timer? _debounce;
+  List<Task> _taskHits = const [];
+  int _searchSeq = 0;
+
   @override
   void initState() {
     super.initState();
@@ -32,8 +41,29 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _onQueryChanged(String value) {
+    setState(() => _query = value);
+    _debounce?.cancel();
+    final query = value.trim();
+    if (query.isEmpty) {
+      setState(() => _taskHits = const []);
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 200), () {
+      _runTaskSearch(query);
+    });
+  }
+
+  Future<void> _runTaskSearch(String query) async {
+    final seq = ++_searchSeq;
+    final hits = await ref.read(taskRepositoryProvider).searchTasks(query);
+    if (!mounted || seq != _searchSeq) return;
+    setState(() => _taskHits = hits);
   }
 
   Future<_Dataset> _load() async {
@@ -70,18 +100,13 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           final query = _query.trim();
-          final taskHits = <Task>[];
+          // Tasks are searched in SQL (see _runTaskSearch); the rest stays
+          // in memory over the one loaded snapshot.
+          final taskHits = _taskHits;
           final cardHits = <FlashCard>[];
           final habitHits = <Habit>[];
           final spaceHits = <Space>[];
           if (query.isNotEmpty) {
-            // The lowercased haystacks are built once per data load, not on
-            // every keystroke.
-            for (final task in data.tasks) {
-              if (matchesLower(data.taskText[task.id] ?? '', query)) {
-                taskHits.add(task);
-              }
-            }
             for (final card in data.cards) {
               if (matchesLower(data.cardText[card.id] ?? '', query)) {
                 cardHits.add(card);
@@ -122,12 +147,16 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                             tooltip: l10n.closeLabel,
                             onPressed: () {
                               _controller.clear();
-                              setState(() => _query = '');
+                              _debounce?.cancel();
+                              setState(() {
+                                _query = '';
+                                _taskHits = const [];
+                              });
                             },
                           ),
                     border: const OutlineInputBorder(),
                   ),
-                  onChanged: (value) => setState(() => _query = value),
+                  onChanged: _onQueryChanged,
                 ),
               ),
               Expanded(

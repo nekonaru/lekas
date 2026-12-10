@@ -318,6 +318,33 @@ class BackupService {
         if (_lockKeys.contains(row.key)) row.key: row.value,
     };
 
+    // In a merge, a tag with the same name but another id already exists.
+    // The file's tag row is then ignored by the unique name, so its links
+    // are remapped to the local id instead of dangling.
+    var tagsToWrite = tags;
+    var taskTagsToWrite = taskTags;
+    if (mode != 'replace') {
+      final localByName = {
+        for (final tag in await db.select(db.tags).get()) tag.name: tag.id,
+      };
+      final remap = <String, String>{};
+      tagsToWrite = <Tag>[];
+      for (final tag in tags) {
+        final localId = localByName[tag.name];
+        if (localId != null && localId != tag.id) {
+          remap[tag.id] = localId;
+        } else {
+          tagsToWrite.add(tag);
+        }
+      }
+      if (remap.isNotEmpty) {
+        taskTagsToWrite = [
+          for (final link in taskTags)
+            TaskTag(taskId: link.taskId, tagId: remap[link.tagId] ?? link.tagId),
+        ];
+      }
+    }
+
     await db.transaction(() async {
       if (mode == 'replace') {
         // Children first: delete everything this app owns.
@@ -379,8 +406,8 @@ class BackupService {
         batch.insertAll(db.tasks, tasks, mode: writeMode);
         batch.insertAll(db.subtasks, subtasks, mode: writeMode);
         batch.insertAll(db.classSlots, slots, mode: writeMode);
-        batch.insertAll(db.tags, tags, mode: writeMode);
-        batch.insertAll(db.taskTags, taskTags, mode: writeMode);
+        batch.insertAll(db.tags, tagsToWrite, mode: writeMode);
+        batch.insertAll(db.taskTags, taskTagsToWrite, mode: writeMode);
         batch.insertAll(db.attachments, attachments, mode: writeMode);
         batch.insertAll(db.reminders, reminders, mode: writeMode);
         batch.insertAll(db.taskEvents, events, mode: writeMode);

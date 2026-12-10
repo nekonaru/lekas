@@ -454,6 +454,37 @@ void main() {
       expect(rows.single.note, 'catatan hari ini');
     });
 
+    test('a merge remaps a same-name tag to the local id', () async {
+      await db.into(db.tags).insert(const Tag(id: 'local-tag', name: 'uts'));
+      await tasks.insertTask(Task(
+        id: 't1',
+        title: 'Tugas',
+        priority: 1,
+        status: 'todo',
+        isGroup: false,
+        pinned: false,
+        inbox: false,
+        createdAt: now,
+        updatedAt: now,
+      ));
+      // The file carries the same tag name under another id, linked to t1.
+      final file = await writeBackup({
+        'version': '1.0',
+        'tags': [
+          {'id': 'file-tag', 'name': 'uts'},
+        ],
+        'task_tags': [
+          {'taskId': 't1', 'tagId': 'file-tag'},
+        ],
+      });
+
+      await backup.importFromJson(file, mode: 'merge');
+
+      final links = await db.select(db.taskTags).get();
+      expect(links.single.tagId, 'local-tag');
+      expect(await db.select(db.tags).get(), hasLength(1));
+    });
+
     test('a merge keeps the local row, a replace takes the file row',
         () async {
       await tasks.insertTask(Task(

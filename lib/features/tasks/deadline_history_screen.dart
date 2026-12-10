@@ -14,16 +14,25 @@ class DeadlineHistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _DeadlineHistoryScreenState extends ConsumerState<DeadlineHistoryScreen> {
+  /// Read once: a future created in build restarts on every rebuild.
+  late final Future<List<TaskEvent>> _events;
+
+  @override
+  void initState() {
+    super.initState();
+    _events =
+        ref.read(taskEventRepositoryProvider).getTaskEvents(widget.taskId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
-    final repo = ref.watch(taskEventRepositoryProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.deadlineHistoryTitle)),
       body: FutureBuilder<List<TaskEvent>>(
-        future: repo.getTaskEvents(widget.taskId),
+        future: _events,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());

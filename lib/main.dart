@@ -546,14 +546,15 @@ class _HomeState extends ConsumerState<_Home> {
       // A shared message is what the user asked for; the update screen
       // waits for the next launch instead of covering it.
       if (_shareOpened) return;
-      // Recorded before showing, so a crash can never loop the screen.
-      await settings.set(kWhatsNewSeenKey, appVersion);
       if (!mounted) return;
       final navigator = navigatorKey.currentState;
       if (navigator == null) return;
       await navigator.push(
         MaterialPageRoute<void>(builder: (_) => const WhatsNewScreen()),
       );
+      // Marked after it was shown: a failed push is retried next launch,
+      // and at worst a repeat is one extra screen, never a loop.
+      await settings.set(kWhatsNewSeenKey, appVersion);
     } catch (error, stack) {
       // A missing settings table must never block the shell.
       debugPrint('whats new failed: $error\n$stack');
