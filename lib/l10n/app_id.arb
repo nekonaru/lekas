@@ -1111,5 +1111,8 @@
   "whatsNewArchive": "Arsipkan semester tanpa menghapusnya, dan pulihkan kapan saja.",
   "whatsNewHabitSchedule": "Kebiasaan bisa berjalan di hari tertentu dengan target mingguan.",
   "whatsNewSecureBackup": "Cadangan terlindungi sandi dan salinan otomatis setiap hari.",
-  "whatsNewPolish": "Time blocking di grid hari, rencana ujian tersebar, dan tren simulasi."
+  "whatsNewPolish": "Time blocking di grid hari, rencana ujian tersebar, dan tren simulasi.",
+  "scoreCsvInvalid": "File itu tidak punya kolom label dan value.",
+  "scoresImported": "{count} nilai diimpor",
+  "@scoresImported": { "placeholders": { "count": { "type": "int" } } }
 }

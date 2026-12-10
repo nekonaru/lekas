@@ -3316,4 +3316,12 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get whatsNewPolish =>
       'Time blocking di grid hari, rencana ujian tersebar, dan tren simulasi.';
+
+  @override
+  String get scoreCsvInvalid => 'File itu tidak punya kolom label dan value.';
+
+  @override
+  String scoresImported(int count) {
+    return '$count nilai diimpor';
+  }
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -105,6 +106,31 @@ class _BukuNilaiScreenState extends ConsumerState<BukuNilaiScreen> {
     if (parsed == null) return;
     await ref.read(settingsRepositoryProvider).set('kkm', '$parsed');
     if (mounted) _reloadConfig();
+  }
+
+  /// Imports a score CSV (the same header the export writes) in one batch.
+  Future<void> _importCsv() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['csv'],
+      withData: true,
+    );
+    final bytes = result?.files.singleOrNull?.bytes;
+    if (bytes == null) return;
+    final rows = parseScoreCsv(utf8.decode(bytes, allowMalformed: true));
+    if (rows.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.scoreCsvInvalid)));
+      return;
+    }
+    final written =
+        await ref.read(scoreRepositoryProvider).addScores(widget.spaceId, rows);
+    if (!mounted) return;
+    setState(() {});
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.scoresImported(written))),
+    );
   }
 
   /// "What do I need on the rest to reach this target": target in, needed
@@ -268,6 +294,11 @@ class _BukuNilaiScreenState extends ConsumerState<BukuNilaiScreen> {
             tooltip: l10n.projectionTitle,
             icon: const Icon(Icons.flag_outlined),
             onPressed: _showProjection,
+          ),
+          IconButton(
+            tooltip: l10n.importFileLabel,
+            icon: const Icon(Icons.file_upload_outlined),
+            onPressed: _importCsv,
           ),
           IconButton(
             tooltip: l10n.exportCsv,

@@ -6013,6 +6013,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Time blocking di grid hari, rencana ujian tersebar, dan tren simulasi.'**
   String get whatsNewPolish;
+
+  /// No description provided for @scoreCsvInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'File itu tidak punya kolom label dan value.'**
+  String get scoreCsvInvalid;
+
+  /// No description provided for @scoresImported.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} nilai diimpor'**
+  String scoresImported(int count);
 }
 
 class _AppLocalizationsDelegate

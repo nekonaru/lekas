@@ -94,6 +94,33 @@ void main() {
     expect(meetsKkm(74.9, 75), isFalse);
   });
 
+  group('score CSV import', () {
+    test('reads the header its own export writes', () {
+      const content = 'label,value,date,note\n'
+          'UTS,80,2026-12-01,\n'
+          'UAS,90,2026-12-05,bagus\n'
+          'rusak,x,,\n'
+          ',70,,\n';
+      final rows = parseScoreCsv(content);
+      expect(rows, hasLength(2));
+      expect(rows.first.label, 'UTS');
+      expect(rows.first.value, 80);
+      expect(rows.first.takenAt, DateTime(2026, 12, 1));
+      expect(rows.first.note, isNull);
+      expect(rows[1].note, 'bagus');
+    });
+
+    test('a file without label and value columns yields nothing', () {
+      expect(parseScoreCsv('a,b\n1,2'), isEmpty);
+      expect(parseScoreCsv(''), isEmpty);
+    });
+
+    test('values are clamped like a typed score', () {
+      final rows = parseScoreCsv('label,value\nX,500\nY,-3');
+      expect(rows.map((row) => row.value), [100, 0]);
+    });
+  });
+
   group('needed grade projection', () {
     test('solves the score needed on the remaining weight', () {
       // UTS 50 with weight 40 is graded; UAS 60 is still open.

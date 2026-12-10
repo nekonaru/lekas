@@ -1,5 +1,9 @@
 /// Grade math for the school (SMA) grade book. Pure functions, testable
 /// without a database.
+library;
+
+import 'csv.dart';
+
 class ScoreLike {
   const ScoreLike({required this.label, required this.value});
 
@@ -142,4 +146,48 @@ GradeProjection projectFinalGrade({
     remainingWeight: remaining,
     totalWeight: totalWeight,
   );
+}
+
+/// One score row read from a CSV import.
+typedef ImportedScore = ({
+  String label,
+  int value,
+  String? note,
+  DateTime? takenAt,
+});
+
+/// Reads the grade book CSV, the same header its export writes: `label`
+/// and `value` are required, `note` and `date` optional. Rows without a
+/// label or with an unreadable value are skipped, and values are clamped to
+/// 0 to 100 like a typed score.
+List<ImportedScore> parseScoreCsv(String content) {
+  final rows = parseCsv(content);
+  if (rows.isEmpty) return const [];
+  final header = rows.first
+      .map((cell) => cell.trim().toLowerCase())
+      .toList();
+  final labelCol = header.indexOf('label');
+  final valueCol = header.indexOf('value');
+  if (labelCol < 0 || valueCol < 0) return const [];
+  final noteCol = header.indexOf('note');
+  final dateCol = header.indexOf('date');
+  final result = <ImportedScore>[];
+  for (final row in rows.skip(1)) {
+    final label = labelCol < row.length ? row[labelCol].trim() : '';
+    final value =
+        valueCol < row.length ? int.tryParse(row[valueCol].trim()) : null;
+    if (label.isEmpty || value == null) continue;
+    final note =
+        noteCol >= 0 && noteCol < row.length ? row[noteCol].trim() : '';
+    final date = dateCol >= 0 && dateCol < row.length
+        ? DateTime.tryParse(row[dateCol].trim())
+        : null;
+    result.add((
+      label: label,
+      value: value.clamp(0, 100),
+      note: note.isEmpty ? null : note,
+      takenAt: date,
+    ));
+  }
+  return result;
 }

@@ -18,6 +18,7 @@ The planning and wellbeing release: full text search, a journal with a wind-down
 - **Markdown export.** Share tasks and cards as a readable document.
 - **Integrity check and crash log.** System Health can verify the database and orphans, and shows the local crash log.
 - **High contrast theme.** Stronger ink and edges on top of either theme.
+- **Grade CSV import.** Scores load from a CSV with label and value columns, the same header the export writes, in one batch.
 - **Auto cloze.** Build a cloze card from a sentence by choosing the word to hide.
 - **Spread exam plans.** Review days are distributed evenly to the exam, with no duplicate plan on a second tap.
 - **Simulation trend.** A small bar chart of the last runs on the result screen.

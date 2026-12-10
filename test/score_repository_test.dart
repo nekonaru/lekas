@@ -68,6 +68,30 @@ void main() {
     expect(scores.map((s) => s.label), ['B']);
   });
 
+  test('imported rows are written in one batch', () async {
+    final (_, repo, spaceId) = await seeded();
+    final written = await repo.addScores(spaceId, [
+      (
+        label: 'UTS',
+        value: 80,
+        note: null,
+        takenAt: DateTime(2026, 12, 1),
+      ),
+      (
+        label: 'UAS',
+        value: 90,
+        note: 'bagus',
+        takenAt: null,
+      ),
+    ]);
+    expect(written, 2);
+    final scores = await repo.getScores(spaceId);
+    expect(scores.map((s) => s.label).toSet(), {'UTS', 'UAS'});
+    expect(scores.firstWhere((s) => s.label == 'UTS').takenAt,
+        DateTime(2026, 12, 1).millisecondsSinceEpoch);
+    expect(await repo.addScores(spaceId, const []), 0);
+  });
+
   test('watchScores emits on write', () async {
     final (_, repo, spaceId) = await seeded();
     final stream = repo.watchScores(spaceId);

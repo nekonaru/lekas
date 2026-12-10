@@ -18,6 +18,7 @@ Rilis perencanaan dan kesejahteraan: pencarian teks penuh, jurnal dengan penging
 - **Ekspor Markdown.** Bagikan tugas dan kartu sebagai dokumen yang mudah dibaca.
 - **Pemeriksaan integritas dan log crash.** Kesehatan Sistem bisa memeriksa database dan baris yatim, serta menampilkan log crash lokal.
 - **Tema kontras tinggi.** Tinta dan tepi lebih tegas di atas tema mana pun.
+- **Impor CSV nilai.** Nilai dimuat dari CSV dengan kolom label dan value, header yang sama dengan ekspor, dalam satu batch.
 - **Cloze otomatis.** Buat kartu isian dari kalimat dengan memilih kata yang disembunyikan.
 - **Rencana ujian tersebar.** Hari ulasan dibagi merata menuju ujian, tanpa rencana ganda saat tombol ditekan dua kali.
 - **Tren simulasi.** Grafik batang kecil dari beberapa sesi terakhir di layar hasil.

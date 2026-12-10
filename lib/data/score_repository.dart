@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../domain/grades.dart' show ImportedScore;
 import 'database.dart';
 
 /// The SMA grade book: one row per score event, newest first.
@@ -29,6 +30,27 @@ class ScoreRepository {
     );
     await db.into(db.scores).insert(score);
     return score;
+  }
+
+  /// Writes imported rows in one batch. Returns how many were written.
+  Future<int> addScores(String spaceId, List<ImportedScore> rows) async {
+    if (rows.isEmpty) return 0;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final scores = [
+      for (final row in rows)
+        Score(
+          id: const Uuid().v4(),
+          spaceId: spaceId,
+          label: row.label,
+          value: row.value,
+          note: row.note,
+          takenAt: (row.takenAt ?? DateTime.now()).millisecondsSinceEpoch,
+          createdAt: now,
+          updatedAt: now,
+        ),
+    ];
+    await db.batch((batch) => batch.insertAll(db.scores, scores));
+    return scores.length;
   }
 
   Future<void> updateScore(Score score) async {

@@ -132,6 +132,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Timer fokus** | Timer kerja dan istirahat yang bisa diatur di dalam mode Fokus, mencatat setiap sesi, dengan log per hari dan total menit |
 | **Statistik Belajar** | Menit fokus hari ini dan 7 hari terakhir, hari beruntun dengan tugas selesai, grafik batang 14 hari, peta aktivitas 90 hari, fokus per mata pelajaran, dan total kartu |
 | **Ekspor CSV nilai** | Bagikan log nilai mata pelajaran sebagai file CSV untuk spreadsheet |
+| **Impor CSV nilai** | Muat nilai dari CSV dengan kolom label dan value, header yang sama dengan ekspor, dalam satu batch |
 | **Skor perbandingan mingguan** | Statistik Belajar membandingkan minggu ini dengan minggu lalu lewat delta berwarna untuk menit fokus dan tugas selesai |
 | **Target belajar mingguan** | Target yang bisa diubah untuk jumlah tugas selesai dan menit fokus, dengan batang progres dari datamu sendiri |
 

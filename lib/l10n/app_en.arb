@@ -1111,5 +1111,8 @@
   "whatsNewArchive": "Archive a semester without deleting it, and bring it back later.",
   "whatsNewHabitSchedule": "Habits can run on chosen weekdays with a weekly target.",
   "whatsNewSecureBackup": "Password protected backups and a daily automatic copy.",
-  "whatsNewPolish": "Time blocking on the day grid, spread exam plans and a simulation trend."
+  "whatsNewPolish": "Time blocking on the day grid, spread exam plans and a simulation trend.",
+  "scoreCsvInvalid": "That file has no label and value columns.",
+  "scoresImported": "{count} scores imported",
+  "@scoresImported": { "placeholders": { "count": { "type": "int" } } }
 }
