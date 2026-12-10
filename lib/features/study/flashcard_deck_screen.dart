@@ -448,7 +448,27 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
                             card.front,
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
-                          subtitle: Text(card.back, maxLines: 2),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(card.back, maxLines: 2),
+                              // What the scheduler knows about this card,
+                              // only once it has been reviewed.
+                              if (card.repetitions > 0)
+                                Text(
+                                  l10n.cardStats(
+                                    card.intervalDays,
+                                    card.lapses,
+                                  ),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelSmall
+                                      ?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                ),
+                            ],
+                          ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [

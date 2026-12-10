@@ -1114,5 +1114,7 @@
   "whatsNewPolish": "Time blocking di grid hari, rencana ujian tersebar, dan tren simulasi.",
   "scoreCsvInvalid": "File itu tidak punya kolom label dan value.",
   "scoresImported": "{count} nilai diimpor",
-  "@scoresImported": { "placeholders": { "count": { "type": "int" } } }
+  "@scoresImported": { "placeholders": { "count": { "type": "int" } } },
+  "cardStats": "interval {days}h, {lapses} lupa",
+  "@cardStats": { "placeholders": { "days": { "type": "int" }, "lapses": { "type": "int" } } }
 }

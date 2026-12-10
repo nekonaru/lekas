@@ -3320,4 +3320,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String scoresImported(int count) {
     return '$count scores imported';
   }
+
+  @override
+  String cardStats(int days, int lapses) {
+    return 'interval ${days}d, $lapses lapses';
+  }
 }

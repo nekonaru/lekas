@@ -3324,4 +3324,9 @@ class AppLocalizationsId extends AppLocalizations {
   String scoresImported(int count) {
     return '$count nilai diimpor';
   }
+
+  @override
+  String cardStats(int days, int lapses) {
+    return 'interval ${days}h, $lapses lupa';
+  }
 }

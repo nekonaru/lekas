@@ -1114,5 +1114,7 @@
   "whatsNewPolish": "Time blocking on the day grid, spread exam plans and a simulation trend.",
   "scoreCsvInvalid": "That file has no label and value columns.",
   "scoresImported": "{count} scores imported",
-  "@scoresImported": { "placeholders": { "count": { "type": "int" } } }
+  "@scoresImported": { "placeholders": { "count": { "type": "int" } } },
+  "cardStats": "interval {days}d, {lapses} lapses",
+  "@cardStats": { "placeholders": { "days": { "type": "int" }, "lapses": { "type": "int" } } }
 }

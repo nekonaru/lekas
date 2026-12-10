@@ -6025,6 +6025,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} nilai diimpor'**
   String scoresImported(int count);
+
+  /// No description provided for @cardStats.
+  ///
+  /// In id, this message translates to:
+  /// **'interval {days}h, {lapses} lupa'**
+  String cardStats(int days, int lapses);
 }
 
 class _AppLocalizationsDelegate
