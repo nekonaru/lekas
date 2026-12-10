@@ -44,6 +44,19 @@ bool hasClozeBlank(String front) => front.contains('____');
 String normalizeAnswer(String value) =>
     value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
+/// Turns a sentence into a cloze card by hiding one word in it. Returns
+/// null when the word does not appear in the sentence.
+({String front, String back})? buildCloze(String sentence, String hidden) {
+  final word = hidden.trim();
+  if (word.isEmpty) return null;
+  final index = sentence.toLowerCase().indexOf(word.toLowerCase());
+  if (index < 0) return null;
+  return (
+    front: sentence.replaceRange(index, index + word.length, '____'),
+    back: sentence.substring(index, index + word.length),
+  );
+}
+
 /// A typed card accepts its expected answer with any case, spacing or a
 /// trailing period, so the learner is graded on the content, not on typing.
 bool typedMatches(String expected, String answer) {

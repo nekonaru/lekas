@@ -3231,4 +3231,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get highContrastOff => 'Off';
+
+  @override
+  String get clozeFromSentence => 'Build from a sentence';
+
+  @override
+  String get clozeSentenceLabel => 'Sentence';
+
+  @override
+  String get clozeHiddenWordLabel => 'Word to hide';
 }

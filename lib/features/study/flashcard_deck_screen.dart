@@ -585,6 +585,18 @@ Future<bool> showFlashcardEditor(
                     l10n.clozeHint,
                     style: Theme.of(dialogContext).textTheme.bodySmall,
                   ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.auto_fix_high, size: 18),
+                    label: Text(l10n.clozeFromSentence),
+                    onPressed: () async {
+                      final built = await _clozeDialog(dialogContext);
+                      if (built == null) return;
+                      frontController.text = built.front;
+                      backController.text = built.back;
+                      setDialogState(() {});
+                    },
+                  ),
                 ],
                 if (kind == 'choice') ...[
                   const SizedBox(height: 12),
@@ -724,4 +736,65 @@ Future<bool> showFlashcardEditor(
   });
 
   return saved == true;
+}
+
+/// Asks for a sentence and the word to hide, then builds the cloze pair.
+/// The save button only enables when the word is actually in the sentence.
+Future<({String front, String back})?> _clozeDialog(
+  BuildContext context,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  final sentence = TextEditingController();
+  final hidden = TextEditingController();
+  final result = await showDialog<({String front, String back})>(
+    context: context,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (dialogContext, setDialogState) {
+        final built = buildCloze(sentence.text, hidden.text);
+        return AlertDialog(
+          title: Text(l10n.clozeFromSentence),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: sentence,
+                autofocus: true,
+                minLines: 2,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  labelText: l10n.clozeSentenceLabel,
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (_) => setDialogState(() {}),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: hidden,
+                decoration: InputDecoration(
+                  labelText: l10n.clozeHiddenWordLabel,
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (_) => setDialogState(() {}),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: built == null
+                  ? null
+                  : () => Navigator.pop(dialogContext, built),
+              child: Text(l10n.save),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+  sentence.dispose();
+  hidden.dispose();
+  return result;
 }

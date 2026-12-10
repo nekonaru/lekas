@@ -1087,5 +1087,8 @@
   "healthCrashLog": "Log crash",
   "highContrastMode": "Kontras tinggi",
   "highContrastOn": "Aktif, tinta lebih tegas",
-  "highContrastOff": "Nonaktif"
+  "highContrastOff": "Nonaktif",
+  "clozeFromSentence": "Buat dari kalimat",
+  "clozeSentenceLabel": "Kalimat",
+  "clozeHiddenWordLabel": "Kata yang disembunyikan"
 }

@@ -3235,4 +3235,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get highContrastOff => 'Nonaktif';
+
+  @override
+  String get clozeFromSentence => 'Buat dari kalimat';
+
+  @override
+  String get clozeSentenceLabel => 'Kalimat';
+
+  @override
+  String get clozeHiddenWordLabel => 'Kata yang disembunyikan';
 }

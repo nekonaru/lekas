@@ -5869,6 +5869,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Nonaktif'**
   String get highContrastOff;
+
+  /// No description provided for @clozeFromSentence.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat dari kalimat'**
+  String get clozeFromSentence;
+
+  /// No description provided for @clozeSentenceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalimat'**
+  String get clozeSentenceLabel;
+
+  /// No description provided for @clozeHiddenWordLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata yang disembunyikan'**
+  String get clozeHiddenWordLabel;
 }
 
 class _AppLocalizationsDelegate

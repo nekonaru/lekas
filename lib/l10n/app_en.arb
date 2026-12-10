@@ -1087,5 +1087,8 @@
   "healthCrashLog": "Crash log",
   "highContrastMode": "High contrast",
   "highContrastOn": "On, stronger ink",
-  "highContrastOff": "Off"
+  "highContrastOff": "Off",
+  "clozeFromSentence": "Build from a sentence",
+  "clozeSentenceLabel": "Sentence",
+  "clozeHiddenWordLabel": "Word to hide"
 }

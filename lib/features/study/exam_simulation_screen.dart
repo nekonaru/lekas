@@ -125,7 +125,47 @@ class _ExamSimulationScreenState extends ConsumerState<ExamSimulationScreen> {
                       const SizedBox(height: 8),
                       if ((historySnapshot.data ?? const []).isEmpty)
                         Text(l10n.simulationHistoryEmpty)
-                      else
+                      else ...[
+                        // The trend at a glance: one bar per run, height by
+                        // score, oldest on the left.
+                        SizedBox(
+                          height: 56,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              for (final row in historySnapshot.data!
+                                  .take(8)
+                                  .toList()
+                                  .reversed)
+                                Container(
+                                  width: 10,
+                                  height: 8 +
+                                      48 *
+                                          (row.total == 0
+                                              ? 0
+                                              : row.correct / row.total),
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary
+                                        .withValues(
+                                          alpha: 0.5 +
+                                              0.5 *
+                                                  (row.total == 0
+                                                      ? 0
+                                                      : row.correct /
+                                                          row.total),
+                                        ),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                         for (final row in historySnapshot.data!)
                           ListTile(
                             dense: true,
@@ -139,6 +179,7 @@ class _ExamSimulationScreenState extends ConsumerState<ExamSimulationScreen> {
                               Localizations.localeOf(context).languageCode,
                             )),
                           ),
+                      ],
                     ],
                   ),
                 ),

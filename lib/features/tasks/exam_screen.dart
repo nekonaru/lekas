@@ -89,15 +89,34 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
       return;
     }
     final now = DateTime.now();
+    final repo = ref.read(taskRepositoryProvider);
+    final planTitle = l10n.examPlanTask(exam.title);
+    // A second tap must not stack another plan on top of the first.
+    final alreadyPlanned = {
+      for (final task in await repo.getTasks(includeInbox: true))
+        if (task.sourceText == 'lekas:exam-plan' &&
+            task.title == planTitle &&
+            task.deadline != null)
+          task.deadline!,
+    };
     var created = 0;
-    for (final lead in [7, 3, 1]) {
-      final due = deadline.subtract(Duration(days: lead));
+    // Evenly spread review days, more for a long runway, never on the exam
+    // day itself.
+    for (final day in studyPlanDates(now: now, deadline: deadline)) {
+      final due = DateTime(
+        day.year,
+        day.month,
+        day.day,
+        deadline.hour,
+        deadline.minute,
+      );
       if (!due.isAfter(now)) continue;
+      if (alreadyPlanned.contains(due.millisecondsSinceEpoch)) continue;
       final stamp = now.millisecondsSinceEpoch;
-      await ref.read(taskRepositoryProvider).insertTask(Task(
+      await repo.insertTask(Task(
             id: const Uuid().v4(),
             spaceId: exam.spaceId,
-            title: l10n.examPlanTask(exam.title),
+            title: planTitle,
             priority: 1,
             status: 'todo',
             isGroup: false,

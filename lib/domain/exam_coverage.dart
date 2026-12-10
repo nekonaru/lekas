@@ -6,6 +6,27 @@
 /// screen can show what has been touched and what is still waiting.
 library;
 
+/// Review dates between [now] and [deadline], spread evenly and always
+/// before the exam day, oldest first. At most one per day; a short runway
+/// yields fewer sessions rather than duplicates.
+List<DateTime> studyPlanDates({
+  required DateTime now,
+  required DateTime deadline,
+  int sessions = 3,
+}) {
+  final start = DateTime(now.year, now.month, now.day);
+  final examDay = DateTime(deadline.year, deadline.month, deadline.day);
+  final days = examDay.difference(start).inDays;
+  if (days <= 0) return const [];
+  final count = sessions.clamp(1, days);
+  final result = <DateTime>{};
+  for (var i = count; i >= 1; i--) {
+    final offset = (days * i / (count + 1)).round().clamp(1, days);
+    result.add(start.add(Duration(days: offset)));
+  }
+  return result.toList()..sort();
+}
+
 typedef CoverageTask = ({String id, String status, String? sourceText});
 typedef CoverageCard = ({int repetitions, int lapses});
 typedef CoverageTopic = ({bool done});
