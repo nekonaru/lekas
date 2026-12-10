@@ -2,6 +2,28 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.3.1
+
+The bug-hunt release: upgrades from very old databases, backup compatibility and device-lock safety, plus a set of async and state fixes from a full audit.
+
+### Improvements
+
+- **Real old-database tests.** The migration fixtures now recreate schema 2 and schema 6 honestly (no later table or column), and the upgrade path was corrected to match: an index is no longer created on a table the file never had, and columns added after a table's own creation are no longer skipped.
+
+### Bug fixes
+
+- **Restoring an old backup.** Columns added since the file was written get their defaults instead of rejecting the whole import, and journal entries now travel with the backup.
+- **App lock after a restore.** Lock settings stay on the device, so a backup from another phone cannot enable a lock with a PIN you do not know.
+- **Merging a backup.** Local rows are kept instead of overwritten, and the import no longer leaves two active semesters that made the semester screen throw.
+- **Deleting a course.** Its scores and simulations go with it, and its cards move to the general deck instead of showing up as a "?" deck.
+- **Class promotion.** The new semester's courses no longer start with last year's final grade.
+- **Repeat controls.** Skip and complete both keep the start date in step with the deadline.
+- **Calendar import.** Weekly rules keep the phase and the count of the original series.
+- **Windows line endings.** A note written with CRLF exports and re-imports without losing text.
+- **Focus and review sessions.** A failed write no longer freezes the review or the exam planner, and the timer is keyed by task so a session is never saved against the wrong one.
+- **Quick add and share intake.** Repositories are captured before writes, so dismissing the sheet mid-save cannot drop its tags or subtasks, and quick add writes the task and its extras in one transaction.
+- **Settings and widget sync.** The lock gate covers the app until its state is read, a widget payload is only marked written after the platform call succeeds, and the daily update check retries after a network failure.
+
 ## v6.3.0
 
 A focused release: decks travel between phones as one document, and the calendar uses the width of a tablet.

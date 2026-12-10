@@ -2,6 +2,28 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.3.1
+
+Rilis pemburuan bug: upgrade dari database sangat lama, kompatibilitas cadangan dan keamanan kunci perangkat, plus sekumpulan perbaikan async dan state dari audit menyeluruh.
+
+### Peningkatan
+
+- **Tes database lama yang sungguhan.** Fixture migrasi kini benar-benar membuat ulang skema 2 dan 6 (tanpa tabel atau kolom yang lebih baru), dan jalur upgrade diperbaiki agar sesuai: indeks tidak lagi dibuat pada tabel yang tidak pernah ada di file itu, dan kolom yang ditambahkan setelah tabelnya dibuat tidak lagi terlewat.
+
+### Perbaikan bug
+
+- **Memulihkan cadangan lama.** Kolom yang ditambahkan setelah file dibuat mendapat default-nya, bukan menolak seluruh impor, dan entri jurnal ikut tercadangkan.
+- **Kunci aplikasi setelah restore.** Pengaturan kunci tetap di perangkat, jadi cadangan dari ponsel lain tidak bisa mengaktifkan kunci dengan PIN yang tidak kamu tahu.
+- **Menggabungkan cadangan.** Baris lokal dipertahankan, bukan ditimpa, dan impor tidak lagi menyisakan dua semester aktif yang membuat layar semester error.
+- **Menghapus mata kuliah.** Nilai dan simulasinya ikut terhapus, dan kartunya pindah ke deck umum alih-alih tampil sebagai deck "?".
+- **Naik kelas.** Mata pelajaran semester baru tidak lagi membawa nilai akhir tahun lalu.
+- **Kontrol tugas berulang.** Lewati dan selesaikan sama-sama menjaga tanggal mulai sejalan dengan deadline.
+- **Impor kalender.** Aturan mingguan mempertahankan fase dan jumlah dari seri aslinya.
+- **Akhir baris Windows.** Catatan dengan CRLF diekspor dan diimpor ulang tanpa kehilangan teks.
+- **Sesi fokus dan ulasan.** Kegagalan tulis tidak lagi membekukan ulasan atau perencana ujian, dan timer dikunci per tugas sehingga sesi tidak tersimpan ke tugas yang salah.
+- **Tambah cepat dan share intake.** Repositori diambil sebelum penulisan, jadi menutup sheet di tengah simpan tidak membuang tag atau subtugasnya, dan tambah cepat menulis tugas beserta ekstrasnya dalam satu transaksi.
+- **Sinkronisasi pengaturan dan widget.** Gate kunci menutup aplikasi sampai statusnya terbaca, payload widget baru ditandai tertulis setelah panggilan platform berhasil, dan pemeriksaan update harian mencoba lagi setelah gagal jaringan.
+
 ## v6.3.0
 
 Rilis terfokus: deck berpindah antar ponsel sebagai satu dokumen, dan kalender memakai lebar tablet.
