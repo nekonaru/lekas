@@ -3247,4 +3247,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get promotePickCourses => 'Mata pelajaran yang disalin';
+
+  @override
+  String get windDownTitle => 'Pengingat bersiap tidur';
+
+  @override
+  String get windDownBody =>
+      'Satu nudge lembut di malam hari untuk berhenti dan tidur';
+
+  @override
+  String get windDownTimeLabel => 'Jam pengingat';
+
+  @override
+  String get windDownReminderTitle => 'Waktunya bersiap tidur';
+
+  @override
+  String get windDownReminderBody =>
+      'Tutup laptop, regangkan badan, lalu tidur cukup.';
 }

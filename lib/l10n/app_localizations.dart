@@ -5893,6 +5893,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mata pelajaran yang disalin'**
   String get promotePickCourses;
+
+  /// No description provided for @windDownTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat bersiap tidur'**
+  String get windDownTitle;
+
+  /// No description provided for @windDownBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Satu nudge lembut di malam hari untuk berhenti dan tidur'**
+  String get windDownBody;
+
+  /// No description provided for @windDownTimeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Jam pengingat'**
+  String get windDownTimeLabel;
+
+  /// No description provided for @windDownReminderTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktunya bersiap tidur'**
+  String get windDownReminderTitle;
+
+  /// No description provided for @windDownReminderBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup laptop, regangkan badan, lalu tidur cukup.'**
+  String get windDownReminderBody;
 }
 
 class _AppLocalizationsDelegate

@@ -1091,5 +1091,10 @@
   "clozeFromSentence": "Buat dari kalimat",
   "clozeSentenceLabel": "Kalimat",
   "clozeHiddenWordLabel": "Kata yang disembunyikan",
-  "promotePickCourses": "Mata pelajaran yang disalin"
+  "promotePickCourses": "Mata pelajaran yang disalin",
+  "windDownTitle": "Pengingat bersiap tidur",
+  "windDownBody": "Satu nudge lembut di malam hari untuk berhenti dan tidur",
+  "windDownTimeLabel": "Jam pengingat",
+  "windDownReminderTitle": "Waktunya bersiap tidur",
+  "windDownReminderBody": "Tutup laptop, regangkan badan, lalu tidur cukup."
 }

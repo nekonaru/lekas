@@ -1726,6 +1726,44 @@ class ReminderService {
     );
   }
 
+  /// The evening wind-down nudge: one gentle daily notice at a chosen time,
+  /// to close the laptop and sleep. Inexact on purpose, like the habit one.
+  Future<void> syncWindDownReminder({
+    required bool enabled,
+    required int hour,
+    required int minute,
+  }) async {
+    await init();
+    if (!enabled) {
+      await _plugin.cancel(kWindDownReminderId);
+      return;
+    }
+    final l10n = await _l10n();
+    final when = nextDailyReminder(
+      DateTime.now(),
+      hour.clamp(0, 23),
+      minute.clamp(0, 59),
+    );
+    await _plugin.zonedSchedule(
+      kWindDownReminderId,
+      l10n.windDownReminderTitle,
+      l10n.windDownReminderBody,
+      tz.TZDateTime.from(when, tz.local),
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          kChannelHabit,
+          'Habit check-in',
+          channelDescription: 'Daily reminder to check off habits',
+          importance: Importance.defaultImportance,
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
   Future<void> cancelTaskReminders(String taskId) async {
     final reminderRepository = _ref.read(reminderRepositoryProvider);
     final rows = await reminderRepository.getReminders();
@@ -1745,6 +1783,9 @@ const int kFlashcardReminderId = 900002;
 
 /// Notification id reserved for the daily habit check-in reminder.
 const int kHabitReminderId = 900001;
+
+/// Notification id reserved for the evening wind-down reminder.
+const int kWindDownReminderId = 900004;
 
 /// Notification id reserved for the reminder check screen.
 const int kTestNotificationId = 999999;

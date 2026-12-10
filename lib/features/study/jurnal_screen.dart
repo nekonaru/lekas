@@ -6,6 +6,7 @@ import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../domain/habits.dart' show dayKeyOf;
 import '../../l10n/app_localizations.dart';
+import '../../reminders/reminder_service.dart';
 
 /// The daily journal (schema 17): pick a mood, write a line, save. Past days
 /// stay editable from the history below, and a day never has two entries.
@@ -21,11 +22,64 @@ class _JurnalScreenState extends ConsumerState<JurnalScreen> {
   late String _date = dayKeyOf(DateTime.now());
   int? _mood;
   bool _saving = false;
+  bool _windDownOn = false;
+  int _windDownHour = 21;
+  int _windDownMinute = 30;
 
   @override
   void initState() {
     super.initState();
     _load(_date);
+    _loadWindDown();
+  }
+
+  Future<void> _loadWindDown() async {
+    final settings = ref.read(settingsRepositoryProvider);
+    final on = await settings.get('wind_down_enabled');
+    final hour = int.tryParse(await settings.get('wind_down_hour') ?? '');
+    final minute = int.tryParse(await settings.get('wind_down_minute') ?? '');
+    if (!mounted) return;
+    setState(() {
+      _windDownOn = on == '1';
+      _windDownHour = hour ?? 21;
+      _windDownMinute = minute ?? 30;
+    });
+  }
+
+  /// Turns the evening nudge on or off and reschedules it.
+  Future<void> _applyWindDown(bool enabled) async {
+    await ref
+        .read(settingsRepositoryProvider)
+        .set('wind_down_enabled', enabled ? '1' : '0');
+    await ref.read(reminderServiceProvider).syncWindDownReminder(
+          enabled: enabled,
+          hour: _windDownHour,
+          minute: _windDownMinute,
+        );
+    if (mounted) setState(() => _windDownOn = enabled);
+  }
+
+  Future<void> _pickWindDownTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: _windDownHour, minute: _windDownMinute),
+    );
+    if (picked == null || !mounted) return;
+    final settings = ref.read(settingsRepositoryProvider);
+    await settings.set('wind_down_hour', '${picked.hour}');
+    await settings.set('wind_down_minute', '${picked.minute}');
+    if (_windDownOn) {
+      await ref.read(reminderServiceProvider).syncWindDownReminder(
+            enabled: true,
+            hour: picked.hour,
+            minute: picked.minute,
+          );
+    }
+    if (!mounted) return;
+    setState(() {
+      _windDownHour = picked.hour;
+      _windDownMinute = picked.minute;
+    });
   }
 
   @override
@@ -140,6 +194,28 @@ class _JurnalScreenState extends ConsumerState<JurnalScreen> {
             onPressed: _saving ? null : _save,
             child: Text(l10n.save),
           ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.bedtime_outlined),
+            title: Text(l10n.windDownTitle),
+            subtitle: Text(l10n.windDownBody),
+            value: _windDownOn,
+            onChanged: _applyWindDown,
+          ),
+          if (_windDownOn)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.schedule),
+              title: Text(l10n.windDownTimeLabel),
+              trailing: TextButton(
+                onPressed: _pickWindDownTime,
+                child: Text(
+                  TimeOfDay(hour: _windDownHour, minute: _windDownMinute)
+                      .format(context),
+                ),
+              ),
+            ),
           const Divider(height: 32),
           Text(
             l10n.journalHistory,

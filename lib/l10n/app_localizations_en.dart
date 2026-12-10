@@ -3243,4 +3243,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get promotePickCourses => 'Courses to copy';
+
+  @override
+  String get windDownTitle => 'Wind-down reminder';
+
+  @override
+  String get windDownBody =>
+      'One gentle nudge in the evening to stop and sleep';
+
+  @override
+  String get windDownTimeLabel => 'Reminder time';
+
+  @override
+  String get windDownReminderTitle => 'Time to wind down';
+
+  @override
+  String get windDownReminderBody =>
+      'Close the laptop, stretch, and get some sleep.';
 }
