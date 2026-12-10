@@ -73,10 +73,12 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Rapor (SMA)** | Layar Rapor di tab Semester: semua mata pelajaran semester aktif dengan rata-ratanya, verdict KKM, dan jumlah kehadiran, rata-rata semester di atas, serta satu ketuk untuk membagikan rapor sebagai teks |
 | **Nilai yang dibutuhkan** | Buku nilai memproyeksikan nilai yang masih dibutuhkan pada komponen yang belum dinilai untuk mencapai target rata-rata |
 | **Semester** | Tab semester aktif: hero dengan jumlah mata kuliah, progres tugas, dan lencana terlambat, daftar mata kuliah, semester lain sekali ketuk; buat, ubah nama, aktifkan, dan hapus semester (mata kuliahnya ikut terhapus, tugasnya pindah ke Inbox) |
+| **Arsip semester** | Arsipkan semester untuk menyembunyikannya dari daftar aktif tanpa menghapus mata pelajaran, nilai, atau tugasnya, dan pulihkan dari bagian Diarsipkan |
 | **Tugas** | Tipe, deadline, prioritas, status, bobot, estimasi, individu atau kelompok, dengan subtugas, tag, dan lampiran |
 | **Tanggal mulai** | Tugas dengan tanggal mulai di masa depan tidak muncul di Hari Ini sampai harinya tiba, tetapi tetap ada di daftar tugas |
 | **Filter dan pengelompokan tugas** | Kategori, status (belum selesai atau selesai), dan urutan (deadline terdekat atau terjauh, terbaru dibuat, prioritas tertinggi) dalam satu sheet filter; opsi pengelompokan per kategori dengan jumlah per grup |
 | **Cari semua data** | Satu entri di drawer mencari tugas, kartu belajar, kebiasaan, dan mata pelajaran dengan hasil dikelompokkan dan satu ketukan ke layar yang bersangkutan |
+| **Pencarian teks penuh** | Indeks SQLite FTS5 atas judul dan catatan tugas menjaga pencarian tetap cepat dengan ribuan tugas, dengan fallback biasa bila mesin tidak punya FTS5 |
 | **Palet perintah** | Kolom cari di app bar atas semua layar dan aksi: entri tab memindah shell, sisanya terbuka sebagai halaman |
 | **Refleksi harian** | Rekap akhir hari yang bisa dibagikan: tugas selesai, tugas terlambat, menit fokus, dan kebiasaan |
 | **Akurasi estimasi** | Statistik Belajar membandingkan menit yang direncanakan dengan menit fokus yang benar-benar tercatat |
@@ -109,6 +111,8 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Aksi cerdas** | Tekan lama untuk pilih banyak dan aksi massal, geser kanan untuk menyelesaikan, geser kiri untuk menunda |
 | **Mode fokus** | Maksimal tiga tugas per hari, timer fokus dan istirahat yang bisa diatur dengan jeda otomatis yang tetap tepat saat aplikasi di background, dan yang tidak muat dibawa ke hari berikutnya (5.24) |
 | **Pelacak kebiasaan** | Kebiasaan: centang kebiasaan harian dengan grid 7 hari, hari libur tekan-lama yang menjaga streak, heatmap centangan 90 hari, pengingat harian opsional dengan jam pilihan, dan total mingguan di bagian Belajar pada drawer |
+| **Jadwal kebiasaan** | Hari dalam pekan dan target mingguan per kebiasaan, bisa diubah dari kartunya; hari libur menjaga streak, bukan memutusnya |
+| **Jurnal** | Satu entri mood dan catatan per hari dengan daftar riwayat, plus pengingat bersiap tidur malam yang opsional |
 | **Kartu belajar di Hari Ini** | Banner yang bisa ditutup muncul di Hari Ini saat kartu jatuh tempo |
 | **Saran energi** | Tugas memiliki tingkat energi ringan, sedang, atau berat; Hari Ini menyarankan tugas yang cocok dengan jam saat ini lewat banner yang bisa ditutup |
 | **Kapasitas harian** | Bar di Hari Ini menjumlahkan estimasi tugas terbuka terhadap anggaran menit harianmu; ketuk untuk mengubah anggaran |
@@ -118,6 +122,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | Fitur | Deskripsi |
 |-------|-----------|
 | **Kartu Belajar** | Deck umum plus satu deck per mata pelajaran dengan pengulangan berjeda (SM-2); ketuk untuk membalik, nilai Lupa, Sulit, atau Mudah, jumlah jatuh tempo terlihat per deck, ekspor/impor CSV per deck, pengingat ulasan harian opsional, serta kartu tanya-jawab, isian, pilihan ganda, urutan, dan pasangan |
+| **Cloze otomatis** | Ubah satu kalimat menjadi kartu isian dengan memilih kata yang disembunyikan, tanpa menulis blank-nya manual |
 | **Kartu jawaban ketik** | Tipe kartu tempat kamu mengetik jawaban; huruf besar, spasi berlebih, dan titik akhir dimaafkan sebelum jawaban yang diharapkan ditampilkan |
 | **Tag dan filter kartu** | Beri tag kartu dengan label dipisah koma dan saring deck berdasarkan semua, jatuh tempo, sering lupa, belum dikuasai, siap diuji, atau tag tertentu |
 | **Kartu bergambar** | Lampirkan gambar lokal yang disalin ke penyimpanan aplikasi; gambar muncul di atas kartu saat ulasan dan ikut bersama cadangan |
@@ -135,6 +140,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | Fitur | Deskripsi |
 |-------|-----------|
 | **Kalender** | Grid bulan dengan penanda kelas dan tugas; ketuk hari mana pun untuk melihat agendanya di bawah: kelas dengan jam dan ruang, tugas yang jatuh tempo, satu ketukan ke daftar lengkap atau ke detail tugas; geser tugas di agenda ke hari lain untuk menjadwalkannya ulang, dengan undo |
+| **Time blocking** | Layar hari punya grid jam: tekan lama chip tugas lalu jatuhkan di jam lain untuk menjadwalkannya ulang, dengan undo |
 | **Jadwal kelas** | Jadwal terkelompok per hari dengan entri yang bisa diedit, ruang, dan jenis (kuliah atau praktikum), terhubung dengan penanda kalender; kelas yang bertabrakan dengan mata kuliah lain ditandai sebagai konflik |
 | **Statistik semester** | Statistik per mata kuliah dan rekap semester di balik drawer |
 
@@ -164,6 +170,8 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Ekspor spreadsheet (.csv)** | Setiap tugas sebagai baris spreadsheet dengan judul, deadline, prioritas, status, ruang, bobot, dan tag |
 | **Impor spreadsheet (.csv)** | Impor CSV dengan kolom title; tag yang dipisah titik koma dibuat saat impor, dibatasi 1000 baris |
 | **Cadangkan dan pulihkan** | Ekspor dan impor JSON, semuanya disimpan lokal dengan Drift (SQLite), termasuk riwayat simulasi |
+| **Cadangan otomatis** | Pilih folder sekali dan salinan bertanggal ditulis di sana paling banyak sekali sehari, menyimpan lima terbaru |
+| **Ekspor Markdown** | Bagikan tugas dan kartu sebagai dokumen Markdown yang bisa dibuka aplikasi catatan apa pun |
 | **Ekspor paket belajar** | Bagikan satu file JSON berisi tugas, subtugas, kartu, kebiasaan, nilai, jadwal kelas, dan riwayat simulasi, aman dikirim ke teman |
 | **Impor dan gabung** | Gabungkan cadangan ke database saat ini tanpa kehilangan yang sudah ada |
 | **Periksa pembaruan** | Settings menampilkan versi terpasang; ketuk untuk memeriksa rilis terbaru di GitHub. Pemeriksaan senyap sekali sehari berjalan saat membuka aplikasi (bisa dimatikan di Pengaturan) dan hanya berbicara saat ada versi baru |
@@ -176,6 +184,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Antarmuka Indonesia dan Inggris** | Indonesia secara default; ganti ke English di Pengaturan |
 | **Pengaturan terkelompok** | Pengaturan terbuka dengan header brand (mark, tagline, chip versi) dan kartu membulat dengan ikon berwarna: Tampilan, Pengingat, Cadangan, Alat, Pintasan, Sekolah, Sponsor, dan Tentang |
 | **Tema** | Terang, gelap, atau ikuti sistem |
+| **Kontras tinggi** | Tinta dan tepi lebih tegas di atas tema mana pun, untuk pembaca yang butuh pemisahan lebih jelas |
 | **AMOLED hitam** | Permukaan gelap hitam pekat untuk layar OLED, satu sakelar di Tampilan |
 | **Aksesibilitas** | Setiap aksi berikon memiliki label pembaca layar, tombol ikon menjaga target sentuh 48dp, teks mengikuti skala teks sistem plus pengaturan ukuran di aplikasi, dan gerakan berkurang dihormati |
 | **Layout responsif** | Rel navigasi samping di tablet, foldable, dan jendela lebar, bilah bawah di ponsel |

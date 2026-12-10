@@ -73,10 +73,12 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Report Card (SMA)** | Rapor screen on the Semester tab: every subject of the active semester with its average, KKM verdict and attendance count, the semester average up top, and one tap to share the report as text |
 | **Needed grade** | The grade book projects the score still needed on the ungraded components to reach a target average |
 | **Semester** | Active-semester tab: hero with course count, task progress and overdue badge, the course list, other semesters one tap away; create, rename, activate and delete semesters (courses cascade, their tasks move to the Inbox) |
+| **Semester archive** | Archive a semester to hide it from the active list without deleting its courses, grades or tasks, and restore it from the Archived section |
 | **Tasks** | Type, deadline, priority, status, weight, estimate, individual or group, with subtasks, tags and attachments |
 | **Start date** | A task with a future start date stays off Today until that day, while the task list still shows it |
 | **Task filters and grouping** | Category, status (not done or done) and sort (nearest or farthest deadline, recently created, highest priority) on one shared filter sheet; optionally grouped by category with per-group counts |
 | **Global search** | One drawer entry searches tasks, flashcards, habits and subjects, with grouped results and one tap to the owning screen |
+| **Full text search** | A SQLite FTS5 index over task titles and notes keeps search fast with thousands of tasks, with a plain fallback when the engine lacks FTS5 |
 | **Command palette** | A search field in the app bar over every screen and action: tab entries switch the shell, the rest open as pages |
 | **Daily review** | A shareable end-of-day recap of finished tasks, overdue work, focus minutes and habits |
 | **Estimate accuracy** | Study Stats compares planned minutes with focus minutes actually recorded for those tasks |
@@ -109,6 +111,8 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Smart actions** | Long press for multi select and bulk actions, swipe right to finish, swipe left to postpone |
 | **Focus mode** | At most three tasks a day, an adjustable focus/break timer with an automatic break that keeps correct time while the app is in the background, and what did not fit carries over (5.24) |
 | **Habit tracker** | Kebiasaan: check-off habits with a 7-day grid, long-press rest days that protect the streak, a 90-day check-in heatmap, an optional daily reminder with a chosen time and the weekly total in the drawer's Study section |
+| **Habit schedule** | Weekdays and a weekly target per habit, editable from the card; off days keep the streak instead of breaking it |
+| **Journal** | One mood and note entry per day with a history list, plus an optional evening wind-down reminder |
 | **Flashcards on Today** | A dismissible banner on Today opens the deck whenever cards are due |
 | **Energy suggestion** | Tasks carry a light, medium or heavy energy level; Today suggests a task that fits the time of day in a dismissible banner |
 | **Daily capacity** | A bar on Today adds up the estimates of the open tasks against your daily minute budget; tap it to change the budget |
@@ -118,6 +122,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | Feature | Description |
 |---------|-------------|
 | **Flashcards** | A general deck plus one deck per subject with spaced repetition (SM-2); tap to flip, grade Again, Hard or Easy, due counts visible per deck, per-deck CSV share and import, an optional daily review reminder, and question-answer, cloze, multiple-choice, ordering and matching-pair cards |
+| **Auto cloze** | Turn a sentence into a cloze card by choosing the word to hide, instead of writing the blank by hand |
 | **Typed answer cards** | A card type where you type the answer; case, extra spaces and a trailing period are forgiven before the expected answer is shown |
 | **Card tags and filters** | Tag a card with comma separated labels and filter a deck by all, due, often forgotten, not mastered, ready to test or a chosen tag |
 | **Image cards** | Attach a local image copied into app storage; it shows above the card during review and travels with a backup |
@@ -135,6 +140,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | Feature | Description |
 |---------|-------------|
 | **Calendar** | Month view with class and task markers; tap any day to see its agenda below: classes with times and rooms, tasks due, one tap to the full list or a task; drag a task in the agenda onto another day to reschedule it, with undo |
+| **Time blocking** | The day screen has an hour grid: long-press a task chip and drop it on another hour to reschedule it, with undo |
 | **Class schedule** | Weekday grouped schedule with editable entries, rooms and kinds (lecture or lab), synced to the calendar markers; overlapping classes with another course are flagged as a conflict |
 | **Semester statistics** | Per-course statistics and a semester recap behind the drawer |
 
@@ -164,6 +170,8 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Spreadsheet export (.csv)** | Every task as a spreadsheet row with title, deadline, priority, status, space, weight and tags |
 | **Spreadsheet import (.csv)** | Import a CSV with a title column; tags split by semicolons are created on the fly, capped at 1000 rows |
 | **Backup and restore** | JSON export and import, everything stored locally with Drift (SQLite), including simulation history |
+| **Automatic backups** | Pick a folder once and a dated copy is written there at most once a day, keeping the newest five |
+| **Markdown export** | Share tasks and cards as a readable Markdown document any notes app can open |
 | **Study package export** | Share one JSON file with tasks, subtasks, cards, habits, grades, class slots and simulation history, safe to send to a friend |
 | **Import and merge** | Merge a backup into the current database without losing what is already there |
 | **Update check** | Settings shows the installed version; tap to check the latest GitHub release. A quiet once-a-day check runs on launch (disableable in Settings) and only speaks up when a newer version exists |
@@ -176,6 +184,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **English and Indonesian UI** | Indonesian by default; switch to English in Settings |
 | **Grouped Settings** | Settings opens with a brand header (mark, tagline, version chip) and grouped rounded cards with tinted icons: Appearance, Reminders, Backup, Tools, Shortcuts, School, Sponsors and About |
 | **Themes** | Light, dark, or follow system |
+| **High contrast** | Stronger ink and edges on top of either theme, for readers who need more separation |
 | **AMOLED black** | Pure black dark surfaces for OLED screens, one switch in Appearance |
 | **Accessibility** | Every icon-only action carries a screen reader label, icon buttons keep a 48dp tap target, text follows the system text scale plus an in-app size setting, and reduced motion is respected |
 | **Responsive layout** | A side navigation rail on tablets, foldables and wide windows, the bottom bar on phones |

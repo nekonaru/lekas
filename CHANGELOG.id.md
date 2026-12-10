@@ -2,6 +2,30 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.2.0
+
+Rilis perencanaan dan kesejahteraan: pencarian teks penuh, jurnal dengan pengingat tidur, arsip semester, jadwal kebiasaan, promosi selektif, cadangan otomatis, ekspor Markdown, log integritas dan crash, kontras tinggi, cloze otomatis, rencana ujian tersebar, dan time blocking.
+
+### Fitur baru
+
+- **Pencarian teks penuh.** Indeks SQLite FTS5 atas judul dan catatan tugas, dengan fallback LIKE biasa bila mesin tidak punya FTS5.
+- **Jurnal dan bersiap tidur.** Satu entri mood dan catatan per hari dengan daftar riwayat, plus pengingat malam opsional untuk berhenti dan tidur.
+- **Arsip semester.** Sembunyikan semester dari daftar aktif tanpa menghapus apa pun, dan pulihkan kapan saja.
+- **Jadwal dan target kebiasaan.** Hari dalam pekan dan target mingguan per kebiasaan, bisa diubah dari kartunya; hari libur menjaga streak.
+- **Promosi selektif.** Pilih tepat mata pelajaran mana yang disalin naik kelas ke semester baru.
+- **Cadangan otomatis.** Pilih folder sekali dan salinan bertanggal ditulis maksimal sekali sehari, menyimpan lima terbaru.
+- **Ekspor Markdown.** Bagikan tugas dan kartu sebagai dokumen yang mudah dibaca.
+- **Pemeriksaan integritas dan log crash.** Kesehatan Sistem bisa memeriksa database dan baris yatim, serta menampilkan log crash lokal.
+- **Tema kontras tinggi.** Tinta dan tepi lebih tegas di atas tema mana pun.
+- **Cloze otomatis.** Buat kartu isian dari kalimat dengan memilih kata yang disembunyikan.
+- **Rencana ujian tersebar.** Hari ulasan dibagi merata menuju ujian, tanpa rencana ganda saat tombol ditekan dua kali.
+- **Tren simulasi.** Grafik batang kecil dari beberapa sesi terakhir di layar hasil.
+- **Time blocking.** Grid jam di layar hari: tekan lama chip tugas dan jatuhkan di jam lain, dengan undo.
+
+### Peningkatan
+
+- **Skema 17** menambah indeks teks penuh, jurnal, arsip semester, dan jadwal kebiasaan, dengan migrasi dari semua versi lama.
+
 ## v6.1.0
 
 Rilis belajar dan perencanaan: kartu jawaban ketik, IPK kumulatif, proyeksi nilai yang dibutuhkan, gabung duplikat, dan palet perintah.

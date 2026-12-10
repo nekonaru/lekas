@@ -2,6 +2,30 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.2.0
+
+The planning and wellbeing release: full text search, a journal with a wind-down reminder, archived semesters, habit schedules, selective promotion, automatic backups, Markdown export, integrity and crash logs, high contrast, auto cloze, spread exam plans and time blocking.
+
+### New features
+
+- **Full text search.** A SQLite FTS5 index over task titles and notes, with a plain LIKE fallback when the engine lacks FTS5.
+- **Journal and wind-down.** One mood and note entry per day with a history list, plus an optional evening reminder to stop and sleep.
+- **Semester archive.** Hide a semester from the active list without deleting anything, and restore it later.
+- **Habit schedules and targets.** Weekdays and a weekly target per habit, editable from the card; off days keep the streak alive.
+- **Selective promotion.** Choose exactly which courses a class promotion copies into the new semester.
+- **Automatic backups.** Pick a folder once and a dated copy is written there at most once a day, keeping the newest five.
+- **Markdown export.** Share tasks and cards as a readable document.
+- **Integrity check and crash log.** System Health can verify the database and orphans, and shows the local crash log.
+- **High contrast theme.** Stronger ink and edges on top of either theme.
+- **Auto cloze.** Build a cloze card from a sentence by choosing the word to hide.
+- **Spread exam plans.** Review days are distributed evenly to the exam, with no duplicate plan on a second tap.
+- **Simulation trend.** A small bar chart of the last runs on the result screen.
+- **Time blocking.** An hour grid on the day screen: long-press a task chip and drop it on another hour, with undo.
+
+### Improvements
+
+- **Schema 17** adds the full text index, the journal, semester archiving and habit schedules, with a migration from every older version.
+
 ## v6.1.0
 
 The learning and planning release: typed answer cards, a cumulative GPA, a needed-grade projection, merging duplicates and a command palette.

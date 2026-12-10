@@ -96,8 +96,13 @@ void main() {
     expect(find.byType(DayTasksScreen), findsOneWidget);
     expect(find.text('Due tomorrow'), findsNothing);
 
+    // The hour timeline repeats the title as a draggable chip, so the row
+    // finder is scoped to the list tile.
     final rows = find.descendant(
-      of: find.byType(DayTasksScreen),
+      of: find.descendant(
+        of: find.byType(DayTasksScreen),
+        matching: find.byType(ListTile),
+      ),
       matching: find.text('Due today'),
     );
     expect(rows, findsOneWidget);

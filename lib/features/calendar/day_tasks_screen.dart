@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/components/bulk_action_bar.dart';
 import '../../core/components/bulk_actions.dart';
 import '../../core/components/empty_state.dart';
+import '../../core/components/undo_snackbar.dart';
 import '../../data/models.dart';
+import 'day_timeline.dart';
 import '../../data/providers.dart';
 import '../../core/date_util.dart';
 import '../../l10n/app_localizations.dart';
@@ -44,6 +46,38 @@ class _DayTasksScreenState extends ConsumerState<DayTasksScreen> {
     final picked = _picked;
     setState(_selection.clear);
     await BulkActions.softDelete(context, ref, picked);
+  }
+
+  /// Drops a task on an hour of the timeline: same day, new time, with undo.
+  Future<void> _moveToHour(Task task, int hour) async {
+    final old = task.deadline;
+    if (old == null) return;
+    final moment = DateTime.fromMillisecondsSinceEpoch(old);
+    final next = DateTime(
+      moment.year,
+      moment.month,
+      moment.day,
+      hour,
+      moment.minute,
+    );
+    final repo = ref.read(taskRepositoryProvider);
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
+    await repo.updateTask(task.copyWith(
+      deadline: Value(next.millisecondsSinceEpoch),
+      updatedAt: DateTime.now().millisecondsSinceEpoch,
+    ));
+    if (!mounted) return;
+    UndoSnackbar.show(
+      context,
+      l10n.taskRescheduled(DateUtil.formatTime(next, locale)),
+      () async {
+        await repo.updateTask(task.copyWith(
+          deadline: Value(old),
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
+        ));
+      },
+    );
   }
 
   @override
@@ -89,7 +123,18 @@ class _DayTasksScreenState extends ConsumerState<DayTasksScreen> {
               icon: Icons.calendar_month,
             );
           }
-          return ListView.builder(
+          // The hour grid on top, the list below: a task can be dragged to
+          // another hour, or handled from the list as before.
+          return Column(
+            children: [
+              DayTimeline(
+                date: widget.date,
+                tasks: tasks,
+                onMove: _moveToHour,
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: ListView.builder(
             itemCount: tasks.length,
             itemBuilder: (context, index) {
               final task = tasks[index];
@@ -139,6 +184,9 @@ class _DayTasksScreenState extends ConsumerState<DayTasksScreen> {
                 onLongPress: () => _toggleSelection(task.id),
               );
             },
+                ),
+              ),
+            ],
           );
         },
       ),
