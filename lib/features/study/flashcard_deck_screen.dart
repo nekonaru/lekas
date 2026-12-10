@@ -128,13 +128,14 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final cards = await ref.read(flashcardRepositoryProvider).cardsOf(widget.spaceId);
     final buffer = StringBuffer('\uFEFF');
-    buffer.write(csvRow(const ['front', 'back', 'kind', 'options']));
+    buffer.write(csvRow(const ['front', 'back', 'kind', 'options', 'tags']));
     for (final card in cards) {
       buffer.write(csvRow([
         card.front,
         card.back,
         card.kind,
         card.options ?? '',
+        card.tags ?? '',
       ]));
     }
     try {
@@ -191,7 +192,8 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
     }
     final kindCol = header.indexOf('kind');
     final optionsCol = header.indexOf('options');
-    final pairs = <(String, String, String, String?)>[];
+    final tagsCol = header.indexOf('tags');
+    final pairs = <(String, String, String, String?, String?)>[];
     for (final row in rows.skip(1)) {
       final front = frontCol < row.length ? row[frontCol].trim() : '';
       final back = backCol < row.length ? row[backCol].trim() : '';
@@ -203,11 +205,15 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
       final rawOptions = optionsCol >= 0 && optionsCol < row.length
           ? row[optionsCol].trim()
           : '';
+      final rawTags = tagsCol >= 0 && tagsCol < row.length
+          ? row[tagsCol].trim()
+          : '';
       pairs.add((
         front.length > 500 ? front.substring(0, 500) : front,
         back.length > 500 ? back.substring(0, 500) : back,
         kind,
         kind == 'choice' && rawOptions.isNotEmpty ? rawOptions : null,
+        rawTags.isEmpty ? null : rawTags,
       ));
     }
     if (pairs.isEmpty) {
@@ -255,13 +261,14 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
     );
     if (confirmed != true || !mounted) return;
     final repo = ref.read(flashcardRepositoryProvider);
-    for (final (front, back, kind, options) in limited) {
+    for (final (front, back, kind, options, tags) in limited) {
       await repo.addCard(
         front: front,
         back: back,
         spaceId: widget.spaceId,
         kind: kind,
         options: options,
+        tags: tags,
       );
     }
     if (!mounted) return;
