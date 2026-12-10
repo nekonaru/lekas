@@ -8,6 +8,7 @@ import '../../data/providers.dart';
 import '../../data/models.dart';
 import '../../core/components/undo_snackbar.dart';
 import '../../core/date_util.dart';
+import '../../domain/layout.dart';
 import '../../l10n/app_localizations.dart';
 import '../spaces/space_detail_screen.dart';
 import '../tasks/task_detail_screen.dart';
@@ -94,6 +95,52 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 taskCountByDay[key] = (taskCountByDay[key] ?? 0) + 1;
               }
 
+              final wide = usesNavigationRail(
+                MediaQuery.sizeOf(context).width,
+              );
+              final agenda = StreamBuilder<List<Space>>(
+                stream: spaceRepo.watchSpaces(includeArchived: true),
+                builder: (context, spaceSnapshot) {
+                  final spaces = spaceSnapshot.data ?? const <Space>[];
+                  return _AgendaPreview(
+                    date: _selectedDate,
+                    tasks: dayTasks,
+                    classes: dayClasses,
+                    spaces: spaces,
+                        height: wide ? double.infinity : 190,
+                    onOpenAll: dayTasks.isEmpty
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    DayTasksScreen(date: _selectedDate),
+                              ),
+                            );
+                          },
+                    onToggleDone: (task) => _toggleTask(task),
+                    onMoveTask: (id, date) => _moveTaskToDay(id, date),
+                    onOpenTask: (task) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              TaskDetailScreen(taskId: task.id),
+                        ),
+                      );
+                    },
+                    onOpenCourse: (space) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => SpaceDetailScreen(spaceId: space.id),
+                        ),
+                      );
+                    },
+                  );
+                },
+              );
               return Column(
                 children: [
                   Padding(
@@ -151,138 +198,111 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     ),
                   ),
                   Expanded(
-                    child: GridView.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 7,
-                        childAspectRatio: 1.2,
-                      ),
-                      itemCount: 42,
-                      itemBuilder: (context, index) {
-                        if (index < firstWeekday - 1 ||
-                            index >= firstWeekday - 1 + daysInMonth) {
-                          return const SizedBox.shrink();
-                        }
-                        final day = index - (firstWeekday - 1) + 1;
-                        final date =
-                            DateTime(_focusedMonth.year, _focusedMonth.month, day);
-                        final isToday = DateUtil.isSameDay(date, today);
-                        final isSelected =
-                            DateUtil.isSameDay(date, _selectedDate);
-                        final dayTaskCount =
-                            taskCountByDay[date.millisecondsSinceEpoch] ?? 0;
-                        final hasClass = classWeekdays.contains(date.weekday);
-                        final scheme = Theme.of(context).colorScheme;
-                        return DragTarget<String>(
-                          onAcceptWithDetails: (details) =>
-                              _moveTaskToDay(details.data, date),
-                          builder: (context, candidate, rejected) => InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () => setState(() => _selectedDate = date),
-                          child: Container(
-                            key: ValueKey('day-${date.toIso8601String()}'),
-                            margin: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: isToday
-                                  ? scheme.primaryContainer.withValues(alpha: 0.7)
-                                  : null,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: GridView.builder(
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 7,
+                            childAspectRatio: 1.2,
+                          ),
+                          itemCount: 42,
+                          itemBuilder: (context, index) {
+                            if (index < firstWeekday - 1 ||
+                                index >= firstWeekday - 1 + daysInMonth) {
+                              return const SizedBox.shrink();
+                            }
+                            final day = index - (firstWeekday - 1) + 1;
+                            final date =
+                                DateTime(_focusedMonth.year, _focusedMonth.month, day);
+                            final isToday = DateUtil.isSameDay(date, today);
+                            final isSelected =
+                                DateUtil.isSameDay(date, _selectedDate);
+                            final dayTaskCount =
+                                taskCountByDay[date.millisecondsSinceEpoch] ?? 0;
+                            final hasClass = classWeekdays.contains(date.weekday);
+                            final scheme = Theme.of(context).colorScheme;
+                            return DragTarget<String>(
+                              onAcceptWithDetails: (details) =>
+                                  _moveTaskToDay(details.data, date),
+                              builder: (context, candidate, rejected) => InkWell(
                               borderRadius: BorderRadius.circular(12),
-                              border: isSelected
-                                  ? Border.all(
-                                      color: scheme.primary,
-                                      width: 1.6,
-                                    )
-                                  : null,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  '$day',
-                                  style: TextStyle(
-                                    fontWeight: isToday
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                                    color: isSelected
-                                        ? scheme.primary
-                                        : null,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (dayTaskCount > 0)
-                                      Container(
-                                        width: 6,
-                                        height: 6,
-                                        margin: const EdgeInsets.only(right: 2),
-                                        decoration: BoxDecoration(
+                              onTap: () => setState(() => _selectedDate = date),
+                              child: Container(
+                                key: ValueKey('day-${date.toIso8601String()}'),
+                                margin: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: isToday
+                                      ? scheme.primaryContainer.withValues(alpha: 0.7)
+                                      : null,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: isSelected
+                                      ? Border.all(
                                           color: scheme.primary,
-                                          shape: BoxShape.circle,
-                                        ),
+                                          width: 1.6,
+                                        )
+                                      : null,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      '$day',
+                                      style: TextStyle(
+                                        fontWeight: isToday
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                        color: isSelected
+                                            ? scheme.primary
+                                            : null,
                                       ),
-                                    if (hasClass)
-                                      Container(
-                                        width: 6,
-                                        height: 6,
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFEC4899),
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (dayTaskCount > 0)
+                                          Container(
+                                            width: 6,
+                                            height: 6,
+                                            margin: const EdgeInsets.only(right: 2),
+                                            decoration: BoxDecoration(
+                                              color: scheme.primary,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                        if (hasClass)
+                                          Container(
+                                            width: 6,
+                                            height: 6,
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFEC4899),
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                        if (wide) ...[
+                          const VerticalDivider(width: 1),
+                          SizedBox(
+                            width: 400,
+                            height: double.infinity,
+                            child: agenda,
                           ),
-                          ),
-                        );
-                      },
+                        ],
+                      ],
                     ),
                   ),
-                  StreamBuilder<List<Space>>(
-                    stream: spaceRepo.watchSpaces(includeArchived: true),
-                    builder: (context, spaceSnapshot) {
-                      final spaces = spaceSnapshot.data ?? const <Space>[];
-                      return _AgendaPreview(
-                        date: _selectedDate,
-                        tasks: dayTasks,
-                        classes: dayClasses,
-                        spaces: spaces,
-                        onOpenAll: dayTasks.isEmpty
-                            ? null
-                            : () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        DayTasksScreen(date: _selectedDate),
-                                  ),
-                                );
-                              },
-                        onToggleDone: (task) => _toggleTask(task),
-                        onMoveTask: (id, date) => _moveTaskToDay(id, date),
-                        onOpenTask: (task) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  TaskDetailScreen(taskId: task.id),
-                            ),
-                          );
-                        },
-                        onOpenCourse: (space) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) => SpaceDetailScreen(spaceId: space.id),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
+                  if (!wide) agenda,
                 ],
               );
             },
@@ -378,7 +398,11 @@ class _AgendaPreview extends StatelessWidget {
     required this.onMoveTask,
     required this.onOpenTask,
     required this.onOpenCourse,
+    this.height = 190,
   });
+
+  /// Fixed height under the grid, or `double.infinity` in the side pane.
+  final double height;
 
   final DateTime date;
   final List<Task> tasks;
@@ -424,7 +448,7 @@ class _AgendaPreview extends StatelessWidget {
         child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 190,
+          height: height,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.3.0
+
+Rilis terfokus: deck berpindah antar ponsel sebagai satu dokumen, dan kalender memakai lebar tablet.
+
+### Fitur baru
+
+- **Berbagi deck.** Ekspor satu deck sebagai dokumen JSON (isi kartu, tipe, opsi, dan tag) lalu impor ke deck mana pun.
+- **Kalender dua panel.** Di tablet dan jendela lebar, grid bulan dan agenda hari berdampingan, bukan bertumpuk.
+
 ## v6.2.0
 
 Rilis perencanaan dan kesejahteraan: pencarian teks penuh, jurnal dengan pengingat tidur, arsip semester, jadwal kebiasaan, promosi selektif, cadangan otomatis, ekspor Markdown, log integritas dan crash, kontras tinggi, cloze otomatis, rencana ujian tersebar, dan time blocking.

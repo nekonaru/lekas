@@ -3329,4 +3329,21 @@ class AppLocalizationsId extends AppLocalizations {
   String cardStats(int days, int lapses) {
     return 'interval ${days}h, $lapses lupa';
   }
+
+  @override
+  String get moreActions => 'Aksi lain';
+
+  @override
+  String get deckExport => 'Ekspor deck';
+
+  @override
+  String get deckImport => 'Impor deck';
+
+  @override
+  String deckImported(int count) {
+    return '$count kartu ditambahkan';
+  }
+
+  @override
+  String get deckImportInvalid => 'File itu bukan deck Lekas';
 }

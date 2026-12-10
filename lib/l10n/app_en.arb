@@ -1116,5 +1116,11 @@
   "scoresImported": "{count} scores imported",
   "@scoresImported": { "placeholders": { "count": { "type": "int" } } },
   "cardStats": "interval {days}d, {lapses} lapses",
-  "@cardStats": { "placeholders": { "days": { "type": "int" }, "lapses": { "type": "int" } } }
+  "@cardStats": { "placeholders": { "days": { "type": "int" }, "lapses": { "type": "int" } } },
+  "moreActions": "More actions",
+  "deckExport": "Export deck",
+  "deckImport": "Import deck",
+  "deckImported": "{count} cards added",
+  "@deckImported": { "placeholders": { "count": { "type": "int" } } },
+  "deckImportInvalid": "That file is not a Lekas deck"
 }

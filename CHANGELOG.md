@@ -2,6 +2,15 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.3.0
+
+A focused release: decks travel between phones as one document, and the calendar uses the width of a tablet.
+
+### New features
+
+- **Deck sharing.** Export a whole deck as a JSON document (card content, types, options and tags) and import it into any deck.
+- **Two-pane calendar.** On tablets and wide windows the month grid and the day agenda sit side by side instead of stacked.
+
 ## v6.2.0
 
 The planning and wellbeing release: full text search, a journal with a wind-down reminder, archived semesters, habit schedules, selective promotion, automatic backups, Markdown export, integrity and crash logs, high contrast, auto cloze, spread exam plans and time blocking.

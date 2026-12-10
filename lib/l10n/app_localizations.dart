@@ -6031,6 +6031,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'interval {days}h, {lapses} lupa'**
   String cardStats(int days, int lapses);
+
+  /// No description provided for @moreActions.
+  ///
+  /// In id, this message translates to:
+  /// **'Aksi lain'**
+  String get moreActions;
+
+  /// No description provided for @deckExport.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor deck'**
+  String get deckExport;
+
+  /// No description provided for @deckImport.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor deck'**
+  String get deckImport;
+
+  /// No description provided for @deckImported.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kartu ditambahkan'**
+  String deckImported(int count);
+
+  /// No description provided for @deckImportInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'File itu bukan deck Lekas'**
+  String get deckImportInvalid;
 }
 
 class _AppLocalizationsDelegate

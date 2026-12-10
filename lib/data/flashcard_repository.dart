@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import '../domain/card_types.dart' show kCardKinds;
 import '../domain/sm2.dart';
 import 'database.dart';
 
@@ -247,6 +249,60 @@ class FlashcardRepository {
           ..where(db.flashCards.deletedAt.isNull()))
         .getSingle();
     return (total: row.read(count) ?? 0, due: row.read(due) ?? 0);
+  }
+
+  /// The deck as a portable JSON document: card content, kind, options and
+  /// tags. Images stay behind because they are local files.
+  Future<String> exportDeck(String? spaceId) async {
+    final cards = await cardsOf(spaceId);
+    return jsonEncode({
+      'kind': 'lekas-deck',
+      'version': 1,
+      'cards': [
+        for (final card in cards)
+          {
+            'front': card.front,
+            'back': card.back,
+            'kind': card.kind,
+            'options': card.options,
+            'tags': card.tags,
+          },
+      ],
+    });
+  }
+
+  /// Imports cards from [exportDeck]'s document into a deck. Returns how
+  /// many were added; throws [FormatException] when the file is not a deck.
+  Future<int> importDeck(String content, {String? spaceId}) async {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(content);
+    } on FormatException {
+      throw const FormatException('Not a Lekas deck');
+    }
+    if (decoded is! Map ||
+        decoded['kind'] != 'lekas-deck' ||
+        decoded['cards'] is! List) {
+      throw const FormatException('Not a Lekas deck');
+    }
+    var added = 0;
+    for (final row in (decoded['cards'] as List).take(1000)) {
+      if (row is! Map) continue;
+      final front = (row['front'] as String?)?.trim() ?? '';
+      final back = (row['back'] as String?)?.trim() ?? '';
+      if (front.isEmpty || back.isEmpty) continue;
+      final rawKind = (row['kind'] as String?) ?? 'qa';
+      await addCard(
+        front: front,
+        back: back,
+        spaceId: spaceId,
+        kind: kCardKinds.contains(rawKind) ? rawKind : 'qa',
+        options: row['options'] as String?,
+        tags: row['tags'] as String?,
+      );
+      added += 1;
+    }
+    return added;
   }
 
   /// Saves one finished simulation so scores can be compared over time.

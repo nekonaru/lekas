@@ -1116,5 +1116,11 @@
   "scoresImported": "{count} nilai diimpor",
   "@scoresImported": { "placeholders": { "count": { "type": "int" } } },
   "cardStats": "interval {days}h, {lapses} lupa",
-  "@cardStats": { "placeholders": { "days": { "type": "int" }, "lapses": { "type": "int" } } }
+  "@cardStats": { "placeholders": { "days": { "type": "int" }, "lapses": { "type": "int" } } },
+  "moreActions": "Aksi lain",
+  "deckExport": "Ekspor deck",
+  "deckImport": "Impor deck",
+  "deckImported": "{count} kartu ditambahkan",
+  "@deckImported": { "placeholders": { "count": { "type": "int" } } },
+  "deckImportInvalid": "File itu bukan deck Lekas"
 }

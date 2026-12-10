@@ -123,6 +123,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 |-------|-----------|
 | **Kartu Belajar** | Deck umum plus satu deck per mata pelajaran dengan pengulangan berjeda (SM-2); ketuk untuk membalik, nilai Lupa, Sulit, atau Mudah, jumlah jatuh tempo terlihat per deck, ekspor/impor CSV per deck, pengingat ulasan harian opsional, serta kartu tanya-jawab, isian, pilihan ganda, urutan, dan pasangan |
 | **Cloze otomatis** | Ubah satu kalimat menjadi kartu isian dengan memilih kata yang disembunyikan, tanpa menulis blank-nya manual |
+| **Berbagi deck** | Ekspor satu deck sebagai dokumen JSON berisi isi kartu, tipe, opsi, dan tag, lalu impor ke deck mana pun |
 | **Kartu jawaban ketik** | Tipe kartu tempat kamu mengetik jawaban; huruf besar, spasi berlebih, dan titik akhir dimaafkan sebelum jawaban yang diharapkan ditampilkan |
 | **Tag dan filter kartu** | Beri tag kartu dengan label dipisah koma dan saring deck berdasarkan semua, jatuh tempo, sering lupa, belum dikuasai, siap diuji, atau tag tertentu |
 | **Kartu bergambar** | Lampirkan gambar lokal yang disalin ke penyimpanan aplikasi; gambar muncul di atas kartu saat ulasan dan ikut bersama cadangan |

@@ -278,6 +278,49 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
     );
   }
 
+  /// Shares the whole deck as a JSON document another Lekas can import.
+  Future<void> _exportDeck() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final content =
+          await ref.read(flashcardRepositoryProvider).exportDeck(widget.spaceId);
+      final file = File(
+        '${(await getApplicationDocumentsDirectory()).path}/lekas-deck.json',
+      );
+      await file.writeAsString(content, encoding: utf8);
+      await Share.shareXFiles([XFile(file.path)], subject: l10n.deckExport);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.csvExportFailed)));
+    }
+  }
+
+  /// Reads a deck document into this deck, keeping tags and card types.
+  Future<void> _importDeck() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+      withData: true,
+    );
+    final bytes = result?.files.singleOrNull?.bytes;
+    if (bytes == null) return;
+    try {
+      final added = await ref.read(flashcardRepositoryProvider).importDeck(
+            utf8.decode(bytes),
+            spaceId: widget.spaceId,
+          );
+      if (!mounted) return;
+      setState(_reload);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.deckImported(added))));
+    } on FormatException {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.deckImportInvalid)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.importFailed)));
+    }
+  }
+
   Future<void> _review() async {
     final title = await _title;
     if (!mounted) return;
@@ -304,15 +347,40 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
         appBar: AppBar(
           title: Text(titleSnapshot.data ?? l10n.flashcardsTitle),
           actions: [
-            IconButton(
-              tooltip: l10n.flashcardsExport,
-              icon: const Icon(Icons.ios_share_outlined),
-              onPressed: _exportCsv,
-            ),
-            IconButton(
-              tooltip: l10n.flashcardsImport,
-              icon: const Icon(Icons.file_download_outlined),
-              onPressed: _importCsv,
+            // Four transfer actions share one menu: four app bar icons
+            // would not fit a 360dp phone with the deck title.
+            PopupMenuButton<String>(
+              tooltip: l10n.moreActions,
+              onSelected: (value) {
+                switch (value) {
+                  case 'export_csv':
+                    _exportCsv();
+                  case 'import_csv':
+                    _importCsv();
+                  case 'export_deck':
+                    _exportDeck();
+                  case 'import_deck':
+                    _importDeck();
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'export_csv',
+                  child: Text(l10n.flashcardsExport),
+                ),
+                PopupMenuItem(
+                  value: 'import_csv',
+                  child: Text(l10n.flashcardsImport),
+                ),
+                PopupMenuItem(
+                  value: 'export_deck',
+                  child: Text(l10n.deckExport),
+                ),
+                PopupMenuItem(
+                  value: 'import_deck',
+                  child: Text(l10n.deckImport),
+                ),
+              ],
             ),
           ],
         ),

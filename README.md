@@ -123,6 +123,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 |---------|-------------|
 | **Flashcards** | A general deck plus one deck per subject with spaced repetition (SM-2); tap to flip, grade Again, Hard or Easy, due counts visible per deck, per-deck CSV share and import, an optional daily review reminder, and question-answer, cloze, multiple-choice, ordering and matching-pair cards |
 | **Auto cloze** | Turn a sentence into a cloze card by choosing the word to hide, instead of writing the blank by hand |
+| **Deck sharing** | Export a whole deck as a JSON document with card content, types, options and tags, and import it into any deck |
 | **Typed answer cards** | A card type where you type the answer; case, extra spaces and a trailing period are forgiven before the expected answer is shown |
 | **Card tags and filters** | Tag a card with comma separated labels and filter a deck by all, due, often forgotten, not mastered, ready to test or a chosen tag |
 | **Image cards** | Attach a local image copied into app storage; it shows above the card during review and travels with a backup |

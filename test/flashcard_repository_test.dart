@@ -89,6 +89,40 @@ void main() {
     expect((await repo.totals()).total, 0);
   });
 
+  test('a deck round trips through its JSON document', () async {
+    final (_, repo, spaceId) = await seeded();
+    await repo.addCard(
+      front: 'F1',
+      back: 'B1',
+      spaceId: spaceId,
+      kind: 'choice',
+      options: 'a;b',
+      tags: 'uts',
+    );
+    await repo.addCard(front: 'F2', back: 'B2', spaceId: spaceId);
+
+    final json = await repo.exportDeck(spaceId);
+    final added = await repo.importDeck(json, spaceId: spaceId);
+
+    expect(added, 2);
+    final cards = await repo.cardsOf(spaceId);
+    expect(cards, hasLength(4));
+    final imported = cards.where((card) => card.front == 'F1').toList();
+    expect(imported, hasLength(2));
+    expect(imported.last.kind, 'choice');
+    expect(imported.last.options, 'a;b');
+    expect(imported.last.tags, 'uts');
+  });
+
+  test('a foreign file is not a deck', () async {
+    final (_, repo, _) = await seeded();
+    expect(() => repo.importDeck('not json'), throwsFormatException);
+    expect(
+      () => repo.importDeck('{"kind":"other","cards":[]}'),
+      throwsFormatException,
+    );
+  });
+
   test('a review appends to the log in the same transaction', () async {
     final (_, repo, spaceId) = await seeded();
     final card = await repo.addCard(front: 'a', back: 'b', spaceId: spaceId);

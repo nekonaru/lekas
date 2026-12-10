@@ -3325,4 +3325,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String cardStats(int days, int lapses) {
     return 'interval ${days}d, $lapses lapses';
   }
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get deckExport => 'Export deck';
+
+  @override
+  String get deckImport => 'Import deck';
+
+  @override
+  String deckImported(int count) {
+    return '$count cards added';
+  }
+
+  @override
+  String get deckImportInvalid => 'That file is not a Lekas deck';
 }

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lekas/data/database.dart';
 import 'package:lekas/data/providers.dart';
 import 'package:lekas/domain/layout.dart';
+import 'package:lekas/features/calendar/calendar_screen.dart';
 import 'package:lekas/features/home/home_shell.dart';
 import 'package:lekas/features/settings/settings_screen.dart';
 import 'package:lekas/l10n/app_localizations.dart';
@@ -91,6 +92,52 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
 
+    await disposeTree(tester);
+  });
+
+  testWidgets('the calendar puts the agenda beside the grid when wide',
+      (tester) async {
+    useTabletSurface(tester);
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const CalendarScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    // The wide branch is the only one with a divider and a side agenda.
+    expect(find.byType(VerticalDivider), findsOneWidget);
+    expect(find.byType(GridView), findsOneWidget);
+    await disposeTree(tester);
+  });
+
+  testWidgets('the calendar stacks on a phone', (tester) async {
+    usePhoneSurface(tester);
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const CalendarScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.byType(VerticalDivider), findsNothing);
+    expect(find.byType(GridView), findsOneWidget);
     await disposeTree(tester);
   });
 
