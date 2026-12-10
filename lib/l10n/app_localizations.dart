@@ -5977,6 +5977,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Sandi salah, atau file rusak'**
   String get wrongPassword;
+
+  /// No description provided for @whatsNewSearch.
+  ///
+  /// In id, this message translates to:
+  /// **'Pencarian menemukan kata di catatan, cepat walau ada ribuan tugas.'**
+  String get whatsNewSearch;
+
+  /// No description provided for @whatsNewJournal.
+  ///
+  /// In id, this message translates to:
+  /// **'Jurnal harian dengan mood, catatan, dan pengingat bersiap tidur opsional.'**
+  String get whatsNewJournal;
+
+  /// No description provided for @whatsNewArchive.
+  ///
+  /// In id, this message translates to:
+  /// **'Arsipkan semester tanpa menghapusnya, dan pulihkan kapan saja.'**
+  String get whatsNewArchive;
+
+  /// No description provided for @whatsNewHabitSchedule.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebiasaan bisa berjalan di hari tertentu dengan target mingguan.'**
+  String get whatsNewHabitSchedule;
+
+  /// No description provided for @whatsNewSecureBackup.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangan terlindungi sandi dan salinan otomatis setiap hari.'**
+  String get whatsNewSecureBackup;
+
+  /// No description provided for @whatsNewPolish.
+  ///
+  /// In id, this message translates to:
+  /// **'Time blocking di grid hari, rencana ujian tersebar, dan tren simulasi.'**
+  String get whatsNewPolish;
 }
 
 class _AppLocalizationsDelegate

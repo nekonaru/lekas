@@ -3292,4 +3292,28 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get wrongPassword => 'Sandi salah, atau file rusak';
+
+  @override
+  String get whatsNewSearch =>
+      'Pencarian menemukan kata di catatan, cepat walau ada ribuan tugas.';
+
+  @override
+  String get whatsNewJournal =>
+      'Jurnal harian dengan mood, catatan, dan pengingat bersiap tidur opsional.';
+
+  @override
+  String get whatsNewArchive =>
+      'Arsipkan semester tanpa menghapusnya, dan pulihkan kapan saja.';
+
+  @override
+  String get whatsNewHabitSchedule =>
+      'Kebiasaan bisa berjalan di hari tertentu dengan target mingguan.';
+
+  @override
+  String get whatsNewSecureBackup =>
+      'Cadangan terlindungi sandi dan salinan otomatis setiap hari.';
+
+  @override
+  String get whatsNewPolish =>
+      'Time blocking di grid hari, rencana ujian tersebar, dan tren simulasi.';
 }

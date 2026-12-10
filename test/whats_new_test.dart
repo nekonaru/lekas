@@ -40,7 +40,15 @@ void main() {
       expect(find.text(line), findsOneWidget);
     }
 
-    await tester.tap(find.text(l10n.whatsNewContinue));
+    // The list grows with each release, so the button may start below the
+    // 600px test window and outside the built slice.
+    final button = find.text(l10n.whatsNewContinue);
+    await tester.scrollUntilVisible(
+      button,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(button);
     await tester.pumpAndSettle();
     expect(find.byType(WhatsNewScreen), findsNothing);
   });

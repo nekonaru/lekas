@@ -3288,4 +3288,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wrongPassword => 'Wrong password, or the file is damaged';
+
+  @override
+  String get whatsNewSearch =>
+      'Search finds words in notes, fast even with thousands of tasks.';
+
+  @override
+  String get whatsNewJournal =>
+      'A daily journal with a mood, a note and an optional wind-down reminder.';
+
+  @override
+  String get whatsNewArchive =>
+      'Archive a semester without deleting it, and bring it back later.';
+
+  @override
+  String get whatsNewHabitSchedule =>
+      'Habits can run on chosen weekdays with a weekly target.';
+
+  @override
+  String get whatsNewSecureBackup =>
+      'Password protected backups and a daily automatic copy.';
+
+  @override
+  String get whatsNewPolish =>
+      'Time blocking on the day grid, spread exam plans and a simulation trend.';
 }

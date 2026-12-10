@@ -10,13 +10,15 @@ import '../../l10n/app_localizations.dart';
 class WhatsNewScreen extends StatelessWidget {
   const WhatsNewScreen({super.key});
 
-  /// The highlights of the current release, in display order.
+  /// The highlights of the current release, in display order. Updated with
+  /// every release; a fresh install never sees the screen.
   static List<String> highlights(AppLocalizations l10n) => [
-        l10n.whatsNewResponsive,
-        l10n.whatsNewRestore,
-        l10n.whatsNewOngoingTimer,
-        l10n.whatsNewDeviceUnlock,
-        l10n.whatsNewShortcuts,
+        l10n.whatsNewSearch,
+        l10n.whatsNewJournal,
+        l10n.whatsNewArchive,
+        l10n.whatsNewHabitSchedule,
+        l10n.whatsNewSecureBackup,
+        l10n.whatsNewPolish,
       ];
 
   @override

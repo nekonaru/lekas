@@ -1105,5 +1105,11 @@
   "encryptedPasswordLabel": "Sandi",
   "encryptedPasswordConfirm": "Ulangi sandi",
   "passwordMismatch": "Sandi tidak sama",
-  "wrongPassword": "Sandi salah, atau file rusak"
+  "wrongPassword": "Sandi salah, atau file rusak",
+  "whatsNewSearch": "Pencarian menemukan kata di catatan, cepat walau ada ribuan tugas.",
+  "whatsNewJournal": "Jurnal harian dengan mood, catatan, dan pengingat bersiap tidur opsional.",
+  "whatsNewArchive": "Arsipkan semester tanpa menghapusnya, dan pulihkan kapan saja.",
+  "whatsNewHabitSchedule": "Kebiasaan bisa berjalan di hari tertentu dengan target mingguan.",
+  "whatsNewSecureBackup": "Cadangan terlindungi sandi dan salinan otomatis setiap hari.",
+  "whatsNewPolish": "Time blocking di grid hari, rencana ujian tersebar, dan tren simulasi."
 }

@@ -1105,5 +1105,11 @@
   "encryptedPasswordLabel": "Password",
   "encryptedPasswordConfirm": "Repeat the password",
   "passwordMismatch": "The passwords do not match",
-  "wrongPassword": "Wrong password, or the file is damaged"
+  "wrongPassword": "Wrong password, or the file is damaged",
+  "whatsNewSearch": "Search finds words in notes, fast even with thousands of tasks.",
+  "whatsNewJournal": "A daily journal with a mood, a note and an optional wind-down reminder.",
+  "whatsNewArchive": "Archive a semester without deleting it, and bring it back later.",
+  "whatsNewHabitSchedule": "Habits can run on chosen weekdays with a weekly target.",
+  "whatsNewSecureBackup": "Password protected backups and a daily automatic copy.",
+  "whatsNewPolish": "Time blocking on the day grid, spread exam plans and a simulation trend."
 }
