@@ -28,7 +28,7 @@ List<FocusLogDay> groupFocusSessions(
   // the user had fewer than [days] active days.
   final window = {
     for (var i = 0; i < days; i++)
-      dayKeyOf(today.subtract(Duration(days: i))),
+      dayKeyOf(DateTime(today.year, today.month, today.day - i)),
   };
   final byDay = <String, List<FocusSession>>{};
   for (final session in sessions) {

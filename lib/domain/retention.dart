@@ -33,13 +33,15 @@ List<int> reviewsByDay(
   required DateTime endDay,
   int days = 14,
 }) {
-  final start = DateTime(endDay.year, endDay.month, endDay.day)
-      .subtract(Duration(days: days - 1));
+  final start = DateTime(endDay.year, endDay.month, endDay.day - (days - 1));
   final counts = List<int>.filled(days, 0);
   for (final ms in reviewedAtMs) {
     final moment = DateTime.fromMillisecondsSinceEpoch(ms);
-    final day = DateTime(moment.year, moment.month, moment.day);
-    final index = day.difference(start).inDays;
+    // UTC midnights for the index: a local date difference can be 23 or 25
+    // hours across a DST change and floor to the wrong day.
+    final index = DateTime.utc(moment.year, moment.month, moment.day)
+        .difference(DateTime.utc(start.year, start.month, start.day))
+        .inDays;
     if (index >= 0 && index < days) counts[index] += 1;
   }
   return counts;

@@ -18,9 +18,14 @@ class _KontakKelasScreenState extends ConsumerState<KontakKelasScreen> {
   /// Contact fields live in space meta so they survive app restarts.
   final Map<String, String> _contact = {};
 
+  /// The course row, read once: saving a contact only touches meta, so the
+  /// row cannot go stale while the screen is open.
+  late final Future<Space> _space;
+
   @override
   void initState() {
     super.initState();
+    _space = ref.read(spaceRepositoryProvider).getSpace(widget.spaceId);
     _loadContact();
   }
 
@@ -111,10 +116,9 @@ class _KontakKelasScreenState extends ConsumerState<KontakKelasScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final repo = ref.watch(spaceRepositoryProvider);
 
     return FutureBuilder<Space>(
-      future: repo.getSpace(widget.spaceId),
+      future: _space,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());

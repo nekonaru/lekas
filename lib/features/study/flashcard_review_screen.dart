@@ -98,7 +98,15 @@ class _FlashcardReviewScreenState
     }
     _grading = true;
     final card = _queue[_index];
-    await ref.read(flashcardRepositoryProvider).reviewCard(card, quality);
+    try {
+      await ref.read(flashcardRepositoryProvider).reviewCard(card, quality);
+    } catch (error) {
+      // A failed write must not freeze the session on a stuck guard.
+      debugPrint('review failed: $error');
+      _grading = false;
+      if (mounted) setState(() {});
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _reviewed += 1;

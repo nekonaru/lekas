@@ -17,6 +17,22 @@ class _CatatanPertemuanScreenState extends ConsumerState<CatatanPertemuanScreen>
   final _titleController = TextEditingController();
   final _bodyController = TextEditingController();
 
+  /// Held in a field so a save or delete does not restart the query with a
+  /// spinner; reloaded explicitly after each write.
+  late Future<List<ClassNote>> _notes;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  void _reload() {
+    _notes = ref.read(classNoteRepositoryProvider).getClassNotes(
+          widget.spaceId,
+        );
+  }
+
   @override
   void dispose() {
     _titleController.dispose();
@@ -47,7 +63,7 @@ class _CatatanPertemuanScreenState extends ConsumerState<CatatanPertemuanScreen>
     if (deleted != true || !mounted) return;
     await ref.read(classNoteRepositoryProvider).deleteClassNote(note.id);
     if (!mounted) return;
-    setState(() {});
+    setState(_reload);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.deleted)),
     );
@@ -91,7 +107,7 @@ class _CatatanPertemuanScreenState extends ConsumerState<CatatanPertemuanScreen>
                     if (!mounted) return;
                     _titleController.clear();
                     _bodyController.clear();
-                    if (mounted) setState(() {});
+                    if (mounted) setState(_reload);
                   },
                   child: Text(l10n.save),
                 ),
@@ -100,7 +116,7 @@ class _CatatanPertemuanScreenState extends ConsumerState<CatatanPertemuanScreen>
           ),
           Expanded(
             child: FutureBuilder<List<ClassNote>>(
-              future: repo.getClassNotes(widget.spaceId),
+              future: _notes,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());

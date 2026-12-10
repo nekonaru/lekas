@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lekas/data/database.dart';
@@ -39,6 +39,16 @@ void main() {
     expect(await repo.toggleCheck(habit.id, day), isTrue);
     final checks = await repo.allChecksOf(habit.id);
     expect(checks.where((row) => row.date == day), hasLength(1));
+  });
+
+  test('a day outside the schedule takes no check', () async {
+    final (_, repo, habit) = await seeded();
+    // Monday only. 2026-12-10 is a Thursday.
+    await repo.updateHabit(habit.copyWith(scheduleDays: const Value('1')));
+    expect(await repo.toggleCheck(habit.id, '2026-12-10'), isFalse);
+    expect(await repo.allChecksOf(habit.id), isEmpty);
+    // A scheduled day still checks.
+    expect(await repo.toggleCheck(habit.id, '2026-12-14'), isTrue);
   });
 
   test('soft-deleted habits disappear from active lists but keep history',

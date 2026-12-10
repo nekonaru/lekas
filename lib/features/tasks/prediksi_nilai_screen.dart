@@ -13,6 +13,23 @@ class PrediksiNilaiScreen extends ConsumerStatefulWidget {
 }
 
 class _PrediksiNilaiScreenState extends ConsumerState<PrediksiNilaiScreen> {
+  /// Held in a field: a future created in build restarts (and flashes the
+  /// spinner) after every delete.
+  late Future<List<GradeComponent>> _components;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  void _reload() {
+    _components =
+        ref.read(gradeComponentRepositoryProvider).getGradeComponents(
+              widget.spaceId,
+            );
+  }
+
   /// Details of one grading component with an explicit delete step
   /// (design section 7.7).
   Future<void> _showComponent(GradeComponent component) async {
@@ -42,18 +59,17 @@ class _PrediksiNilaiScreenState extends ConsumerState<PrediksiNilaiScreen> {
     await ref
         .read(gradeComponentRepositoryProvider)
         .deleteGradeComponent(widget.spaceId, component.key);
-    if (mounted) setState(() {});
+    if (mounted) setState(_reload);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final repo = ref.watch(gradeComponentRepositoryProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.gradePredictionTitle)),
       body: FutureBuilder<List<GradeComponent>>(
-        future: repo.getGradeComponents(widget.spaceId),
+        future: _components,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());

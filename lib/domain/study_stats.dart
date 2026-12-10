@@ -12,13 +12,15 @@ List<int> focusMinutesByDay(
   required DateTime endDay,
   required int days,
 }) {
-  final start = DateTime(endDay.year, endDay.month, endDay.day)
-      .subtract(Duration(days: days - 1));
+  final start = DateTime(endDay.year, endDay.month, endDay.day - (days - 1));
   final buckets = List<int>.filled(days, 0);
   for (final session in sessions) {
     final day = DateTime.fromMillisecondsSinceEpoch(session.startedAt);
-    final local = DateTime(day.year, day.month, day.day);
-    final offset = local.difference(start).inDays;
+    // UTC midnights for the offset: a local difference is not whole days
+    // across a daylight saving change.
+    final offset = DateTime.utc(day.year, day.month, day.day)
+        .difference(DateTime.utc(start.year, start.month, start.day))
+        .inDays;
     if (offset < 0 || offset >= days) continue;
     buckets[offset] += (session.durationSec / 60).floor();
   }

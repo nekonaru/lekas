@@ -117,8 +117,11 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
       final last = int.tryParse(await settings.get('last_version_check_at') ?? '0') ?? 0;
       final now = DateTime.now().millisecondsSinceEpoch;
       if (now - last < 24 * 60 * 60 * 1000) return;
-      await settings.set('last_version_check_at', '$now');
       final result = await ref.read(versionCheckerProvider).check();
+      // A failed check (no network) is not stamped: the next launch tries
+      // again instead of waiting a whole day.
+      if (result is UpdateCheckFailed) return;
+      await settings.set('last_version_check_at', '$now');
       if (!mounted) return;
       if (result is! UpdateAvailable) return;
       final l10n = AppLocalizations.of(context)!;

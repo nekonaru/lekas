@@ -23,11 +23,14 @@ DateTime? dayFromKey(String key) {
 }
 
 /// The [count]-day window ending at [end], oldest first.
+///
+/// Calendar arithmetic, not `Duration(days:)`: across a daylight saving
+/// change a 24 hour subtraction lands on the previous day at 23:00 and
+/// repeats a date.
 List<String> lastNDayKeys(int count, {required DateTime end}) {
-  final last = DateTime(end.year, end.month, end.day);
   return [
     for (var i = count - 1; i >= 0; i--)
-      dayKeyOf(last.subtract(Duration(days: i))),
+      dayKeyOf(DateTime(end.year, end.month, end.day - i)),
   ];
 }
 
@@ -48,7 +51,8 @@ int countDayStreak(Set<String> days, DateTime today) {
   var cursor = last;
   if (days.contains(dayKeyOf(cursor))) streak += 1;
   while (true) {
-    cursor = cursor.subtract(const Duration(days: 1));
+    // Calendar day, not minus 24 hours (a DST day is 23 or 25 hours).
+    cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
     if (!days.contains(dayKeyOf(cursor))) break;
     streak += 1;
     if (streak > 3650) break;
@@ -101,9 +105,14 @@ bool habitRunsOn(String? raw, DateTime day) {
 
 /// The Monday to Sunday keys of the week containing [day].
 List<String> weekKeysOf(DateTime day) {
-  final start = DateTime(day.year, day.month, day.day)
-      .subtract(Duration(days: day.weekday - DateTime.monday));
-  return [for (var i = 0; i < 7; i++) dayKeyOf(start.add(Duration(days: i)))];
+  return [
+    for (var i = 0; i < 7; i++)
+      dayKeyOf(DateTime(
+        day.year,
+        day.month,
+        day.day - (day.weekday - DateTime.monday) + i,
+      )),
+  ];
 }
 
 /// Check-ins in the week of [day], for a weekly target.

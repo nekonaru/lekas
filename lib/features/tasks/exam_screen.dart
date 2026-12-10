@@ -91,46 +91,52 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
     final now = DateTime.now();
     final repo = ref.read(taskRepositoryProvider);
     final planTitle = l10n.examPlanTask(exam.title);
-    // A second tap must not stack another plan on top of the first.
-    final alreadyPlanned = {
-      for (final task in await repo.getTasks(includeInbox: true))
-        if (task.sourceText == 'lekas:exam-plan' &&
-            task.title == planTitle &&
-            task.deadline != null)
-          task.deadline!,
-    };
     var created = 0;
-    // Evenly spread review days, more for a long runway, never on the exam
-    // day itself.
-    for (final day in studyPlanDates(now: now, deadline: deadline)) {
-      final due = DateTime(
-        day.year,
-        day.month,
-        day.day,
-        deadline.hour,
-        deadline.minute,
-      );
-      if (!due.isAfter(now)) continue;
-      if (alreadyPlanned.contains(due.millisecondsSinceEpoch)) continue;
-      final stamp = now.millisecondsSinceEpoch;
-      await repo.insertTask(Task(
-            id: const Uuid().v4(),
-            spaceId: exam.spaceId,
-            title: planTitle,
-            priority: 1,
-            status: 'todo',
-            isGroup: false,
-            pinned: false,
-            inbox: false,
-            deadline: due.millisecondsSinceEpoch,
-            sourceText: 'lekas:exam-plan',
-            createdAt: stamp,
-            updatedAt: stamp,
-          ));
-      created += 1;
+    try {
+      // A second tap must not stack another plan on top of the first.
+      final alreadyPlanned = {
+        for (final task in await repo.getTasks(includeInbox: true))
+          if (task.sourceText == 'lekas:exam-plan' &&
+              task.title == planTitle &&
+              task.deadline != null)
+            task.deadline!,
+      };
+      // Evenly spread review days, more for a long runway, never on the
+      // exam day itself.
+      for (final day in studyPlanDates(now: now, deadline: deadline)) {
+        final due = DateTime(
+          day.year,
+          day.month,
+          day.day,
+          deadline.hour,
+          deadline.minute,
+        );
+        if (!due.isAfter(now)) continue;
+        if (alreadyPlanned.contains(due.millisecondsSinceEpoch)) continue;
+        final stamp = now.millisecondsSinceEpoch;
+        await repo.insertTask(Task(
+              id: const Uuid().v4(),
+              spaceId: exam.spaceId,
+              title: planTitle,
+              priority: 1,
+              status: 'todo',
+              isGroup: false,
+              pinned: false,
+              inbox: false,
+              deadline: due.millisecondsSinceEpoch,
+              sourceText: 'lekas:exam-plan',
+              createdAt: stamp,
+              updatedAt: stamp,
+            ));
+        created += 1;
+      }
+    } finally {
+      // A failed write must never leave the button dead.
+      _planning = false;
     }
-    _planning = false;
     if (!mounted) return;
+    // The plan tasks are new rows: the coverage meter and the card refresh.
+    setState(_reload);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.examPlanCreated(created))),
     );
