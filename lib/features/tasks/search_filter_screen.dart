@@ -548,12 +548,17 @@ class _SearchFilterScreenState extends ConsumerState<SearchFilterScreen> {
             trailing: selected ? null : const Icon(Icons.chevron_right),
             onTap: selecting
                 ? () => _toggleSelection(task.id)
-                : () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => TaskDetailScreen(taskId: task.id),
-                    ),
-                  ),
+                // The detail screen can edit or finish the task; the cached
+                // query is dropped when it returns so the row is not stale.
+                : () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => TaskDetailScreen(taskId: task.id),
+                      ),
+                    );
+                    _refresh();
+                  },
             onLongPress: () => _toggleSelection(task.id),
           ),
         );

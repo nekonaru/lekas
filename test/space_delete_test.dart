@@ -78,6 +78,76 @@ void main() {
     await expectLater(spaces.getSpace('sp1'), throwsA(anything));
   });
 
+  test('the cascade keeps study data and drops course-only rows', () async {
+    final database = db();
+    addTearDown(database.close);
+    final spaces = SpaceRepository(database);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await spaces.insertSpace(Space(
+      id: 'sp2',
+      name: 'Biologi',
+      color: 0xFF10B981,
+      kind: 'course',
+      archived: false,
+      sortOrder: 0,
+      createdAt: now,
+      updatedAt: now,
+    ));
+    // Course-only data: a score and a simulation.
+    await database.into(database.scores).insert(Score(
+          id: 'sc1',
+          spaceId: 'sp2',
+          label: 'UTS',
+          value: 80,
+          takenAt: now,
+          createdAt: now,
+          updatedAt: now,
+        ));
+    await database.into(database.simulationResults).insert(SimulationResult(
+          id: 'sim1',
+          spaceId: 'sp2',
+          correct: 3,
+          total: 5,
+          createdAt: now,
+        ));
+    // Study material: a card and its review.
+    await database.into(database.flashCards).insert(FlashCard(
+          id: 'card1',
+          spaceId: 'sp2',
+          front: 'Fotosintesis?',
+          back: 'Kloroplas',
+          dueAt: now,
+          intervalDays: 0,
+          easeFactor: 2.5,
+          repetitions: 0,
+          lapses: 0,
+          kind: 'qa',
+          sortOrder: 0,
+          createdAt: now,
+          updatedAt: now,
+        ));
+    await database.into(database.cardReviews).insert(CardReview(
+          id: 'rev1',
+          cardId: 'card1',
+          spaceId: 'sp2',
+          quality: 5,
+          intervalDays: 1,
+          easeFactor: 2.6,
+          reviewedAt: now,
+        ));
+
+    await spaces.deleteSpaceCascade('sp2');
+
+    expect(await database.select(database.scores).get(), isEmpty);
+    expect(await database.select(database.simulationResults).get(), isEmpty);
+    // The card and its log survive in the general deck.
+    final card = await database.select(database.flashCards).getSingle();
+    expect(card.id, 'card1');
+    expect(card.spaceId, isNull);
+    final review = await database.select(database.cardReviews).getSingle();
+    expect(review.spaceId, isNull);
+  });
+
   testWidgets('the archive segment restores an archived space',
       (tester) async {
     final database = db();

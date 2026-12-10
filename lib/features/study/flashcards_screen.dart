@@ -194,11 +194,13 @@ class _FlashcardsScreenState extends ConsumerState<FlashcardsScreen> {
           _reminderCard(l10n),
           Expanded(
             child: StreamBuilder<List<Space>>(
-              stream: ref.watch(spaceRepositoryProvider).watchSpaces(),
+              // Archived courses keep their decks and their names; hiding
+              // them here is what made those decks show as "?".
+              stream: ref
+                  .watch(spaceRepositoryProvider)
+                  .watchSpaces(includeArchived: true),
         builder: (context, spacesSnapshot) {
-          final spaces = (spacesSnapshot.data ?? const <Space>[])
-              .where((space) => !space.archived)
-              .toList();
+          final spaces = spacesSnapshot.data ?? const <Space>[];
           final nameOf = {for (final space in spaces) space.id: space};
           return FutureBuilder<List<DeckSummary>>(
             future: _decks,

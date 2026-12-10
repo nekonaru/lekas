@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../domain/habits.dart';
 import 'database.dart';
 
 /// Habits and their daily check-offs. Deleting a habit is a soft delete;
@@ -86,6 +87,16 @@ class HabitRepository {
   /// Toggles the check for [habitId] on [date]. Tapping a rest day clears
   /// it instead of stacking a check on top.
   Future<bool> toggleCheck(String habitId, String date) async {
+    // A day outside the habit's schedule is a rest day: it takes no check.
+    final habit = await (db.select(db.habits)
+          ..where((t) => t.id.equals(habitId)))
+        .getSingleOrNull();
+    final day = dayFromKey(date);
+    if (habit != null &&
+        day != null &&
+        !habitRunsOn(habit.scheduleDays, day)) {
+      return false;
+    }
     return db.transaction(() async {
       final rows = await (db.select(db.habitChecks)
             ..where((t) => t.habitId.equals(habitId) & t.date.equals(date)))

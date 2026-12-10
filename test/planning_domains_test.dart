@@ -114,6 +114,7 @@ void main() {
       expect(rule, isNotNull);
       final dates = expandWeeklyRRule(
         rule!,
+        dtstart: DateTime(2026, 12, 1),
         start: DateTime(2026, 12, 1),
         end: DateTime(2026, 12, 14),
       );
@@ -130,6 +131,7 @@ void main() {
       expect(
         expandWeeklyRRule(
           countRule,
+          dtstart: DateTime(2026, 12, 1),
           start: DateTime(2026, 12, 1),
           end: DateTime(2026, 12, 31),
         ),
@@ -140,6 +142,7 @@ void main() {
       expect(
         expandWeeklyRRule(
           untilRule,
+          dtstart: DateTime(2026, 12, 1),
           start: DateTime(2026, 12, 1),
           end: DateTime(2026, 12, 31),
         ),

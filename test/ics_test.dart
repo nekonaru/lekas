@@ -22,6 +22,21 @@ void main() {
     expect(ics, endsWith('END:VCALENDAR\r\n'));
   });
 
+  test('a Windows line ending in a note survives the round trip', () {
+    final exported = buildIcsCalendar([
+      IcsEvent(
+        uid: 'u-crlf@lekas',
+        start: DateTime(2026, 12, 1, 9),
+        summary: 'Tugas',
+        description: 'baris satu\r\nbaris dua',
+      ),
+    ]);
+    // One escaped newline, no raw CR inside the value.
+    expect(exported, contains('baris satu\\nbaris dua'));
+    final parsed = parseIcs(exported).single;
+    expect(parsed.description, 'baris satu\nbaris dua');
+  });
+
   test('round-trip: export then parse recovers the events', () {
     final events = [
       IcsEvent(

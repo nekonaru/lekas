@@ -28,15 +28,6 @@ class WeeklyRRule {
   final int? count;
   final DateTime? until;
 
-  /// The earliest local date [start] can be moved to on a matching weekday.
-  DateTime firstMatchOnOrAfter(DateTime start) {
-    var day = DateTime(start.year, start.month, start.day);
-    for (var step = 0; step < 7; step++) {
-      if (weekdays.contains(day.weekday)) return day;
-      day = day.add(const Duration(days: 1));
-    }
-    return day;
-  }
 }
 
 /// Parses a weekly rule. Returns null when the rule is not weekly or uses
@@ -97,29 +88,41 @@ DateTime? _parseIcsDate(String raw) {
   return DateTime(year, month, day);
 }
 
-/// Every occurrence on or after [start] and before [end], capped at [max].
-/// A rule with COUNT stops after that many occurrences.
+/// Every occurrence inside [start] to [end], capped at [max].
+///
+/// The series is generated from [dtstart], as RFC 5545 requires: the week
+/// phase of INTERVAL comes from DTSTART's own week, and COUNT counts from
+/// there too, including occurrences before the requested window. Importing a
+/// series mid-term therefore keeps the right Mondays and the right count.
 List<DateTime> expandWeeklyRRule(
   WeeklyRRule rule, {
+  required DateTime dtstart,
   required DateTime start,
   required DateTime end,
   int max = 500,
 }) {
+  final firstDay = DateTime(dtstart.year, dtstart.month, dtstart.day);
+  final anchor = firstDay.subtract(
+    Duration(days: firstDay.weekday - DateTime.monday),
+  );
   final dates = <DateTime>[];
-  var week = rule.firstMatchOnOrAfter(start);
-  while (!week.isAfter(end) && dates.length < max) {
-    for (final day in rule.weekdays) {
-      final offset = (day - week.weekday + 7) % 7;
-      final moment = week.add(Duration(days: offset));
-      if (moment.isBefore(start) || moment.isAfter(end)) continue;
+  var produced = 0;
+  for (var step = 0; step < 5200; step++) {
+    final week = anchor.add(Duration(days: 7 * rule.interval * step));
+    if (week.isAfter(end)) break;
+    for (final weekday in rule.weekdays) {
+      final moment = week.add(Duration(days: weekday - DateTime.monday));
+      if (moment.isBefore(firstDay)) continue;
+      if (moment.isAfter(end)) continue;
       if (rule.until != null && moment.isAfter(rule.until!)) continue;
-      if (rule.count != null && dates.length >= rule.count!) {
-        return dates;
+      produced += 1;
+      if (rule.count != null && produced > rule.count!) {
+        return dates..sort();
       }
-      dates.add(moment);
+      if (dates.length >= max) return dates..sort();
+      if (!moment.isBefore(start)) dates.add(moment);
     }
-    week = week.add(Duration(days: 7 * rule.interval));
+    if (rule.count != null && produced >= rule.count!) break;
   }
-  dates.sort();
-  return dates;
+  return dates..sort();
 }

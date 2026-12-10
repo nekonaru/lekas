@@ -10,6 +10,7 @@ void main() {
     final rule = parseWeeklyRRule('FREQ=WEEKLY;BYDAY=MO,WE;COUNT=3')!;
     final dates = expandWeeklyRRule(
       rule,
+      dtstart: DateTime(2026, 12, 1),
       start: DateTime(2026, 12, 1),
       end: DateTime(2026, 12, 31),
     );
@@ -25,10 +26,12 @@ void main() {
     final rule = parseWeeklyRRule('FREQ=WEEKLY;BYDAY=MO;INTERVAL=2')!;
     final dates = expandWeeklyRRule(
       rule,
+      // A Tuesday start: the two week phase comes from its own week.
+      dtstart: DateTime(2026, 12, 1),
       start: DateTime(2026, 12, 1),
       end: DateTime(2026, 12, 31),
     );
-    expect(dates, [DateTime(2026, 12, 7), DateTime(2026, 12, 21)]);
+    expect(dates, [DateTime(2026, 12, 14), DateTime(2026, 12, 28)]);
   });
 
   test('a supported rule survives an ICS round trip', () {

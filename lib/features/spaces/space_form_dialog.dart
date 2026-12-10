@@ -41,6 +41,8 @@ Future<void> showSpaceFormDialog(
   var color =
       existing?.color ?? AppTheme.containerColors.first.toARGB32();
   var classYear = classYearInitial;
+  // A second tap while the write runs would insert the space twice.
+  var saving = false;
 
   if (!context.mounted) return;
   await showDialog<void>(
@@ -208,8 +210,10 @@ Future<void> showSpaceFormDialog(
           ),
           FilledButton(
             onPressed: () async {
+              if (saving) return;
               final name = nameController.text.trim();
               if (name.isEmpty) return;
+              saving = true;
               final code = codeController.text.trim().isEmpty
                   ? null
                   : codeController.text.trim();

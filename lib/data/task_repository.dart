@@ -120,19 +120,20 @@ class TaskRepository {
     // occurrence of a recurring series.
     await db.transaction(() async {
       final existing = await getTask(id);
+      // Already done: leave completedAt alone (a second call used to move it,
+      // and streaks and the daily review key on that timestamp) and open no
+      // doors twice.
+      if (existing.status == 'done') return;
       await db.update(db.tasks).replace(existing.copyWith(
         status: 'done',
         completedAt: Value(completedAt ?? DateTime.now().millisecondsSinceEpoch),
         updatedAt: DateTime.now().millisecondsSinceEpoch,
       ));
       // Recurring task: schedule the next occurrence.
-      if (existing.repeatKind != null && existing.status != 'done') {
+      if (existing.repeatKind != null) {
         final next = _nextOccurrence(existing);
         if (next != null) await insertTask(next);
       }
-      // Only a first completion opens doors: marking a finished task again
-      // would repeat the notice for everyone waiting on it (design 5.27).
-      if (existing.status == 'done') return;
       for (final freed in await TaskDepRepository(db).unblockedBy(id)) {
         if (!_unblockedController.isClosed) _unblockedController.add(freed);
       }
@@ -204,6 +205,11 @@ class TaskRepository {
       default:
         return null;
     }
+    // The start date follows the deadline, like skipOccurrence does: a next
+    // occurrence must not stay visible from the old start day.
+    final shift = task.deadline == null
+        ? 0
+        : next.millisecondsSinceEpoch - task.deadline!;
     return task.copyWith(
       id: const Uuid().v4(),
       status: 'todo',
@@ -215,6 +221,9 @@ class TaskRepository {
       repeatDays: Value(task.repeatDays),
       createdAt: DateTime.now().millisecondsSinceEpoch,
       updatedAt: DateTime.now().millisecondsSinceEpoch,
+      startAt: task.startAt == null
+          ? const Value.absent()
+          : Value(task.startAt! + shift),
       deadline: task.deadline != null ? Value(next.millisecondsSinceEpoch) : const Value.absent(),
     );
   }
@@ -267,11 +276,10 @@ class TaskRepository {
       updatedAt: now,
       deletedAt: const Value(null),
     );
-    await insertTask(copy);
-
-    // The copy is all or nothing: subtasks and links join the task row in
-    // one transaction instead of one commit each.
+    // The copy is all or nothing: the task row, its subtasks and its links
+    // are written in one transaction, so the copy never appears half made.
     await db.transaction(() async {
+      await insertTask(copy);
       final subtasks = await (db.select(db.subtasks)
             ..where((t) => t.taskId.equals(id) & t.deletedAt.isNull()))
           .get();
@@ -500,6 +508,8 @@ class TaskRepository {
           .write(FocusSessionsCompanion(taskId: Value(survivorId)));
       await (db.update(db.tasks)..where((t) => t.parentId.isIn(ids)))
           .write(TasksCompanion(parentId: Value(survivorId)));
+      await (db.update(db.examTopics)..where((t) => t.examId.isIn(ids)))
+          .write(ExamTopicsCompanion(examId: Value(survivorId)));
 
       // Tags: copy the links first so an existing survivor tag wins the
       // primary key, then drop the old links.
@@ -579,6 +589,9 @@ class TaskRepository {
         .map((row) => row.notifId)
         .toList();
     await db.transaction(() async {
+      // Exam topics hang off the exam task id with no foreign key, so they
+      // are removed by hand or they stay invisible forever.
+      await (db.delete(db.examTopics)..where((t) => t.examId.isIn(list))).go();
       await (db.delete(db.subtasks)..where((t) => t.taskId.isIn(list))).go();
       await (db.delete(db.taskTags)..where((t) => t.taskId.isIn(list))).go();
       await (db.delete(db.attachments)..where((t) => t.taskId.isIn(list))).go();

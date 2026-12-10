@@ -156,10 +156,14 @@ class SemesterRepository {
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.transaction(() async {
       for (final course in courses) {
+        // A promoted course is a fresh course: the old final grade and
+        // period must not leak into the new semester's GPA.
         await db.into(db.spaces).insert(course.copyWith(
               id: const Uuid().v4(),
               semesterId: Value(created.id),
               archived: false,
+              finalGrade: const Value(null),
+              period: const Value(null),
               createdAt: now,
               updatedAt: now,
               deletedAt: const Value(null),
@@ -250,7 +254,10 @@ class SemesterRepository {
         .getSingleOrNull();
     await (db.delete(db.semesters)..where((t) => t.id.equals(id))).go();
     if (wasActive?.isActive == true) {
+      // Never promote an archived semester: it would be active and hidden
+      // at once.
       final rest = await (db.select(db.semesters)
+            ..where((t) => t.archived.equals(false))
             ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
             ..limit(1))
           .get();

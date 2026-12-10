@@ -604,6 +604,8 @@ Future<bool> showFlashcardEditor(
   final tagsController = TextEditingController(text: existing?.tags ?? '');
   var kind = existing?.kind ?? 'qa';
   var imagePath = existing?.imagePath;
+  // A second tap while the write runs would insert the card twice.
+  var saving = false;
 
   final saved = await showDialog<bool>(
     context: context,
@@ -780,6 +782,8 @@ Future<bool> showFlashcardEditor(
             FilledButton(
               onPressed: canSave
                   ? () async {
+                      if (saving) return;
+                      saving = true;
                       final repo = ref.read(flashcardRepositoryProvider);
                       final front = frontController.text.trim();
                       final back = backController.text.trim();

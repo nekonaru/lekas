@@ -140,6 +140,9 @@ class _IcsScreenState extends ConsumerState<IcsScreen> {
       }
       for (final day in expandWeeklyRRule(
         rule,
+        // The series phase and its COUNT come from the event's own start,
+        // not from today.
+        dtstart: event.start,
         start: DateTime.now(),
         end: horizon,
         max: kMaxIcsImport,

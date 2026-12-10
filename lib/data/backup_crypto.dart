@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -110,8 +111,10 @@ class BackupCrypto {
   static Uint8List _deriveKey(String password, Uint8List salt) {
     final derivator = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64))
       ..init(Pbkdf2Parameters(salt, iterations, keyLength));
+    // UTF-8 bytes, not UTF-16 code units truncated to 8 bits: otherwise
+    // different non-ASCII passwords could derive the same key.
     return derivator.process(
-      Uint8List.fromList(password.codeUnits),
+      Uint8List.fromList(utf8.encode(password)),
     );
   }
 }

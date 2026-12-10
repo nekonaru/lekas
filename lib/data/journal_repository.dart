@@ -32,26 +32,31 @@ class JournalRepository {
     final trimmed = note?.trim();
     final cleanNote =
         trimmed == null || trimmed.isEmpty ? null : trimmed;
-    final existing = await entryOf(date);
-    if (existing == null) {
-      await db.into(db.journalEntries).insert(
-            JournalEntriesCompanion.insert(
-              id: const Uuid().v4(),
-              date: date,
-              mood: Value(mood),
-              note: Value(cleanNote),
-              createdAt: now,
-              updatedAt: now,
-            ),
-          );
-    } else {
-      await (db.update(db.journalEntries)..where((t) => t.id.equals(existing.id)))
-          .write(JournalEntriesCompanion(
-        mood: Value(mood),
-        note: Value(cleanNote),
-        updatedAt: Value(now),
-      ));
-    }
+    // The read and the write are one transaction: two saves for the same day
+    // (a double tap, the wind-down path) would otherwise both insert.
+    await db.transaction(() async {
+      final existing = await entryOf(date);
+      if (existing == null) {
+        await db.into(db.journalEntries).insert(
+              JournalEntriesCompanion.insert(
+                id: const Uuid().v4(),
+                date: date,
+                mood: Value(mood),
+                note: Value(cleanNote),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            );
+      } else {
+        await (db.update(db.journalEntries)
+              ..where((t) => t.id.equals(existing.id)))
+            .write(JournalEntriesCompanion(
+          mood: Value(mood),
+          note: Value(cleanNote),
+          updatedAt: Value(now),
+        ));
+      }
+    });
   }
 
   Future<void> delete(String id) async {

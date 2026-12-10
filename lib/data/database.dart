@@ -763,33 +763,38 @@ class AppDatabase extends _$AppDatabase {
             // schema 2 file gets the current table from the from < 8 branch.
             await m.addColumn(habitChecks, habitChecks.kind);
           }
-          if (from >= 9 && from < 10) {
+          // A lower bound of 9 would skip a schema 6 file, which has the
+          // card table but not these columns: the bound is the table's own
+          // creation schema, never the column's.
+          if (from >= 6 && from < 10) {
             // Cards can be QA, cloze or multiple choice (schema 10).
             await m.addColumn(flashCards, flashCards.kind);
             await m.addColumn(flashCards, flashCards.options);
           }
-          if (from >= 10 && from < 11) {
-            // Repeats can name specific weekdays (schema 11).
+          if (from < 11) {
+            // Repeats can name specific weekdays (schema 11). Tasks existed
+            // in every schema, so no lower bound.
             await m.addColumn(tasks, tasks.repeatDays);
           }
-          if (from >= 11 && from < 12) {
+          if (from >= 6 && from < 12) {
             // Flashcards gain an explicit order within a deck (schema 12).
             await m.addColumn(flashCards, flashCards.sortOrder);
           }
-          if (from >= 12 && from < 13) {
-            // Tasks carry an energy level for the Today suggestions (schema 13).
+          if (from < 13) {
+            // Tasks carry an energy level for the Today suggestions
+            // (schema 13).
             await m.addColumn(tasks, tasks.energy);
           }
-          if (from >= 13 && from < 14) {
-            // Cards gain tags and an optional local image, and simulation
-            // scores are kept so progress can be charted (schema 14).
+          if (from >= 6 && from < 14) {
+            // Cards gain tags and an optional local image (schema 14).
             await m.addColumn(flashCards, flashCards.tags);
             await m.addColumn(flashCards, flashCards.imagePath);
-            await m.createTable(simulationResults);
           }
-          if (from < 15) {
-            // Simulation history is read newest first, so the sort column
-            // gets its own index (schema 15). A schema 2 file never had it.
+          if (from < 14) {
+            // Simulation scores are kept so progress can be charted. The
+            // table and its index are created together: an index on a table
+            // that a schema 12 file never had was the crash.
+            await m.createTable(simulationResults);
             await m.createIndex(idxSimulationsCreated);
           }
           if (from < 16) {

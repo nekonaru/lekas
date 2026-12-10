@@ -23,14 +23,22 @@ List<FocusLogDay> groupFocusSessions(
   required DateTime today,
   int days = 14,
 }) {
+  // A real calendar window: the newest [days] day keys ending today. Taking
+  // the newest [days] *active* days showed an old session as recent whenever
+  // the user had fewer than [days] active days.
+  final window = {
+    for (var i = 0; i < days; i++)
+      dayKeyOf(today.subtract(Duration(days: i))),
+  };
   final byDay = <String, List<FocusSession>>{};
   for (final session in sessions) {
     final key = dayKeyOf(DateTime.fromMillisecondsSinceEpoch(session.startedAt));
+    if (!window.contains(key)) continue;
     (byDay[key] ??= []).add(session);
   }
   final keys = byDay.keys.toList()..sort((a, b) => b.compareTo(a));
   return [
-    for (final key in keys.take(days))
+    for (final key in keys)
       FocusLogDay(
         key: key,
         minutes: byDay[key]!.fold<int>(

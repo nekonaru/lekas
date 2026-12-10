@@ -189,12 +189,15 @@ String? _nullIfEmpty(String value) => value.isEmpty ? null : value;
 
 /// Escapes TEXT values per RFC 5545 section 3.3.11.
 String _escapeText(String value) {
+  // CRLF first: replacing LF before it turns every CRLF into a raw CR plus
+  // an escaped LF, and the raw CR splits the line on re-import.
   final out = value
       .replaceAll('\\', '\\\\')
       .replaceAll(';', '\\;')
       .replaceAll(',', '\\,')
-      .replaceAll('\n', '\\n')
-      .replaceAll('\r\n', '\\n');
+      .replaceAll('\r\n', '\\n')
+      .replaceAll('\r', '\\n')
+      .replaceAll('\n', '\\n');
   return out;
 }
 

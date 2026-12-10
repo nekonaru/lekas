@@ -202,26 +202,34 @@ class FlashcardRepository {
   /// Applies one SM-2 review, persists the new counters and appends the
   /// review to the log in the same transaction.
   Future<void> reviewCard(FlashCard card, int quality) async {
-    final next = scheduleReview(
-      repetitions: card.repetitions,
-      intervalDays: card.intervalDays,
-      easeFactor: card.easeFactor,
-      quality: quality,
-    );
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.transaction(() async {
-      await db.update(db.flashCards).replace(card.copyWith(
-            repetitions: next.repetitions,
-            intervalDays: next.intervalDays,
-            easeFactor: next.easeFactor,
-            dueAt: next.dueAt,
-            lapses: quality < 3 ? card.lapses + 1 : card.lapses,
-            updatedAt: now,
-          ));
+      // The caller's row may be stale (two reviews of the same card from one
+      // loaded list). The counters are read fresh inside the transaction so
+      // the card and its log never disagree.
+      final fresh = await (db.select(db.flashCards)
+            ..where((t) => t.id.equals(card.id)))
+          .getSingleOrNull();
+      if (fresh == null) return;
+      final next = scheduleReview(
+        repetitions: fresh.repetitions,
+        intervalDays: fresh.intervalDays,
+        easeFactor: fresh.easeFactor,
+        quality: quality,
+      );
+      await (db.update(db.flashCards)..where((t) => t.id.equals(card.id)))
+          .write(FlashCardsCompanion(
+        repetitions: Value(next.repetitions),
+        intervalDays: Value(next.intervalDays),
+        easeFactor: Value(next.easeFactor),
+        dueAt: Value(next.dueAt),
+        lapses: Value(quality < 3 ? fresh.lapses + 1 : fresh.lapses),
+        updatedAt: Value(now),
+      ));
       await db.into(db.cardReviews).insert(CardReview(
             id: const Uuid().v4(),
             cardId: card.id,
-            spaceId: card.spaceId,
+            spaceId: fresh.spaceId,
             quality: quality,
             intervalDays: next.intervalDays,
             easeFactor: next.easeFactor,

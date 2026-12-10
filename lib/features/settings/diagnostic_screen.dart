@@ -24,9 +24,14 @@ class _DiagnosticScreenState extends ConsumerState<DiagnosticScreen> {
   bool? _exactAlarmAllowed;
   bool _busy = false;
 
+  /// Held in a field: a future created in build restarts on every setState
+  /// and flashes the history spinner.
+  late Future<List<Diagnostic>> _history;
+
   @override
   void initState() {
     super.initState();
+    _history = ref.read(diagnosticRepositoryProvider).getDiagnostics();
     _refresh();
   }
 
@@ -72,7 +77,12 @@ class _DiagnosticScreenState extends ConsumerState<DiagnosticScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _history = ref.read(diagnosticRepositoryProvider).getDiagnostics();
+        });
+      }
       await _refresh();
     }
   }
@@ -85,12 +95,11 @@ class _DiagnosticScreenState extends ConsumerState<DiagnosticScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final repo = ref.watch(diagnosticRepositoryProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.checkReminder)),
       body: FutureBuilder<List<Diagnostic>>(
-        future: repo.getDiagnostics(),
+        future: _history,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());

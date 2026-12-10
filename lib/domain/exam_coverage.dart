@@ -21,7 +21,8 @@ List<DateTime> studyPlanDates({
   final count = sessions.clamp(1, days);
   final result = <DateTime>{};
   for (var i = count; i >= 1; i--) {
-    final offset = (days * i / (count + 1)).round().clamp(1, days);
+    // Never the exam day itself: the last useful review is the day before.
+    final offset = (days * i / (count + 1)).round().clamp(0, days - 1);
     result.add(start.add(Duration(days: offset)));
   }
   return result.toList()..sort();

@@ -110,6 +110,23 @@ void main() {
     await seed.customStatement('DROP TABLE IF EXISTS habit_checks');
     await seed.customStatement('DROP TABLE IF EXISTS journal_entries');
     await seed.customStatement('DROP TABLE IF EXISTS habits');
+    // Newer tables a schema 2 file never had.
+    await seed.customStatement('DROP TABLE IF EXISTS simulation_results');
+    await seed.customStatement('DROP TABLE IF EXISTS card_reviews');
+    await seed.customStatement('DROP TABLE IF EXISTS exam_topics');
+    // Columns added to tasks after schema 2.
+    for (final column in ['repeat_days', 'energy']) {
+      final taskCols =
+          await seed.customSelect("PRAGMA table_info('tasks')").get();
+      if (taskCols.any((row) => row.read<String>('name') == column)) {
+        await seed.customStatement('ALTER TABLE tasks DROP COLUMN $column');
+      }
+    }
+    // The full text index is schema 17 too.
+    await seed.customStatement('DROP TRIGGER IF EXISTS tasks_fts_ai');
+    await seed.customStatement('DROP TRIGGER IF EXISTS tasks_fts_ad');
+    await seed.customStatement('DROP TRIGGER IF EXISTS tasks_fts_au');
+    await seed.customStatement('DROP TABLE IF EXISTS tasks_fts');
     await seed.customStatement('DROP TABLE IF EXISTS journal_entries');
     await seed.customStatement('PRAGMA user_version = 2');
     await seed.close();
@@ -175,6 +192,23 @@ void main() {
     await seed.customStatement('DROP TABLE IF EXISTS habit_checks');
     await seed.customStatement('DROP TABLE IF EXISTS journal_entries');
     await seed.customStatement('DROP TABLE IF EXISTS habits');
+    // Newer tables a schema 2 file never had.
+    await seed.customStatement('DROP TABLE IF EXISTS simulation_results');
+    await seed.customStatement('DROP TABLE IF EXISTS card_reviews');
+    await seed.customStatement('DROP TABLE IF EXISTS exam_topics');
+    // Columns added to tasks after schema 2.
+    for (final column in ['repeat_days', 'energy']) {
+      final taskCols =
+          await seed.customSelect("PRAGMA table_info('tasks')").get();
+      if (taskCols.any((row) => row.read<String>('name') == column)) {
+        await seed.customStatement('ALTER TABLE tasks DROP COLUMN $column');
+      }
+    }
+    // The full text index is schema 17 too.
+    await seed.customStatement('DROP TRIGGER IF EXISTS tasks_fts_ai');
+    await seed.customStatement('DROP TRIGGER IF EXISTS tasks_fts_ad');
+    await seed.customStatement('DROP TRIGGER IF EXISTS tasks_fts_au');
+    await seed.customStatement('DROP TABLE IF EXISTS tasks_fts');
     await seed.customStatement('DROP TABLE IF EXISTS journal_entries');
     await seed.into(seed.spaces).insert(
           SpacesCompanion.insert(
@@ -198,6 +232,59 @@ void main() {
     expect(semesters, hasLength(1));
     expect(semesters.single.isActive, isTrue);
     expect(spaces.single.semesterId, semesters.single.id);
+    expect(await idxNames(db), schemaIndexes);
+    await db.close();
+  });
+
+  test('upgrading a schema 6 database adds every later column', () async {
+    // Schema 6: cards exist but without the schema 10 and 12 columns, tasks
+    // without repeat weekdays or energy, and none of the later tables.
+    final seed = AppDatabase(NativeDatabase(file));
+    for (final table in [
+      'scores',
+      'habits',
+      'habit_checks',
+      'simulation_results',
+      'card_reviews',
+      'exam_topics',
+      'journal_entries',
+    ]) {
+      await seed.customStatement('DROP TABLE IF EXISTS $table');
+    }
+    final cardCols =
+        await seed.customSelect("PRAGMA table_info('flash_cards')").get();
+    for (final column in ['kind', 'options', 'sort_order', 'tags', 'image_path']) {
+      if (cardCols.any((row) => row.read<String>('name') == column)) {
+        await seed.customStatement('ALTER TABLE flash_cards DROP COLUMN $column');
+      }
+    }
+    final taskCols =
+        await seed.customSelect("PRAGMA table_info('tasks')").get();
+    for (final column in ['repeat_days', 'energy']) {
+      if (taskCols.any((row) => row.read<String>('name') == column)) {
+        await seed.customStatement('ALTER TABLE tasks DROP COLUMN $column');
+      }
+    }
+    final semesterCols =
+        await seed.customSelect("PRAGMA table_info('semesters')").get();
+    if (semesterCols.any((row) => row.read<String>('name') == 'archived')) {
+      await seed.customStatement('ALTER TABLE semesters DROP COLUMN archived');
+    }
+    await seed.customStatement('DROP TRIGGER IF EXISTS tasks_fts_ai');
+    await seed.customStatement('DROP TRIGGER IF EXISTS tasks_fts_ad');
+    await seed.customStatement('DROP TRIGGER IF EXISTS tasks_fts_au');
+    await seed.customStatement('DROP TABLE IF EXISTS tasks_fts');
+    await seed.customStatement('PRAGMA user_version = 6');
+    await seed.close();
+
+    final db = AppDatabase(NativeDatabase(file));
+    // Every query below would throw "no such column" if a branch was skipped.
+    expect(await db.select(db.flashCards).get(), isEmpty);
+    expect(await db.select(db.tasks).get(), isEmpty);
+    expect(await db.select(db.simulationResults).get(), isEmpty);
+    expect(await db.select(db.journalEntries).get(), isEmpty);
+    final version = await db.customSelect('PRAGMA user_version').getSingle();
+    expect(version.read<int>('user_version'), 17);
     expect(await idxNames(db), schemaIndexes);
     await db.close();
   });

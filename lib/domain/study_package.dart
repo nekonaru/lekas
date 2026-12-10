@@ -7,20 +7,29 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:path_provider/path_provider.dart';
 
 import '../data/database.dart';
 
 Future<File> buildStudyPackage(AppDatabase db) async {
-  // Each list is already a live row set; the counts below are what the
-  // caller reports after sharing.
-  final tasks = await db.select(db.tasks).get();
-  final subtasks = await db.select(db.subtasks).get();
-  final cards = await db.select(db.flashCards).get();
-  final habits = await db.select(db.habits).get();
-  final checks = await db.select(db.habitChecks).get();
+  // Only live rows: a trashed task or card stays on this phone, it does not
+  // travel in a file meant to be shared.
+  final tasks =
+      await (db.select(db.tasks)..where((t) => t.deletedAt.isNull())).get();
+  final subtasks =
+      await (db.select(db.subtasks)..where((t) => t.deletedAt.isNull())).get();
+  final cards =
+      await (db.select(db.flashCards)..where((t) => t.deletedAt.isNull())).get();
+  final habits =
+      await (db.select(db.habits)..where((t) => t.deletedAt.isNull())).get();
+  final habitIds = {for (final habit in habits) habit.id};
+  final checks = (await db.select(db.habitChecks).get())
+      .where((check) => habitIds.contains(check.habitId))
+      .toList();
   final scores = await db.select(db.scores).get();
-  final slots = await db.select(db.classSlots).get();
+  final slots =
+      await (db.select(db.classSlots)..where((t) => t.deletedAt.isNull())).get();
   final simulations = await db.select(db.simulationResults).get();
 
   final data = <String, dynamic>{
@@ -47,6 +56,8 @@ Future<File> buildStudyPackage(AppDatabase db) async {
   final file = File(
     '${dir.path}/lekas-study-${DateTime.now().millisecondsSinceEpoch}.json',
   );
-  await file.writeAsString(jsonEncode(data));
+  // Off the UI thread, like the backup export: a package can hold thousands
+  // of rows.
+  await file.writeAsString(await compute(jsonEncode, data));
   return file;
 }

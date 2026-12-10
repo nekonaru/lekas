@@ -31,7 +31,8 @@ void main() {
         sessions: 3,
       );
       expect(dates, hasLength(1));
-      expect(dates.single, DateTime(2026, 12, 2));
+      // The day before the exam, never the exam day itself.
+      expect(dates.single, DateTime(2026, 12, 1));
     });
 
     test('no plan for a past or same day exam', () {

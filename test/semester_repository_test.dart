@@ -75,6 +75,10 @@ void main() {
           updatedAt: now,
         ));
 
+    // A course that already has a final grade must not carry it over.
+    await spaces.updateSpace(
+      (await spaces.getSpace('s1')).copyWith(finalGrade: const Value('88')),
+    );
     // Only the chosen courses are copied.
     final result = await semesters.promoteSemester(
       source.id,
@@ -88,6 +92,7 @@ void main() {
         (await spaces.getSpaces()).where((s) => s.semesterId == result.semester.id).toList();
     expect(promoted.map((s) => s.name), containsAll(['Kalkulus', 'Biologi']));
     expect(promoted.map((s) => s.name), isNot(contains('Kategori')));
+    expect(promoted.every((s) => s.finalGrade == null), isTrue);
     for (final course in promoted) {
       expect(course.id, isNot(anyOf(['s1', 's2'])));
     }

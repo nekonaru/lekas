@@ -106,6 +106,28 @@ class SpaceRepository {
       await (db.delete(db.attendance)
             ..where((t) => t.spaceId.equals(id)))
           .go();
+      // Scores and simulations belong to the course: they go with it.
+      await (db.delete(db.scores)..where((t) => t.spaceId.equals(id))).go();
+      await (db.delete(db.simulationResults)
+            ..where((t) => t.spaceId.equals(id)))
+          .go();
+      // Cards are study material: they survive in the general deck, with
+      // their review log, instead of turning into a "?" deck.
+      await (db.update(db.flashCards)..where((t) => t.spaceId.equals(id)))
+          .write(const FlashCardsCompanion(spaceId: Value(null)));
+      await (db.update(db.cardReviews)..where((t) => t.spaceId.equals(id)))
+          .write(const CardReviewsCompanion(spaceId: Value(null)));
+      // Exceptions reference the slots that are about to be deleted.
+      final slotIds = (await (db.select(db.classSlots)
+                ..where((t) => t.spaceId.equals(id)))
+              .get())
+          .map((slot) => slot.id)
+          .toList();
+      if (slotIds.isNotEmpty) {
+        await (db.delete(db.classExceptions)
+              ..where((t) => t.classSlotId.isIn(slotIds)))
+            .go();
+      }
       await (db.delete(db.classSlots)
             ..where((t) => t.spaceId.equals(id)))
           .go();
