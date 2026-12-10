@@ -45,6 +45,7 @@ void main() {
       'idx_focus_sessions_task',
       'idx_habit_checks_habit_date',
       'idx_habits_deleted',
+      'idx_journal_date',
       'idx_reminders_fire',
       'idx_reminders_task',
       'idx_scores_space',
@@ -63,15 +64,15 @@ void main() {
   });
 
   test('the schema version is 9', () {
-    expect(db.schemaVersion, 16);
+    expect(db.schemaVersion, 17);
   });
 
-  test('the database declares twenty seven secondary indexes', () {
+  test('the database declares twenty eight secondary indexes', () {
     final names = db.allSchemaEntities
         .map((entity) => entity.entityName)
         .where((name) => name.startsWith('idx_'))
         .toList();
-    expect(names, hasLength(27));
+    expect(names, hasLength(28));
   });
 
   /// Every probe below must hit an index and must not degrade into a full

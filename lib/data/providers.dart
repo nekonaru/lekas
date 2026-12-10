@@ -30,6 +30,7 @@ import 'class_note_repository.dart';
 import 'diagnostic_repository.dart';
 import 'grade_component_repository.dart';
 import 'exam_topic_repository.dart';
+import 'journal_repository.dart';
 import 'saved_filter_repository.dart';
 import 'task_dep_repository.dart';
 import 'backup_service.dart';
@@ -180,6 +181,10 @@ final gradeComponentRepositoryProvider = Provider<GradeComponentRepository>((ref
 
 final examTopicRepositoryProvider = Provider<ExamTopicRepository>((ref) {
   return ExamTopicRepository(ref.read(appDatabaseProvider));
+});
+
+final journalRepositoryProvider = Provider<JournalRepository>((ref) {
+  return JournalRepository(ref.read(appDatabaseProvider));
 });
 
 final savedFilterRepositoryProvider = Provider<SavedFilterRepository>((ref) {

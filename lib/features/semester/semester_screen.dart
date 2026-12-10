@@ -37,8 +37,14 @@ class SemesterScreen extends ConsumerWidget {
           return const Center(child: CircularProgressIndicator());
         }
         final semesters = semesterSnapshot.data ?? const <Semester>[];
-        final active = semesters.where((s) => s.isActive).firstOrNull;
-        final others = semesters.where((s) => !s.isActive).toList();
+        // Archived semesters keep their data but stay out of the active
+        // list and the pickers; they appear in their own section.
+        final active = semesters
+            .where((s) => s.isActive && !s.archived)
+            .firstOrNull;
+        final others =
+            semesters.where((s) => !s.isActive && !s.archived).toList();
+        final archived = semesters.where((s) => s.archived).toList();
         if (semesters.isEmpty) {
           return _NoSemester(onCreate: () => _createSemester(context, ref));
         }
@@ -78,6 +84,8 @@ class SemesterScreen extends ConsumerWidget {
                               _renameSemester(context, ref, active),
                           onDelete: () =>
                               _deleteSemester(context, ref, active),
+                          onArchive: () =>
+                              _archiveSemester(context, ref, active),
                           onPromote: () =>
                               _promoteSemester(context, ref, active),
                           onManage: () => Navigator.push(
@@ -162,6 +170,28 @@ class SemesterScreen extends ConsumerWidget {
                           },
                           onDelete: () =>
                               _deleteSemester(context, ref, other),
+                        ),
+                    ],
+                    if (archived.isNotEmpty) ...[
+                      _SectionHeader(label: l10n.archivedSemestersLabel),
+                      for (final semester in archived)
+                        ListTile(
+                          leading: const Icon(Icons.archive_outlined),
+                          title: Text(semester.name),
+                          subtitle: Text(
+                            level == 'school'
+                                ? l10n.subjectCount(
+                                    stats[semester.id]?.courses ?? 0)
+                                : l10n.courseCount(
+                                    stats[semester.id]?.courses ?? 0),
+                          ),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.unarchive_outlined),
+                            tooltip: l10n.restoreSemesterAction,
+                            onPressed: () => ref
+                                .read(semesterRepositoryProvider)
+                                .restoreSemester(semester.id),
+                          ),
                         ),
                     ],
                   ],
@@ -260,6 +290,7 @@ class _ActiveSemesterHero extends StatelessWidget {
     required this.stats,
     required this.onRename,
     required this.onDelete,
+    required this.onArchive,
     required this.onPromote,
     required this.onManage,
     required this.level,
@@ -270,6 +301,7 @@ class _ActiveSemesterHero extends StatelessWidget {
   final _Stats stats;
   final VoidCallback onRename;
   final VoidCallback onDelete;
+  final VoidCallback onArchive;
   final VoidCallback onPromote;
   final VoidCallback onManage;
   final String level;
@@ -313,17 +345,38 @@ class _ActiveSemesterHero extends StatelessWidget {
                 tooltip: l10n.promoteSemesterAction,
                 onPressed: onPromote,
               ),
-              IconButton(
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                color: Colors.white.withValues(alpha: 0.9),
-                tooltip: l10n.editSemesterLabel,
-                onPressed: onRename,
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline, size: 20),
-                color: Colors.white.withValues(alpha: 0.9),
-                tooltip: l10n.semesterDeleteTitle,
-                onPressed: onDelete,
+              // Rename, archive and delete live in one menu: a fourth icon
+              // would crowd the header on a 360dp phone.
+              PopupMenuButton<String>(
+                icon: Icon(
+                  Icons.more_vert,
+                  size: 20,
+                  color: Colors.white.withValues(alpha: 0.9),
+                ),
+                onSelected: (value) {
+                  switch (value) {
+                    case 'rename':
+                      onRename();
+                    case 'archive':
+                      onArchive();
+                    case 'delete':
+                      onDelete();
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'rename',
+                    child: Text(l10n.editSemesterLabel),
+                  ),
+                  PopupMenuItem(
+                    value: 'archive',
+                    child: Text(l10n.archiveSemesterAction),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Text(l10n.semesterDeleteTitle),
+                  ),
+                ],
               ),
             ],
           ),
@@ -764,6 +817,24 @@ Future<void> _promoteSemester(
     context,
     l10n.promoteSemesterCreated(result.copied),
     () => repo.deleteSemester(result.semester.id),
+  );
+}
+
+/// Archives a semester (its data stays) with an undo banner.
+Future<void> _archiveSemester(
+  BuildContext context,
+  WidgetRef ref,
+  Semester semester,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  final messenger = ScaffoldMessenger.of(context);
+  final repo = ref.read(semesterRepositoryProvider);
+  await repo.archiveSemester(semester.id);
+  UndoSnackbar.showOnMessenger(
+    messenger,
+    l10n.undo,
+    l10n.semesterArchivedToast(semester.name),
+    () => repo.restoreSemester(semester.id),
   );
 }
 

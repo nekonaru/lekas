@@ -11,6 +11,10 @@ class Semesters extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   BoolColumn get isActive => boolean().withDefault(const Constant(false))();
+
+  /// Archived semesters keep their courses and grades but leave the active
+  /// list and the pickers (schema 17).
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
@@ -480,9 +484,33 @@ class Habits extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get color => text().withDefault(const Constant('#6366F1'))();
+
+  /// ISO weekdays the habit runs on, comma separated. Null means every day
+  /// (schema 17).
+  TextColumn get scheduleDays => text().nullable()();
+
+  /// How many check-ins a week the habit aims for. Null means no target.
+  IntColumn get weeklyTarget => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One journal entry per day (schema 17): a mood, a short note, or both.
+/// `date` is the local day key, so a day has one entry that edits in place.
+@TableIndex(name: 'idx_journal_date', columns: {#date})
+class JournalEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get date => text()();
+
+  /// 1 (low) to 5 (great), null when only a note was written.
+  IntColumn get mood => integer().nullable()();
+  TextColumn get note => text().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -536,12 +564,13 @@ class HabitChecks extends Table {
   SimulationResults,
   CardReviews,
   ExamTopics,
+  JournalEntries,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   /// Creates the default semester of a fresh install, active, so every
   /// space has a home and the tab is never empty on first run.
@@ -622,11 +651,49 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// Creates the full text index over task titles and notes. FTS5 is not
+  /// guaranteed on every SQLite build, so it is probed first: when it is
+  /// missing the search falls back to LIKE and nothing else breaks.
+  static Future<void> createSearchIndex(AppDatabase db) async {
+    try {
+      await db.customStatement(
+        'CREATE VIRTUAL TABLE IF NOT EXISTS tasks_fts USING fts5('
+        "title, notes, content='tasks', content_rowid='rowid', "
+        "tokenize='unicode61 remove_diacritics 2')",
+      );
+    } catch (_) {
+      // No FTS5 in this SQLite build: LIKE search stays.
+      return;
+    }
+    await db.customStatement(
+      "INSERT INTO tasks_fts(tasks_fts) VALUES('rebuild')",
+    );
+    await db.customStatement(
+      'CREATE TRIGGER IF NOT EXISTS tasks_fts_ai AFTER INSERT ON tasks BEGIN '
+      'INSERT INTO tasks_fts(rowid, title, notes) '
+      'VALUES (new.rowid, new.title, new.notes); END',
+    );
+    await db.customStatement(
+      'CREATE TRIGGER IF NOT EXISTS tasks_fts_ad AFTER DELETE ON tasks BEGIN '
+      'INSERT INTO tasks_fts(tasks_fts, rowid, title, notes) '
+      "VALUES ('delete', old.rowid, old.title, old.notes); END",
+    );
+    await db.customStatement(
+      'CREATE TRIGGER IF NOT EXISTS tasks_fts_au '
+      'AFTER UPDATE OF title, notes ON tasks BEGIN '
+      'INSERT INTO tasks_fts(tasks_fts, rowid, title, notes) '
+      "VALUES ('delete', old.rowid, old.title, old.notes); "
+      'INSERT INTO tasks_fts(rowid, title, notes) '
+      'VALUES (new.rowid, new.title, new.notes); END',
+    );
+  }
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
           await createDefaultSemester(this);
+          await createSearchIndex(this);
         },
         onUpgrade: (m, from, to) async {
           if (from < 2) {
@@ -733,6 +800,20 @@ class AppDatabase extends _$AppDatabase {
             await m.createIndex(idxCardReviewsAt);
             await m.createTable(examTopics);
             await m.createIndex(idxExamTopicsTask);
+          }
+          if (from < 17) {
+            // Archived semesters, habit schedules and targets, the daily
+            // journal, and the full text index over tasks (schema 17).
+            // A file older than 5 or 8 gets the current table from its own
+            // branch above, so these columns only apply to newer ones.
+            if (from >= 5) await m.addColumn(semesters, semesters.archived);
+            if (from >= 8) {
+              await m.addColumn(habits, habits.scheduleDays);
+              await m.addColumn(habits, habits.weeklyTarget);
+            }
+            await m.createTable(journalEntries);
+            await m.createIndex(idxJournalDate);
+            await createSearchIndex(this);
           }
           // Refresh planner statistics after any schema change.
           await m.database.customStatement('PRAGMA optimize');

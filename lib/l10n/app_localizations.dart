@@ -5689,6 +5689,120 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Cari aksi dan layar'**
   String get commandPaletteHint;
+
+  /// No description provided for @archiveSemesterAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Arsipkan semester'**
+  String get archiveSemesterAction;
+
+  /// No description provided for @restoreSemesterAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulihkan semester'**
+  String get restoreSemesterAction;
+
+  /// No description provided for @archivedSemestersLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Diarsipkan'**
+  String get archivedSemestersLabel;
+
+  /// No description provided for @semesterArchivedToast.
+  ///
+  /// In id, this message translates to:
+  /// **'{name} diarsipkan'**
+  String semesterArchivedToast(String name);
+
+  /// No description provided for @journalTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jurnal'**
+  String get journalTitle;
+
+  /// No description provided for @journalNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan hari ini'**
+  String get journalNote;
+
+  /// No description provided for @journalNoteHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Apa yang terjadi, apa yang dipelajari, bagaimana perasaanmu'**
+  String get journalNoteHint;
+
+  /// No description provided for @journalSaved.
+  ///
+  /// In id, this message translates to:
+  /// **'Jurnal tersimpan'**
+  String get journalSaved;
+
+  /// No description provided for @journalHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari terakhir'**
+  String get journalHistory;
+
+  /// No description provided for @journalEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada catatan. Satu baris cukup.'**
+  String get journalEmpty;
+
+  /// No description provided for @moodLow.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari berat'**
+  String get moodLow;
+
+  /// No description provided for @moodBad.
+  ///
+  /// In id, this message translates to:
+  /// **'Kurang'**
+  String get moodBad;
+
+  /// No description provided for @moodOkay.
+  ///
+  /// In id, this message translates to:
+  /// **'Biasa'**
+  String get moodOkay;
+
+  /// No description provided for @moodGood.
+  ///
+  /// In id, this message translates to:
+  /// **'Baik'**
+  String get moodGood;
+
+  /// No description provided for @moodGreat.
+  ///
+  /// In id, this message translates to:
+  /// **'Luar biasa'**
+  String get moodGreat;
+
+  /// No description provided for @habitDaysLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari'**
+  String get habitDaysLabel;
+
+  /// No description provided for @habitEveryDay.
+  ///
+  /// In id, this message translates to:
+  /// **'Setiap hari'**
+  String get habitEveryDay;
+
+  /// No description provided for @habitWeeklyTarget.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} per minggu'**
+  String habitWeeklyTarget(int count);
+
+  /// No description provided for @habitWeeklyTargetLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Target mingguan (1 sampai 7)'**
+  String get habitWeeklyTargetLabel;
 }
 
 class _AppLocalizationsDelegate

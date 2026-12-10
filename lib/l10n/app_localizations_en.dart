@@ -3134,4 +3134,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commandPaletteHint => 'Search actions and screens';
+
+  @override
+  String get archiveSemesterAction => 'Archive semester';
+
+  @override
+  String get restoreSemesterAction => 'Restore semester';
+
+  @override
+  String get archivedSemestersLabel => 'Archived';
+
+  @override
+  String semesterArchivedToast(String name) {
+    return '$name archived';
+  }
+
+  @override
+  String get journalTitle => 'Journal';
+
+  @override
+  String get journalNote => 'Today notes';
+
+  @override
+  String get journalNoteHint => 'What happened, what you learned, how you feel';
+
+  @override
+  String get journalSaved => 'Journal saved';
+
+  @override
+  String get journalHistory => 'Recent days';
+
+  @override
+  String get journalEmpty => 'No entries yet. One line is enough.';
+
+  @override
+  String get moodLow => 'Rough day';
+
+  @override
+  String get moodBad => 'Low';
+
+  @override
+  String get moodOkay => 'Okay';
+
+  @override
+  String get moodGood => 'Good';
+
+  @override
+  String get moodGreat => 'Great';
+
+  @override
+  String get habitDaysLabel => 'Days';
+
+  @override
+  String get habitEveryDay => 'Every day';
+
+  @override
+  String habitWeeklyTarget(int count) {
+    return '$count per week';
+  }
+
+  @override
+  String get habitWeeklyTargetLabel => 'Weekly target (1 to 7)';
 }

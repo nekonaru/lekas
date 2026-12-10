@@ -91,6 +91,29 @@ void main() {
     expect((await db.select(db.scores).get()).single.spaceId, 's1');
   });
 
+  test('archiving hides a semester and hands over the active flag',
+      () async {
+    final repo = SemesterRepository(db);
+    final source = (await repo.getSemesters()).single;
+    final created = await repo.createSemester('Kelas 12');
+    expect(created.isActive, isTrue);
+
+    await repo.archiveSemester(created.id);
+
+    final archived =
+        (await repo.getSemesters()).firstWhere((s) => s.id == created.id);
+    expect(archived.archived, isTrue);
+    expect(archived.isActive, isFalse);
+    // The previous semester takes the flag back.
+    expect((await repo.activeSemester())?.id, source.id);
+
+    await repo.restoreSemester(created.id);
+    final restored =
+        (await repo.getSemesters()).firstWhere((s) => s.id == created.id);
+    expect(restored.archived, isFalse);
+    expect(restored.isActive, isFalse);
+  });
+
   test('a new space lands in the active semester', () async {
     await SpaceRepository(db).insertSpace(spaceFixture('s1', 'Kalkulus'));
     final space = await SpaceRepository(db).getSpace('s1');

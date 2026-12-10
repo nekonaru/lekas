@@ -49,6 +49,7 @@ void main() {
     'idx_focus_sessions_task',
     'idx_habit_checks_habit_date',
     'idx_habits_deleted',
+    'idx_journal_date',
     'idx_reminders_fire',
     'idx_reminders_task',
     'idx_scores_space',
@@ -107,12 +108,14 @@ void main() {
     await seed.customStatement('DROP TABLE IF EXISTS flash_cards');
     await seed.customStatement('DROP TABLE IF EXISTS scores');
     await seed.customStatement('DROP TABLE IF EXISTS habit_checks');
+    await seed.customStatement('DROP TABLE IF EXISTS journal_entries');
     await seed.customStatement('DROP TABLE IF EXISTS habits');
+    await seed.customStatement('DROP TABLE IF EXISTS journal_entries');
     await seed.customStatement('PRAGMA user_version = 2');
     await seed.close();
   }
 
-  test('upgrading a v1.0.0 schema 2 database to schema 16 succeeds', () async {
+  test('upgrading a v1.0.0 schema 2 database to schema 17 succeeds', () async {
     await createSchema2File();
 
     // Reopen with the shipped database: onUpgrade(from: 2, to: 13) runs.
@@ -123,7 +126,7 @@ void main() {
 
     // The version is now the current schema.
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 16);
+    expect(version.read<int>('user_version'), 17);
 
     // Every schema index was recreated by the upgrade, including schema 8.
     expect(await idxNames(db), schemaIndexes);
@@ -170,7 +173,9 @@ void main() {
     await seed.customStatement('DROP TABLE IF EXISTS flash_cards');
     await seed.customStatement('DROP TABLE IF EXISTS scores');
     await seed.customStatement('DROP TABLE IF EXISTS habit_checks');
+    await seed.customStatement('DROP TABLE IF EXISTS journal_entries');
     await seed.customStatement('DROP TABLE IF EXISTS habits');
+    await seed.customStatement('DROP TABLE IF EXISTS journal_entries');
     await seed.into(seed.spaces).insert(
           SpacesCompanion.insert(
             id: 'space-1',
@@ -197,7 +202,7 @@ void main() {
     await db.close();
   });
 
-  test('a second open at schema 16 does not re-run the upgrade', () async {
+  test('a second open at schema 17 does not re-run the upgrade', () async {
     await createSchema2File();
     final first = AppDatabase(NativeDatabase(file));
     await first.select(first.tasks).get();
@@ -212,7 +217,7 @@ void main() {
     expect(tasks, isEmpty);
     final version =
         await second.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 16);
+    expect(version.read<int>('user_version'), 17);
     await second.close();
   });
 }

@@ -3137,4 +3137,66 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get commandPaletteHint => 'Cari aksi dan layar';
+
+  @override
+  String get archiveSemesterAction => 'Arsipkan semester';
+
+  @override
+  String get restoreSemesterAction => 'Pulihkan semester';
+
+  @override
+  String get archivedSemestersLabel => 'Diarsipkan';
+
+  @override
+  String semesterArchivedToast(String name) {
+    return '$name diarsipkan';
+  }
+
+  @override
+  String get journalTitle => 'Jurnal';
+
+  @override
+  String get journalNote => 'Catatan hari ini';
+
+  @override
+  String get journalNoteHint =>
+      'Apa yang terjadi, apa yang dipelajari, bagaimana perasaanmu';
+
+  @override
+  String get journalSaved => 'Jurnal tersimpan';
+
+  @override
+  String get journalHistory => 'Hari terakhir';
+
+  @override
+  String get journalEmpty => 'Belum ada catatan. Satu baris cukup.';
+
+  @override
+  String get moodLow => 'Hari berat';
+
+  @override
+  String get moodBad => 'Kurang';
+
+  @override
+  String get moodOkay => 'Biasa';
+
+  @override
+  String get moodGood => 'Baik';
+
+  @override
+  String get moodGreat => 'Luar biasa';
+
+  @override
+  String get habitDaysLabel => 'Hari';
+
+  @override
+  String get habitEveryDay => 'Setiap hari';
+
+  @override
+  String habitWeeklyTarget(int count) {
+    return '$count per minggu';
+  }
+
+  @override
+  String get habitWeeklyTargetLabel => 'Target mingguan (1 sampai 7)';
 }

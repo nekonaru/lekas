@@ -81,3 +81,33 @@ int habitWindowCount(
   final wanted = lastNDayKeys(days, end: end).toSet();
   return checkedDays.toSet().intersection(wanted).length;
 }
+
+/// ISO weekdays a habit runs on, parsed from `1,3,5`. Empty means every
+/// day, the pre-schedule behaviour.
+Set<int> habitWeekdays(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return const <int>{};
+  return {
+    for (final part in raw.split(','))
+      if (int.tryParse(part.trim()) case final day?)
+        if (day >= 1 && day <= 7) day,
+  };
+}
+
+/// Whether the habit is scheduled on [day]. No schedule means every day.
+bool habitRunsOn(String? raw, DateTime day) {
+  final days = habitWeekdays(raw);
+  return days.isEmpty || days.contains(day.weekday);
+}
+
+/// The Monday to Sunday keys of the week containing [day].
+List<String> weekKeysOf(DateTime day) {
+  final start = DateTime(day.year, day.month, day.day)
+      .subtract(Duration(days: day.weekday - DateTime.monday));
+  return [for (var i = 0; i < 7; i++) dayKeyOf(start.add(Duration(days: i)))];
+}
+
+/// Check-ins in the week of [day], for a weekly target.
+int habitWeekCount(Iterable<String> checkedDays, DateTime day) {
+  final week = weekKeysOf(day).toSet();
+  return checkedDays.toSet().intersection(week).length;
+}

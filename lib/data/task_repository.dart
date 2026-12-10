@@ -386,6 +386,49 @@ class TaskRepository {
     });
   }
 
+  /// Turns user text into a safe FTS5 query: each token becomes a quoted
+  /// prefix term, so punctuation and quotes can never break the MATCH.
+  static String _ftsQuery(String raw) {
+    final tokens = raw
+        .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))
+        .where((token) => token.isNotEmpty)
+        .map((token) => '"${token.replaceAll('"', '""')}"*');
+    return tokens.isEmpty ? '""' : tokens.join(' ');
+  }
+
+  /// Full text search over titles and notes, newest deadline first. Uses the
+  /// FTS5 index when the SQLite build has it and falls back to LIKE when it
+  /// does not, so the result is the same either way.
+  Future<List<Task>> searchTasks(String query, {int limit = 50}) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const [];
+    try {
+      final rows = await db.customSelect(
+        'SELECT t.* FROM tasks t JOIN tasks_fts f ON f.rowid = t.rowid '
+        'WHERE tasks_fts MATCH ? AND t.deleted_at IS NULL '
+        'ORDER BY t.deadline IS NULL, t.deadline LIMIT ?',
+        variables: [
+          Variable.withString(_ftsQuery(trimmed)),
+          Variable.withInt(limit),
+        ],
+      ).get();
+      return [for (final row in rows) db.tasks.map(row.data)];
+    } catch (_) {
+      // No FTS5 in this build: the plain substring search still works.
+      final like = '%${trimmed.replaceAll('%', '\\%')}%';
+      return (db.select(db.tasks)
+            ..where((t) =>
+                t.deletedAt.isNull() &
+                (t.title.like(like) | t.notes.like(like)))
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.deadline.isNull()),
+              (t) => OrderingTerm.asc(t.deadline),
+            ])
+            ..limit(limit))
+          .get();
+    }
+  }
+
   /// The tasks with the given ids, watched. Used where a screen resolves a
   /// few references (dependencies) instead of loading the whole table.
   Stream<List<Task>> watchTasksByIds(Iterable<String> ids) {

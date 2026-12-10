@@ -126,6 +126,7 @@ class SemesterRepository {
       id: id,
       name: trimmed,
       isActive: activate,
+      archived: false,
       createdAt: now,
       updatedAt: now,
     );
@@ -163,6 +164,44 @@ class SemesterRepository {
       }
     });
     return (semester: created, copied: courses.length);
+  }
+
+  /// Hides a semester from the active list without deleting its courses,
+  /// grades or tasks. Archiving the active one hands the flag to the newest
+  /// remaining semester, so the tab never opens on nothing.
+  Future<void> archiveSemester(String id) async {
+    await db.transaction(() async {
+      final row = await (db.select(db.semesters)
+            ..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      await (db.update(db.semesters)..where((t) => t.id.equals(id))).write(
+        SemestersCompanion(
+          archived: const Value(true),
+          isActive: const Value(false),
+          updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+        ),
+      );
+      if (row?.isActive != true) return;
+      final rest = await (db.select(db.semesters)
+            ..where((t) => t.archived.equals(false))
+            ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+            ..limit(1))
+          .get();
+      for (final semester in rest) {
+        await (db.update(db.semesters)..where((t) => t.id.equals(semester.id)))
+            .write(const SemestersCompanion(isActive: Value(true)));
+      }
+    });
+  }
+
+  /// Brings an archived semester back into the list, inactive.
+  Future<void> restoreSemester(String id) async {
+    await (db.update(db.semesters)..where((t) => t.id.equals(id))).write(
+      SemestersCompanion(
+        archived: const Value(false),
+        updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+      ),
+    );
   }
 
   Future<void> setActive(String id) async {

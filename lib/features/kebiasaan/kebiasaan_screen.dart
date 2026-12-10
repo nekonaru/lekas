@@ -249,6 +249,103 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
     if (mounted) _reload();
   }
 
+  /// Edits a habit's name, weekdays and weekly target. An empty weekday set
+  /// means every day, the original behaviour.
+  Future<void> _editHabit(Habit habit) async {
+    final l10n = AppLocalizations.of(context)!;
+    final nameController = TextEditingController(text: habit.name);
+    final targetController = TextEditingController(
+      text: habit.weeklyTarget == null ? '' : '${habit.weeklyTarget}',
+    );
+    var days = habitWeekdays(habit.scheduleDays);
+    final weekdayNames = {
+      DateTime.monday: l10n.monday,
+      DateTime.tuesday: l10n.tuesday,
+      DateTime.wednesday: l10n.wednesday,
+      DateTime.thursday: l10n.thursday,
+      DateTime.friday: l10n.friday,
+      DateTime.saturday: l10n.saturday,
+      DateTime.sunday: l10n.sunday,
+    };
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(l10n.editLabel),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: nameController,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.habitName,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.habitDaysLabel,
+                  style: Theme.of(dialogContext).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final entry in weekdayNames.entries)
+                      FilterChip(
+                        label: Text(entry.value),
+                        selected: days.contains(entry.key),
+                        onSelected: (selected) => setDialogState(() {
+                          if (selected) {
+                            days.add(entry.key);
+                          } else {
+                            days.remove(entry.key);
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: targetController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l10n.habitWeeklyTargetLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.save),
+            ),
+          ],
+        ),
+      ),
+    );
+    final name = nameController.text.trim();
+    final target = int.tryParse(targetController.text.trim());
+    nameController.dispose();
+    targetController.dispose();
+    if (saved != true || !mounted) return;
+    await ref.read(habitRepositoryProvider).updateHabit(habit.copyWith(
+          name: name.isEmpty ? habit.name : name,
+          scheduleDays: Value(days.isEmpty ? null : (days.toList()..sort()).join(',')),
+          weeklyTarget: Value(target == null || target <= 0 ? null : target.clamp(1, 7)),
+        ));
+    if (mounted) _reload();
+  }
+
   Future<void> _deleteHabit(Habit habit) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
@@ -368,6 +465,7 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
                             .toggleSkip(data.habits[habitIndex].id, dayKey);
                         if (mounted) _reload();
                       },
+                      onEdit: () => _editHabit(data.habits[habitIndex]),
                       onDelete: () => _deleteHabit(data.habits[habitIndex]),
                     ),
                   ),
@@ -454,6 +552,25 @@ Color _hexColor(String hex) {
   return Color(int.parse('FF$value', radix: 16));
 }
 
+/// The habit's weekdays as names, or "every day" when it has no schedule.
+String _scheduleLabel(AppLocalizations l10n, Habit habit) {
+  final days = habitWeekdays(habit.scheduleDays);
+  if (days.isEmpty) return l10n.habitEveryDay;
+  final names = {
+    DateTime.monday: l10n.monday,
+    DateTime.tuesday: l10n.tuesday,
+    DateTime.wednesday: l10n.wednesday,
+    DateTime.thursday: l10n.thursday,
+    DateTime.friday: l10n.friday,
+    DateTime.saturday: l10n.saturday,
+    DateTime.sunday: l10n.sunday,
+  };
+  return (days.toList()..sort())
+      .map((day) => names[day] ?? '')
+      .where((name) => name.isNotEmpty)
+      .join(', ');
+}
+
 class _HabitCard extends StatelessWidget {
   const _HabitCard({
     required this.habit,
@@ -463,6 +580,7 @@ class _HabitCard extends StatelessWidget {
     required this.now,
     required this.onToggle,
     required this.onSkip,
+    required this.onEdit,
     required this.onDelete,
   });
 
@@ -475,6 +593,7 @@ class _HabitCard extends StatelessWidget {
   final DateTime now;
   final ValueChanged<String> onToggle;
   final ValueChanged<String> onSkip;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   @override
@@ -483,10 +602,19 @@ class _HabitCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context).toString();
     final weekdayFormat = DateFormat('E', locale);
+    // Days the habit is not scheduled on behave like rest days: they keep
+    // the streak alive instead of breaking it.
+    final offDays = <String>{};
+    if (habitWeekdays(habit.scheduleDays).isNotEmpty) {
+      for (var i = 0; i < 400; i++) {
+        final day = now.subtract(Duration(days: i));
+        if (!habitRunsOn(habit.scheduleDays, day)) offDays.add(dayKeyOf(day));
+      }
+    }
     final streak = habitStreak(
       checked,
       today: now,
-      skippedDays: skipped,
+      skippedDays: {...skipped, ...offDays},
     );
     final weekCount = checked.where(weekKeys.contains).length;
 
@@ -535,13 +663,42 @@ class _HabitCard extends StatelessWidget {
                         ),
                   ),
                 ),
-                IconButton(
-                  tooltip: l10n.deleteLabel,
-                  icon: const Icon(Icons.delete_outline, size: 20),
-                  onPressed: onDelete,
+                PopupMenuButton<String>(
+                  tooltip: l10n.editLabel,
+                  onSelected: (value) {
+                    if (value == 'edit') {
+                      onEdit();
+                    } else {
+                      onDelete();
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Text(l10n.editLabel),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(l10n.deleteLabel),
+                    ),
+                  ],
                 ),
               ],
             ),
+            if (habit.scheduleDays != null || habit.weeklyTarget != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 24, bottom: 4),
+                child: Text(
+                  [
+                    _scheduleLabel(l10n, habit),
+                    if (habit.weeklyTarget != null)
+                      l10n.habitWeeklyTarget(habit.weeklyTarget!),
+                  ].join(' · '),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                ),
+              ),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -561,7 +718,7 @@ class _HabitCard extends StatelessWidget {
                   ),
                 const Spacer(),
                 Text(
-                  l10n.habitThisWeek(weekCount, weekKeys.length),
+                  l10n.habitThisWeek(weekCount, habit.weeklyTarget ?? weekKeys.length),
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

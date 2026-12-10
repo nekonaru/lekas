@@ -2,6 +2,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lekas/domain/habits.dart';
 
 void main() {
+  group('habit schedule', () {
+    test('no schedule means every day', () {
+      expect(habitWeekdays(null), isEmpty);
+      expect(habitRunsOn(null, DateTime(2026, 12, 10)), isTrue);
+      expect(habitRunsOn('', DateTime(2026, 12, 10)), isTrue);
+    });
+
+    test('a schedule limits the days and ignores garbage', () {
+      // 2026-12-10 is a Thursday (weekday 4).
+      final thursday = DateTime(2026, 12, 10);
+      expect(habitRunsOn('1,4', thursday), isTrue);
+      expect(habitRunsOn('1,3', thursday), isFalse);
+      expect(habitWeekdays('1,9,x,3'), {1, 3});
+    });
+
+    test('the week runs Monday to Sunday', () {
+      final thursday = DateTime(2026, 12, 10);
+      final week = weekKeysOf(thursday);
+      expect(week.first, '2026-12-07');
+      expect(week.last, '2026-12-13');
+      expect(habitWeekCount(['2026-12-07', '2026-12-10', '2026-12-14'], thursday),
+          2);
+    });
+  });
+
   test('dayKeyOf formats the local day with padding', () {
     expect(dayKeyOf(DateTime(2026, 1, 5)), '2026-01-05');
     expect(dayKeyOf(DateTime(2026, 12, 31)), '2026-12-31');
