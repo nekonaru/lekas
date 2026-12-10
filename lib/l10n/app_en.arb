@@ -1028,5 +1028,13 @@
   "dailyCapacityRemaining": "{minutes} minutes left today",
   "@dailyCapacityRemaining": { "placeholders": { "minutes": { "type": "int" } } },
   "dailyCapacityOver": "{minutes} minutes over budget",
-  "@dailyCapacityOver": { "placeholders": { "minutes": { "type": "int" } } }
+  "@dailyCapacityOver": { "placeholders": { "minutes": { "type": "int" } } },
+  "typeTyped": "Typed answer",
+  "typedAnswerHint": "Type your answer",
+  "checkAnswer": "Check",
+  "typedCorrect": "Correct",
+  "typedWrong": "Not quite",
+  "answerLabel": "Answer",
+  "cumulativeGpa": "Cumulative GPA {value}",
+  "@cumulativeGpa": { "placeholders": { "value": { "type": "String" } } }
 }

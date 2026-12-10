@@ -1028,5 +1028,13 @@
   "dailyCapacityRemaining": "Sisa {minutes} menit hari ini",
   "@dailyCapacityRemaining": { "placeholders": { "minutes": { "type": "int" } } },
   "dailyCapacityOver": "Lebih {minutes} menit dari kapasitas",
-  "@dailyCapacityOver": { "placeholders": { "minutes": { "type": "int" } } }
+  "@dailyCapacityOver": { "placeholders": { "minutes": { "type": "int" } } },
+  "typeTyped": "Jawaban ketik",
+  "typedAnswerHint": "Ketik jawabanmu",
+  "checkAnswer": "Periksa",
+  "typedCorrect": "Benar",
+  "typedWrong": "Belum tepat",
+  "answerLabel": "Jawaban",
+  "cumulativeGpa": "IPK kumulatif {value}",
+  "@cumulativeGpa": { "placeholders": { "value": { "type": "String" } } }
 }

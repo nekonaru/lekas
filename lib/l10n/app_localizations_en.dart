@@ -3060,4 +3060,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String dailyCapacityOver(int minutes) {
     return '$minutes minutes over budget';
   }
+
+  @override
+  String get typeTyped => 'Typed answer';
+
+  @override
+  String get typedAnswerHint => 'Type your answer';
+
+  @override
+  String get checkAnswer => 'Check';
+
+  @override
+  String get typedCorrect => 'Correct';
+
+  @override
+  String get typedWrong => 'Not quite';
+
+  @override
+  String get answerLabel => 'Answer';
+
+  @override
+  String cumulativeGpa(String value) {
+    return 'Cumulative GPA $value';
+  }
 }

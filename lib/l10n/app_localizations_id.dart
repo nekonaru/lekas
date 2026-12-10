@@ -3063,4 +3063,27 @@ class AppLocalizationsId extends AppLocalizations {
   String dailyCapacityOver(int minutes) {
     return 'Lebih $minutes menit dari kapasitas';
   }
+
+  @override
+  String get typeTyped => 'Jawaban ketik';
+
+  @override
+  String get typedAnswerHint => 'Ketik jawabanmu';
+
+  @override
+  String get checkAnswer => 'Periksa';
+
+  @override
+  String get typedCorrect => 'Benar';
+
+  @override
+  String get typedWrong => 'Belum tepat';
+
+  @override
+  String get answerLabel => 'Jawaban';
+
+  @override
+  String cumulativeGpa(String value) {
+    return 'IPK kumulatif $value';
+  }
 }

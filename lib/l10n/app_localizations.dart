@@ -5569,6 +5569,48 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lebih {minutes} menit dari kapasitas'**
   String dailyCapacityOver(int minutes);
+
+  /// No description provided for @typeTyped.
+  ///
+  /// In id, this message translates to:
+  /// **'Jawaban ketik'**
+  String get typeTyped;
+
+  /// No description provided for @typedAnswerHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik jawabanmu'**
+  String get typedAnswerHint;
+
+  /// No description provided for @checkAnswer.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa'**
+  String get checkAnswer;
+
+  /// No description provided for @typedCorrect.
+  ///
+  /// In id, this message translates to:
+  /// **'Benar'**
+  String get typedCorrect;
+
+  /// No description provided for @typedWrong.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum tepat'**
+  String get typedWrong;
+
+  /// No description provided for @answerLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Jawaban'**
+  String get answerLabel;
+
+  /// No description provided for @cumulativeGpa.
+  ///
+  /// In id, this message translates to:
+  /// **'IPK kumulatif {value}'**
+  String cumulativeGpa(String value);
 }
 
 class _AppLocalizationsDelegate

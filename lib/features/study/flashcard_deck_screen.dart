@@ -550,6 +550,10 @@ Future<bool> showFlashcardEditor(
                       value: 'pair',
                       child: Text(l10n.typePair),
                     ),
+                    DropdownMenuItem(
+                      value: 'typed',
+                      child: Text(l10n.typeTyped),
+                    ),
                   ],
                   onChanged: (value) {
                     if (value == null) return;

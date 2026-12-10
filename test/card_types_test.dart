@@ -2,6 +2,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lekas/domain/card_types.dart';
 
 void main() {
+  group('typed answers', () {
+    test('case, spacing and a trailing period are forgiven', () {
+      expect(typedMatches('Mitochondria', '  mitochondria '), isTrue);
+      expect(typedMatches('Hukum Ohm', 'hukum   ohm'), isTrue);
+      expect(typedMatches('Fotosintesis.', 'fotosintesis'), isTrue);
+      expect(typedMatches('Kloroplas', 'klorofil'), isFalse);
+    });
+
+    test('an empty expected answer never matches', () {
+      expect(typedMatches('', ''), isFalse);
+      expect(typedMatches('   ', 'x'), isFalse);
+    });
+
+    test('normalizeAnswer collapses whitespace', () {
+      expect(normalizeAnswer('  A  B '), 'a b');
+    });
+
+    test('typed is one of the card kinds', () {
+      expect(kCardKinds, contains('typed'));
+    });
+  });
+
   test('choices split on semicolons and ignore blanks', () {
     expect(
       parseChoices('A; B ;; C'),

@@ -1,7 +1,7 @@
 /// Card type helpers for the flashcard variants. Pure and offline.
 library;
 
-const List<String> kCardKinds = ['qa', 'cloze', 'choice', 'order', 'pair'];
+const List<String> kCardKinds = ['qa', 'cloze', 'choice', 'order', 'pair', 'typed'];
 
 /// Order cards keep their items separated by newlines in the front field.
 List<String> parseOrderSteps(String? raw) => (raw ?? '')
@@ -38,3 +38,22 @@ bool choiceMatches(String? options, String back, String chosen) =>
 
 /// A cloze card marks its blank with `____` in the front text.
 bool hasClozeBlank(String front) => front.contains('____');
+
+/// Lowercase, trim and collapse whitespace, the comparison basis for a
+/// typed answer.
+String normalizeAnswer(String value) =>
+    value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+/// A typed card accepts its expected answer with any case, spacing or a
+/// trailing period, so the learner is graded on the content, not on typing.
+bool typedMatches(String expected, String answer) {
+  String clean(String value) {
+    var out = normalizeAnswer(value);
+    out = out.replaceAll(RegExp(r'[.,;:!?]+$'), '');
+    return out;
+  }
+
+  final wanted = clean(expected);
+  if (wanted.isEmpty) return false;
+  return clean(answer) == wanted;
+}

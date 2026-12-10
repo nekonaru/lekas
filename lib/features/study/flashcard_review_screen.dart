@@ -39,6 +39,27 @@ class _FlashcardReviewScreenState
   int _reviewed = 0;
   Map<String, String> _imagePaths = const {};
 
+  /// Typed-answer cards: the field, and whether it was checked yet.
+  final _typedController = TextEditingController();
+  bool _typedChecked = false;
+  bool _typedCorrect = false;
+
+  @override
+  void dispose() {
+    _typedController.dispose();
+    super.dispose();
+  }
+
+  /// Compares the answer with the card back without grading yet: the learner
+  /// sees the expected answer, then picks a grade.
+  void _checkTyped(FlashCard card) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _typedChecked = true;
+      _typedCorrect = typedMatches(card.back, _typedController.text);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -82,9 +103,55 @@ class _FlashcardReviewScreenState
     setState(() {
       _reviewed += 1;
       _flipped = false;
+      _typedChecked = false;
+      _typedCorrect = false;
+      _typedController.clear();
       _index += 1;
       _grading = false;
     });
+  }
+
+  /// The typed-answer card: the prompt, and the expected answer once the
+  /// user's answer has been checked.
+  Widget _typedCard(FlashCard card, TextStyle? style) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: colors.primary.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: colors.primary.withValues(alpha: 0.35),
+          width: 1.5,
+        ),
+      ),
+      padding: const EdgeInsets.all(28),
+      child: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(card.front, style: style, textAlign: TextAlign.center),
+              if (_typedChecked) ...[
+                const SizedBox(height: 20),
+                Text(
+                  AppLocalizations.of(context)!.answerLabel,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  card.back,
+                  style: style,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _face(FlashCard card, bool flipped, TextStyle? style) {
@@ -265,6 +332,17 @@ class _FlashcardReviewScreenState
                 ),
               const SizedBox(height: 12),
               // The card: a real 3D flip with the shared motion curve.
+              if (card.kind == 'typed')
+                Expanded(
+                  child: _typedCard(
+                    card,
+                    Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.35,
+                        ),
+                  ),
+                )
+              else
               Expanded(
                 child: FlipCard(
                   key: ValueKey(card.id),
@@ -289,13 +367,51 @@ class _FlashcardReviewScreenState
                 ),
               ),
               const SizedBox(height: 12),
-              if (!_flipped)
+              if (!_flipped && card.kind != 'typed')
                 Text(
                   l10n.tapToFlip,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
                 ),
+              if (card.kind == 'typed' && !_typedChecked) ...[
+                TextField(
+                  controller: _typedController,
+                  autofocus: true,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _checkTyped(card),
+                  decoration: InputDecoration(
+                    hintText: l10n.typedAnswerHint,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FilledButton(
+                  onPressed: () => _checkTyped(card),
+                  child: Text(l10n.checkAnswer),
+                ),
+              ],
+              if (card.kind == 'typed' && _typedChecked) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      _typedCorrect ? Icons.check_circle : Icons.cancel,
+                      color: _typedCorrect ? colors.primary : colors.error,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      _typedCorrect ? l10n.typedCorrect : l10n.typedWrong,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: _typedCorrect ? colors.primary : colors.error,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
               const SizedBox(height: 12),
               if (card.kind == 'choice' && !_flipped) ...[
                 Text(
@@ -332,7 +448,7 @@ class _FlashcardReviewScreenState
                     child: _GradeButton(
                       label: l10n.gradeForgot,
                       color: const Color(0xFFEF4444),
-                      enabled: _flipped,
+                      enabled: _flipped || _typedChecked,
                       onTap: () => _grade(1),
                     ),
                   ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/components/empty_state.dart';
 import '../../data/providers.dart';
+import '../../domain/gpa.dart';
 import '../../domain/transcript.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -15,7 +16,7 @@ class TranscriptScreen extends ConsumerStatefulWidget {
 }
 
 class _TranscriptScreenState extends ConsumerState<TranscriptScreen> {
-  late Future<List<TranscriptEntry>> _data;
+  late Future<({List<TranscriptEntry> entries, double? gpa})> _data;
 
   @override
   void initState() {
@@ -23,9 +24,13 @@ class _TranscriptScreenState extends ConsumerState<TranscriptScreen> {
     _data = _load();
   }
 
-  Future<List<TranscriptEntry>> _load() async {
-    final semesters = await ref.read(semesterRepositoryProvider).getSemesters();
-    final spaces = await ref.read(spaceRepositoryProvider).getSpaces();
+  Future<({List<TranscriptEntry> entries, double? gpa})> _load() async {
+    // Both repositories before the first await: ref is unusable after the
+    // screen is disposed.
+    final semesterRepo = ref.read(semesterRepositoryProvider);
+    final spaceRepo = ref.read(spaceRepositoryProvider);
+    final semesters = await semesterRepo.getSemesters();
+    final spaces = await spaceRepo.getSpaces();
     final result = <TranscriptEntry>[];
     for (final semester in semesters) {
       final courses = spaces.where(
@@ -45,7 +50,17 @@ class _TranscriptScreenState extends ConsumerState<TranscriptScreen> {
         ),
       );
     }
-    return result;
+    // Cumulative IPK: SKS weighted on the 4.0 scale, across every
+    // semester, not only the active one.
+    final gpa = weightedGpa([
+      for (final space in spaces)
+        if (space.kind != 'category')
+          (
+            sks: space.sks ?? 0,
+            finalGrade: double.tryParse(space.finalGrade ?? ''),
+          ),
+    ]);
+    return (entries: result, gpa: gpa);
   }
 
   @override
@@ -54,10 +69,11 @@ class _TranscriptScreenState extends ConsumerState<TranscriptScreen> {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.transcriptTitle)),
-      body: FutureBuilder<List<TranscriptEntry>>(
+      body: FutureBuilder<({List<TranscriptEntry> entries, double? gpa})>(
         future: _data,
         builder: (context, snapshot) {
-          final entries = snapshot.data;
+          final entries = snapshot.data?.entries;
+          final gpa = snapshot.data?.gpa;
           if (entries == null) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -97,6 +113,16 @@ class _TranscriptScreenState extends ConsumerState<TranscriptScreen> {
                               fontWeight: FontWeight.w800,
                             ),
                       ),
+                      if (gpa != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.cumulativeGpa(gpa.toStringAsFixed(2)),
+                          style: TextStyle(
+                            color: colors.onPrimaryContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
