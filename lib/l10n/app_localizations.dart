@@ -6061,6 +6061,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'File itu bukan deck Lekas'**
   String get deckImportInvalid;
+
+  /// No description provided for @searchSettingsHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari pengaturan'**
+  String get searchSettingsHint;
+
+  /// No description provided for @coachToday.
+  ///
+  /// In id, this message translates to:
+  /// **'Geser kanan untuk menyelesaikan tugas, kiri untuk menundanya. Tekan lama untuk memilih beberapa.'**
+  String get coachToday;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengerti'**
+  String get gotIt;
 }
 
 class _AppLocalizationsDelegate

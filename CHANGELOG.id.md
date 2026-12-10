@@ -9,6 +9,8 @@ Rilis terfokus: deck berpindah antar ponsel sebagai satu dokumen, dan kalender m
 ### Fitur baru
 
 - **Berbagi deck.** Ekspor satu deck sebagai dokumen JSON (isi kartu, tipe, opsi, dan tag) lalu impor ke deck mana pun.
+- **Pencarian Pengaturan.** Kolom cari menyaring setiap entri pengaturan menurut label dan menjalankan aksi yang sama.
+- **Tips pertama.** Kartu sekali tampil di Hari Ini menjelaskan gestur geser dan tekan lama.
 - **Kalender dua panel.** Di tablet dan jendela lebar, grid bulan dan agenda hari berdampingan, bukan bertumpuk.
 
 ## v6.2.0

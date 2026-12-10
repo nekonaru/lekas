@@ -3342,4 +3342,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deckImportInvalid => 'That file is not a Lekas deck';
+
+  @override
+  String get searchSettingsHint => 'Search settings';
+
+  @override
+  String get coachToday =>
+      'Swipe right to finish a task, left to postpone it. Long press to pick several.';
+
+  @override
+  String get gotIt => 'Got it';
 }

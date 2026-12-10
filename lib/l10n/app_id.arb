@@ -1122,5 +1122,8 @@
   "deckImport": "Impor deck",
   "deckImported": "{count} kartu ditambahkan",
   "@deckImported": { "placeholders": { "count": { "type": "int" } } },
-  "deckImportInvalid": "File itu bukan deck Lekas"
+  "deckImportInvalid": "File itu bukan deck Lekas",
+  "searchSettingsHint": "Cari pengaturan",
+  "coachToday": "Geser kanan untuk menyelesaikan tugas, kiri untuk menundanya. Tekan lama untuk memilih beberapa.",
+  "gotIt": "Mengerti"
 }

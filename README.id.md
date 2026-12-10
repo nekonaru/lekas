@@ -109,6 +109,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 |-------|-----------|
 | **Layar Hari Ini** | Skor urgensi dengan bagian terlambat, hari ini, menunggu, dan suatu hari nanti, plus snackbar undo; setiap kartu membawa nama kategori atau mata kuliahnya |
 | **Aksi cerdas** | Tekan lama untuk pilih banyak dan aksi massal, geser kanan untuk menyelesaikan, geser kiri untuk menunda |
+| **Tips pertama** | Kartu sekali tampil di Hari Ini menjelaskan gestur geser dan tekan lama, lalu tidak muncul lagi |
 | **Mode fokus** | Maksimal tiga tugas per hari, timer fokus dan istirahat yang bisa diatur dengan jeda otomatis yang tetap tepat saat aplikasi di background, dan yang tidak muat dibawa ke hari berikutnya (5.24) |
 | **Pelacak kebiasaan** | Kebiasaan: centang kebiasaan harian dengan grid 7 hari, hari libur tekan-lama yang menjaga streak, heatmap centangan 90 hari, pengingat harian opsional dengan jam pilihan, dan total mingguan di bagian Belajar pada drawer |
 | **Jadwal kebiasaan** | Hari dalam pekan dan target mingguan per kebiasaan, bisa diubah dari kartunya; hari libur menjaga streak, bukan memutusnya |
@@ -186,6 +187,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 |-------|-----------|
 | **Antarmuka Indonesia dan Inggris** | Indonesia secara default; ganti ke English di Pengaturan |
 | **Pengaturan terkelompok** | Pengaturan terbuka dengan header brand (mark, tagline, chip versi) dan kartu membulat dengan ikon berwarna: Tampilan, Pengingat, Cadangan, Alat, Pintasan, Sekolah, Sponsor, dan Tentang |
+| **Pencarian Pengaturan** | Kolom cari menyaring setiap entri pengaturan menurut labelnya dan menjalankan aksi yang sama saat diketuk |
 | **Tema** | Terang, gelap, atau ikuti sistem |
 | **Kontras tinggi** | Tinta dan tepi lebih tegas di atas tema mana pun, untuk pembaca yang butuh pemisahan lebih jelas |
 | **AMOLED hitam** | Permukaan gelap hitam pekat untuk layar OLED, satu sakelar di Tampilan |

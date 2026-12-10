@@ -1122,5 +1122,8 @@
   "deckImport": "Import deck",
   "deckImported": "{count} cards added",
   "@deckImported": { "placeholders": { "count": { "type": "int" } } },
-  "deckImportInvalid": "That file is not a Lekas deck"
+  "deckImportInvalid": "That file is not a Lekas deck",
+  "searchSettingsHint": "Search settings",
+  "coachToday": "Swipe right to finish a task, left to postpone it. Long press to pick several.",
+  "gotIt": "Got it"
 }

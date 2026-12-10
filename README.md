@@ -109,6 +109,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 |---------|-------------|
 | **Today screen** | Urgency score with overdue, today, waiting and someday sections, plus an undo snackbar; every card shows its category or course |
 | **Smart actions** | Long press for multi select and bulk actions, swipe right to finish, swipe left to postpone |
+| **First-run tip** | A one-time card on Today explains the swipe and long-press gestures, then stays dismissed |
 | **Focus mode** | At most three tasks a day, an adjustable focus/break timer with an automatic break that keeps correct time while the app is in the background, and what did not fit carries over (5.24) |
 | **Habit tracker** | Kebiasaan: check-off habits with a 7-day grid, long-press rest days that protect the streak, a 90-day check-in heatmap, an optional daily reminder with a chosen time and the weekly total in the drawer's Study section |
 | **Habit schedule** | Weekdays and a weekly target per habit, editable from the card; off days keep the streak instead of breaking it |
@@ -186,6 +187,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 |---------|-------------|
 | **English and Indonesian UI** | Indonesian by default; switch to English in Settings |
 | **Grouped Settings** | Settings opens with a brand header (mark, tagline, version chip) and grouped rounded cards with tinted icons: Appearance, Reminders, Backup, Tools, Shortcuts, School, Sponsors and About |
+| **Settings search** | A search field filters every setting entry by its label and runs the same action when tapped |
 | **Themes** | Light, dark, or follow system |
 | **High contrast** | Stronger ink and edges on top of either theme, for readers who need more separation |
 | **AMOLED black** | Pure black dark surfaces for OLED screens, one switch in Appearance |

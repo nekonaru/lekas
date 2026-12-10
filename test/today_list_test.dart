@@ -9,6 +9,7 @@ import 'package:lekas/core/components/selection_bottom_bar.dart';
 import 'package:lekas/core/components/task_section.dart';
 import 'package:lekas/data/database.dart';
 import 'package:lekas/data/providers.dart';
+import 'package:lekas/data/settings_repository.dart';
 import 'package:lekas/data/task_dep_repository.dart';
 import 'package:lekas/data/task_repository.dart';
 import 'package:lekas/features/tasks/task_detail_screen.dart';
@@ -161,6 +162,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TaskDetailScreen), findsOneWidget);
+
+    await unmountTree(tester);
+  });
+
+  testWidgets('the first-run tip is dismissed for good', (tester) async {
+    final db = await seededDb();
+
+    await tester.pumpWidget(host(db));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('today-coach')), findsOneWidget);
+
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('today-coach')), findsNothing);
+    expect(
+      await SettingsRepository(db).get('coach_today_seen'),
+      '1',
+    );
+
+    // A fresh open no longer shows it.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pumpWidget(host(db));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('today-coach')), findsNothing);
 
     await unmountTree(tester);
   });

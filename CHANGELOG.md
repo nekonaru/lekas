@@ -9,6 +9,8 @@ A focused release: decks travel between phones as one document, and the calendar
 ### New features
 
 - **Deck sharing.** Export a whole deck as a JSON document (card content, types, options and tags) and import it into any deck.
+- **Settings search.** A search field filters every setting entry by its label and runs the same action.
+- **First-run tip.** A one-time card on Today explains the swipe and long-press gestures.
 - **Two-pane calendar.** On tablets and wide windows the month grid and the day agenda sit side by side instead of stacked.
 
 ## v6.2.0

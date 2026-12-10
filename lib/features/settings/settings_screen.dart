@@ -44,6 +44,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _weeklySummary = true;
   bool _autoUpdateCheck = true;
   bool _checkingUpdate = false;
+  final _searchController = TextEditingController();
+  String _query = '';
   bool _amoled = false;
   bool _highContrast = false;
 
@@ -52,6 +54,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     super.initState();
     _load();
   }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  /// Every setting, searchable by its own label. Tapping a result runs the
+  /// same handler the tile does, so search never invents an action.
+  List<({IconData icon, String label, VoidCallback run})> _searchEntries(
+    AppLocalizations l10n,
+  ) => [
+    (icon: Icons.language, label: l10n.language, run: _pickLanguage),
+    (icon: Icons.school_outlined, label: l10n.levelLabel, run: _pickLevel),
+    (icon: Icons.dark_mode_outlined, label: l10n.darkMode, run: _pickThemeMode),
+    (icon: Icons.color_lens_outlined, label: l10n.accentColor, run: _pickAccent),
+    (icon: Icons.text_fields, label: l10n.fontSize, run: _pickFontScale),
+    (icon: Icons.contrast, label: l10n.amoledMode, run: _toggleAmoled),
+    (icon: Icons.tonality_outlined, label: l10n.highContrastMode, run: _toggleHighContrast),
+    (icon: Icons.notifications_active_outlined, label: l10n.reminderIntensity, run: _pickIntensity),
+    (icon: Icons.price_check_outlined, label: l10n.notificationBudget, run: _pickBudget),
+    (icon: Icons.file_download_outlined, label: l10n.exportBackup, run: () => _push(const BackupScreen())),
+    (icon: Icons.file_upload_outlined, label: l10n.importBackup, run: () => _push(const BackupScreen())),
+    (icon: Icons.notifications_active_outlined, label: l10n.checkReminder, run: () => _push(const DiagnosticScreen())),
+    (icon: Icons.monitor_heart_outlined, label: l10n.healthTitle, run: () => _push(const SystemHealthScreen())),
+    (icon: Icons.lock_outline, label: l10n.appLockTitle, run: () => _push(const AppLockScreen())),
+    (icon: Icons.repeat, label: l10n.simpleRecurringTasksTitle, run: () => _push(const TugasBerulangScreen())),
+    (icon: Icons.copy_all_outlined, label: l10n.duplicateDetectionTitle, run: () => _push(const DuplicateDetectionScreen())),
+    (icon: Icons.merge_type, label: l10n.mergeImportTitle, run: () => _push(const ImportMergeScreen())),
+    (icon: Icons.share_outlined, label: l10n.exportImagePdfTitle, run: () => _push(const ExportGambarPDFScreen())),
+    (icon: Icons.list_alt, label: l10n.taskListTitle, run: () => _push(const TasksScreen())),
+    (icon: Icons.timer_outlined, label: l10n.widgetExamCountdown, run: _openExamCountdown),
+    (icon: Icons.star_outline, label: l10n.widgetTodayFocus, run: () => _push(const FokusHariIniScreen())),
+    (icon: Icons.calendar_month_outlined, label: l10n.semesterTitle, run: () => _push(const SemesterScreen())),
+    (icon: Icons.notifications_outlined, label: l10n.iconShortcutsTitle, run: () => _push(const PintasanIkonScreen())),
+    (icon: Icons.play_circle_outline, label: l10n.demoModeTitle, run: () => _push(const ModeDemoScreen())),
+    (icon: Icons.info_outline, label: l10n.aboutLekas, run: _showAbout),
+    (icon: Icons.description_outlined, label: l10n.licenseTitle, run: _showLicense),
+  ];
 
   Future<void> _load() async {
     // Futures are asked for before the first await: ref is unusable once
@@ -546,6 +587,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
 
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: l10n.searchSettingsHint,
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: l10n.closeLabel,
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                      ),
+              ),
+              onChanged: (value) => setState(() => _query = value),
+            ),
+          ),
+          if (_query.isNotEmpty) ...[
+            for (final entry in _searchEntries(l10n).where((entry) =>
+                entry.label
+                    .toLowerCase()
+                    .contains(_query.trim().toLowerCase())))
+              ListTile(
+                leading: Icon(entry.icon, color: colors.primary),
+                title: Text(entry.label),
+                onTap: () {
+                  _searchController.clear();
+                  setState(() => _query = '');
+                  entry.run();
+                },
+              ),
+          ] else ...[
+
           // --- Appearance ---
           _settingsSection(l10n.sectionAppearance, Icons.palette_outlined),
           _groupCard(colors, [
@@ -909,6 +988,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ]),
           const SizedBox(height: 24),
+          ],
         ],
       ),
     );

@@ -3346,4 +3346,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deckImportInvalid => 'File itu bukan deck Lekas';
+
+  @override
+  String get searchSettingsHint => 'Cari pengaturan';
+
+  @override
+  String get coachToday =>
+      'Geser kanan untuk menyelesaikan tugas, kiri untuk menundanya. Tekan lama untuk memilih beberapa.';
+
+  @override
+  String get gotIt => 'Mengerti';
 }

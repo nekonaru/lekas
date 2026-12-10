@@ -69,6 +69,10 @@ class _CapacityEntry extends _Entry {
   final Widget bar;
 }
 
+class _CoachEntry extends _Entry {
+  const _CoachEntry();
+}
+
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
@@ -147,10 +151,29 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     _loadWarnings();
     _loadDueCards();
     _loadCapacity();
+    _loadCoach();
   }
 
   /// The user's daily minute budget, editable from the capacity bar.
   int _capacityMinutes = 120;
+
+  /// The first-run tip stays until it is dismissed once.
+  bool _coachSeen = true;
+
+  Future<void> _loadCoach() async {
+    final seen = await ref
+        .read(settingsRepositoryProvider)
+        .get('coach_today_seen');
+    if (!mounted) return;
+    setState(() => _coachSeen = seen == '1');
+  }
+
+  Future<void> _dismissCoach() async {
+    await ref
+        .read(settingsRepositoryProvider)
+        .set('coach_today_seen', '1');
+    if (mounted) setState(() => _coachSeen = true);
+  }
 
   Future<void> _loadCapacity() async {
     final raw = await ref
@@ -421,6 +444,42 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
           onPressed: () => setState(() => _dismissedSuggestionId = task.id),
         ),
         onTap: () => _navigateToDetail(context, task.id),
+      ),
+    );
+  }
+
+  /// The one-time tip: swipe gestures and multi select, dismissed for good.
+  Widget _coachCard(AppLocalizations l10n) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Card(
+        color: colors.tertiaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.coachToday,
+                style: TextStyle(color: colors.onTertiaryContainer),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _dismissCoach,
+                  child: Text(
+                    l10n.gotIt,
+                    style: TextStyle(
+                      color: colors.onTertiaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -746,6 +805,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
           );
           final capacity = _capacityBar(allTasks, now);
           final entries = <_Entry>[
+            if (!_coachSeen) const _CoachEntry(),
             if (warning != null) _WarningEntry(warning),
             if (capacity != null) _CapacityEntry(capacity),
             if (_dueCards > 0 && !_dismissedStudy) const _StudyEntry(),
@@ -802,6 +862,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                   _CapacityEntry(:final bar) => KeyedSubtree(
                     key: const ValueKey('today-capacity'),
                     child: bar,
+                  ),
+                  _CoachEntry() => KeyedSubtree(
+                    key: const ValueKey('today-coach'),
+                    child: _coachCard(l10n),
                   ),
                   _TitleEntry(:final section, :final count) =>
                     TaskSectionHeader(
