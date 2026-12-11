@@ -527,6 +527,8 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   Future<void> _addSubtask(BuildContext context, String taskId, int nextOrder) async {
     final controller = TextEditingController();
     final l10n = AppLocalizations.of(context)!;
+    // A second tap before the dialog closes would insert the subtask twice.
+    var saving = false;
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -543,7 +545,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           ),
           TextButton(
             onPressed: () async {
+              if (saving) return;
               if (controller.text.isEmpty) return;
+              saving = true;
               final navigator = Navigator.of(context);
               await ref.read(subtaskRepositoryProvider).insertSubtask(Subtask(
                 id: const Uuid().v4(),

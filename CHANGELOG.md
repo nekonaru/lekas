@@ -2,6 +2,22 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.5.0
+
+The data-in release: a Markdown checklist imports back as tasks, a CSV without a title column asks which column it is, and the last save buttons are guarded.
+
+### New features
+
+- **Markdown import.** A checklist (- [ ] task) from any notes app becomes inbox tasks, done ones included, in one batch.
+
+### Improvements
+
+- **CSV title mapping.** A CSV without a title header asks which column holds the title instead of refusing the file.
+
+### Bug fixes
+
+- **Double taps.** The subtask dialog, the score dialog and duplicate merge can no longer run twice.
+
 ## v6.4.0
 
 A small release: global search now reads the SQL full text index, and a few remaining per-frame queries and merge edge cases are fixed.

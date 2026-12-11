@@ -48,6 +48,28 @@ String tasksToMarkdown(
   return buffer.toString();
 }
 
+/// One task read back from a Markdown checklist.
+typedef MarkdownTask = ({String title, bool done});
+
+/// Reads `- [ ]` / `- [x]` checklist lines (also `*` and `+` bullets) from a
+/// Markdown document. Headings, prose and nested items are flattened into
+/// one list; an unchecked item is a to-do, a checked one is done.
+List<MarkdownTask> parseTaskMarkdown(String content) {
+  final rows = <MarkdownTask>[];
+  final pattern = RegExp(r'^\s*[-*+]\s+\[( |x|X)\]\s+(.*\S)\s*$');
+  for (final line in content.split(RegExp(r'\r?\n'))) {
+    final match = pattern.firstMatch(line);
+    if (match == null) continue;
+    final title = match.group(2)!.trim();
+    if (title.isEmpty) continue;
+    rows.add((
+      title: title.length > 500 ? title.substring(0, 500) : title,
+      done: match.group(1)!.toLowerCase() == 'x',
+    ));
+  }
+  return rows;
+}
+
 /// Every live card as a front, an indented answer and its deck.
 String cardsToMarkdown(
   Iterable<FlashCard> cards, {

@@ -3356,4 +3356,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get gotIt => 'Mengerti';
+
+  @override
+  String get csvPickTitleColumn => 'Kolom mana yang berisi judul tugas?';
+
+  @override
+  String get markdownImportTitle => 'Impor tugas dari Markdown';
+
+  @override
+  String get markdownImportBody =>
+      'Baca checklist (- [ ] tugas) sebagai tugas inbox, yang selesai ikut';
+
+  @override
+  String markdownImportConfirm(int count) {
+    return '$count tugas akan ditambahkan ke inbox';
+  }
 }

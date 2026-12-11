@@ -1125,5 +1125,10 @@
   "deckImportInvalid": "That file is not a Lekas deck",
   "searchSettingsHint": "Search settings",
   "coachToday": "Swipe right to finish a task, left to postpone it. Long press to pick several.",
-  "gotIt": "Got it"
+  "gotIt": "Got it",
+  "csvPickTitleColumn": "Which column holds the task title?",
+  "markdownImportTitle": "Import tasks from Markdown",
+  "markdownImportBody": "Read a checklist (- [ ] task) as inbox tasks, done ones included",
+  "markdownImportConfirm": "{count} tasks will be added to the inbox",
+  "@markdownImportConfirm": { "placeholders": { "count": { "type": "int" } } }
 }

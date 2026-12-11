@@ -2,6 +2,22 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.5.0
+
+Rilis data masuk: checklist Markdown kembali menjadi tugas, CSV tanpa kolom title menanyakan kolomnya, dan tombol simpan terakhir diberi guard.
+
+### Fitur baru
+
+- **Impor Markdown.** Checklist (- [ ] tugas) dari aplikasi catatan apa pun menjadi tugas inbox, yang selesai ikut, dalam satu batch.
+
+### Peningkatan
+
+- **Pemetaan kolom CSV.** CSV tanpa header title menanyakan kolom mana yang berisi judul, bukan menolak filenya.
+
+### Perbaikan bug
+
+- **Ketukan ganda.** Dialog subtugas, dialog nilai, dan gabung duplikat tidak bisa berjalan dua kali.
+
 ## v6.4.0
 
 Rilis kecil: pencarian global kini membaca indeks teks penuh SQL, dan beberapa query per frame serta kasus tepi penggabungan diperbaiki.

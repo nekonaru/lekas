@@ -3352,4 +3352,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gotIt => 'Got it';
+
+  @override
+  String get csvPickTitleColumn => 'Which column holds the task title?';
+
+  @override
+  String get markdownImportTitle => 'Import tasks from Markdown';
+
+  @override
+  String get markdownImportBody =>
+      'Read a checklist (- [ ] task) as inbox tasks, done ones included';
+
+  @override
+  String markdownImportConfirm(int count) {
+    return '$count tasks will be added to the inbox';
+  }
 }

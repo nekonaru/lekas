@@ -35,6 +35,26 @@ void main() {
     expect(md, contains('## Done'));
   });
 
+  test('a checklist reads back into tasks', () {
+    const content = '# Catatan\n'
+        'Teks biasa yang bukan tugas.\n'
+        '- [ ] Beli buku\n'
+        '  - [x] Sudah dicicil\n'
+        '* [X] Kirim laporan\n'
+        '+ [ ]  \n'
+        '- bukan checklist\n';
+    final rows = parseTaskMarkdown(content);
+    expect(rows.map((row) => row.title), ['Beli buku', 'Sudah dicicil', 'Kirim laporan']);
+    expect(rows.map((row) => row.done), [false, true, true]);
+  });
+
+  test('an exported checklist imports back to the same titles', () {
+    final exported = tasksToMarkdown([task('a'), task('b', status: 'done')]);
+    final rows = parseTaskMarkdown(exported);
+    expect(rows.map((row) => row.title), ['Task a', 'Task b']);
+    expect(rows.last.done, isTrue);
+  });
+
   test('cards export front, answer and deck', () {
     final md = cardsToMarkdown(
       [

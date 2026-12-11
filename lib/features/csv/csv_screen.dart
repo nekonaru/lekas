@@ -14,6 +14,7 @@ import '../../core/components/nav_action_tile.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../domain/csv.dart';
+import '../../domain/markdown_export.dart';
 import '../../l10n/app_localizations.dart';
 
 class _ImportRow {
@@ -128,6 +129,71 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
     return date.millisecondsSinceEpoch;
   }
 
+  /// Imports a Markdown checklist (`- [ ] title`) as inbox tasks, done ones
+  /// as finished tasks, in one batch.
+  Future<void> _importMarkdown() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['md', 'markdown', 'txt'],
+      withData: true,
+    );
+    final bytes = result?.files.singleOrNull?.bytes;
+    if (bytes == null) return;
+    final rows = parseTaskMarkdown(utf8.decode(bytes, allowMalformed: true));
+    if (rows.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.csvImportInvalid)));
+      return;
+    }
+    final limited = rows.take(kMaxCsvImport).toList();
+    if (!mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.markdownImportTitle),
+        content: Text(l10n.markdownImportConfirm(limited.length)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.importFileLabel),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _busy = true);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final tasks = [
+      for (final row in limited)
+        Task(
+          id: const Uuid().v4(),
+          title: row.title,
+          priority: 1,
+          status: row.done ? 'done' : 'todo',
+          isGroup: false,
+          pinned: false,
+          inbox: true,
+          sourceText: 'lekas:markdown-import',
+          completedAt: row.done ? now : null,
+          createdAt: now,
+          updatedAt: now,
+        ),
+    ];
+    final database = ref.read(appDatabaseProvider);
+    await database.batch((batch) => batch.insertAll(database.tasks, tasks));
+    if (!mounted) return;
+    setState(() => _busy = false);
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.csvImported(tasks.length))),
+    );
+  }
+
   Future<void> _import() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
@@ -153,10 +219,39 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
       return;
     }
     final header = _normHeader(rows.first);
-    final titleCol = header.indexOf('title');
+    var titleCol = header.indexOf('title');
     if (titleCol < 0) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.csvImportInvalid)));
-      return;
+      // A file from another app often names its title column differently:
+      // ask which one it is instead of refusing the whole import.
+      if (!mounted) return;
+      final preview = rows.length > 1 ? rows[1] : const <String>[];
+      titleCol = await showDialog<int>(
+            context: context,
+            builder: (dialogContext) => SimpleDialog(
+              title: Text(l10n.csvPickTitleColumn),
+              children: [
+                for (var index = 0; index < header.length; index++)
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.pop(dialogContext, index),
+                    child: ListTile(
+                      title: Text(
+                        header[index].isEmpty ? '${index + 1}' : header[index],
+                      ),
+                      subtitle: Text(
+                        index < preview.length ? preview[index] : '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ) ??
+          -1;
+      if (titleCol < 0) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.csvImportInvalid)));
+        return;
+      }
     }
     int col(String name) => header.indexOf(name);
 
@@ -342,6 +437,14 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
             title: l10n.csvImportTitle,
             subtitle: l10n.csvImportBody,
             onTap: _busy ? null : _import,
+          ),
+          const SizedBox(height: 12),
+          NavActionTile(
+            icon: Icons.article_outlined,
+            tint: const Color(0xFF8B5CF6),
+            title: l10n.markdownImportTitle,
+            subtitle: l10n.markdownImportBody,
+            onTap: _busy ? null : _importMarkdown,
           ),
         ],
       ),

@@ -171,7 +171,8 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Ekspor kalender (.ics)** | Setiap tugas yang belum selesai menjadi event sehari penuh dan setiap kelas mingguan menjadi event berulang; filenya bisa dibuka di Google Calendar, Apple Calendar, Outlook, atau aplikasi apa pun yang membaca .ics |
 | **Impor kalender (.ics)** | File .ics berubah menjadi tugas di inbox, ditinjau dulu sebelum diimpor, dibatasi 500 kejadian; aturan mingguan yang didukung (FREQ=WEEKLY dengan BYDAY serta INTERVAL, COUNT, atau UNTIL opsional) diuraikan menjadi tugas bertanggal tersendiri |
 | **Ekspor spreadsheet (.csv)** | Setiap tugas sebagai baris spreadsheet dengan judul, deadline, prioritas, status, ruang, bobot, dan tag |
-| **Impor spreadsheet (.csv)** | Impor CSV dengan kolom title; tag yang dipisah titik koma dibuat saat impor, dibatasi 1000 baris |
+| **Impor spreadsheet (.csv)** | Impor CSV dengan kolom title, atau pilih kolom mana yang berisi judul bila header menamainya lain; tag yang dipisah titik koma dibuat saat impor, dibatasi 1000 baris |
+| **Impor Markdown** | Baca checklist (- [ ] tugas) dari file Markdown kembali menjadi tugas inbox, yang selesai ikut |
 | **Cadangkan dan pulihkan** | Ekspor dan impor JSON, semuanya disimpan lokal dengan Drift (SQLite), termasuk riwayat simulasi |
 | **Cadangan otomatis** | Pilih folder sekali dan salinan bertanggal ditulis di sana paling banyak sekali sehari, menyimpan lima terbaru |
 | **Cadangan terenkripsi** | File cadangan terlindungi sandi (PBKDF2 dan AES-GCM) yang aman disimpan di folder cloud dan dipulihkan dengan sandi yang sama |

@@ -20,6 +20,7 @@ class DuplicateDetectionScreen extends ConsumerStatefulWidget {
 class _DuplicateDetectionScreenState
     extends ConsumerState<DuplicateDetectionScreen> {
   late Future<List<Task>> _tasks;
+  bool _merging = false;
 
   @override
   void initState() {
@@ -35,6 +36,7 @@ class _DuplicateDetectionScreenState
   /// Folds every twin into [task] after a confirmation: the children move
   /// over and the merged rows go to the trash, where they can be restored.
   Future<void> _merge(Task task, List<Task> matches, BuildContext sheet) async {
+    if (_merging) return;
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
@@ -55,10 +57,15 @@ class _DuplicateDetectionScreenState
       ),
     );
     if (confirmed != true || !mounted) return;
-    await ref.read(taskRepositoryProvider).mergeTasks(
-          survivorId: task.id,
-          mergedIds: matches.map((match) => match.id),
-        );
+    _merging = true;
+    try {
+      await ref.read(taskRepositoryProvider).mergeTasks(
+            survivorId: task.id,
+            mergedIds: matches.map((match) => match.id),
+          );
+    } finally {
+      _merging = false;
+    }
     if (!mounted) return;
     if (sheet.mounted) Navigator.pop(sheet);
     setState(_reload);

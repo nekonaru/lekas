@@ -171,7 +171,8 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Calendar export (.ics)** | Every open task becomes an all-day event and every weekly class becomes a recurring event; the file loads into Google Calendar, Apple Calendar, Outlook or any app that reads .ics |
 | **Calendar import (.ics)** | A .ics file turns into inbox tasks, previewed before importing, capped at 500 events; supported weekly rules (FREQ=WEEKLY with BYDAY and optional INTERVAL, COUNT or UNTIL) expand into individual dated tasks |
 | **Spreadsheet export (.csv)** | Every task as a spreadsheet row with title, deadline, priority, status, space, weight and tags |
-| **Spreadsheet import (.csv)** | Import a CSV with a title column; tags split by semicolons are created on the fly, capped at 1000 rows |
+| **Spreadsheet import (.csv)** | Import a CSV with a title column, or pick which column holds the title when the header names it differently; tags split by semicolons are created on the fly, capped at 1000 rows |
+| **Markdown import** | Read a checklist (- [ ] task) from a Markdown file back into inbox tasks, done ones included |
 | **Backup and restore** | JSON export and import, everything stored locally with Drift (SQLite), including simulation history |
 | **Automatic backups** | Pick a folder once and a dated copy is written there at most once a day, keeping the newest five |
 | **Encrypted backup** | A password protected backup file (PBKDF2 and AES-GCM) that can sit safely in a cloud folder and restores with the same password |

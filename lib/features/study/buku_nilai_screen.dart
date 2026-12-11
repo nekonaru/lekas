@@ -565,6 +565,7 @@ class _ScoreEditorDialogState extends ConsumerState<_ScoreEditorDialog> {
   final _valueController = TextEditingController();
   final _noteController = TextEditingController();
   DateTime _takenAt = DateTime.now();
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -654,8 +655,9 @@ class _ScoreEditorDialogState extends ConsumerState<_ScoreEditorDialog> {
           child: Text(l10n.cancel),
         ),
         FilledButton(
-          onPressed: _canSave
+          onPressed: _canSave && !_saving
               ? () async {
+                  _saving = true;
                   final value = int.parse(_valueController.text.trim());
                   await ref.read(scoreRepositoryProvider).addScore(
                         spaceId: widget.spaceId,

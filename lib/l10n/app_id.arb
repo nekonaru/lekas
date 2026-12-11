@@ -1125,5 +1125,10 @@
   "deckImportInvalid": "File itu bukan deck Lekas",
   "searchSettingsHint": "Cari pengaturan",
   "coachToday": "Geser kanan untuk menyelesaikan tugas, kiri untuk menundanya. Tekan lama untuk memilih beberapa.",
-  "gotIt": "Mengerti"
+  "gotIt": "Mengerti",
+  "csvPickTitleColumn": "Kolom mana yang berisi judul tugas?",
+  "markdownImportTitle": "Impor tugas dari Markdown",
+  "markdownImportBody": "Baca checklist (- [ ] tugas) sebagai tugas inbox, yang selesai ikut",
+  "markdownImportConfirm": "{count} tugas akan ditambahkan ke inbox",
+  "@markdownImportConfirm": { "placeholders": { "count": { "type": "int" } } }
 }

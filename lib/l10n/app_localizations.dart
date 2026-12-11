@@ -6079,6 +6079,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mengerti'**
   String get gotIt;
+
+  /// No description provided for @csvPickTitleColumn.
+  ///
+  /// In id, this message translates to:
+  /// **'Kolom mana yang berisi judul tugas?'**
+  String get csvPickTitleColumn;
+
+  /// No description provided for @markdownImportTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor tugas dari Markdown'**
+  String get markdownImportTitle;
+
+  /// No description provided for @markdownImportBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Baca checklist (- [ ] tugas) sebagai tugas inbox, yang selesai ikut'**
+  String get markdownImportBody;
+
+  /// No description provided for @markdownImportConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} tugas akan ditambahkan ke inbox'**
+  String markdownImportConfirm(int count);
 }
 
 class _AppLocalizationsDelegate
