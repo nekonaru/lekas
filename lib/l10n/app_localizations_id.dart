@@ -3371,4 +3371,11 @@ class AppLocalizationsId extends AppLocalizations {
   String markdownImportConfirm(int count) {
     return '$count tugas akan ditambahkan ke inbox';
   }
+
+  @override
+  String get breakOngoingTitle => 'Istirahat berjalan';
+
+  @override
+  String get replaceAllWarning =>
+      'Ini mengganti semua data saat ini dengan isi cadangan. Ekspor dulu bila ragu.';
 }

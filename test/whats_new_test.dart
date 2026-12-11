@@ -6,8 +6,9 @@ import 'package:lekas/l10n/app_localizations.dart';
 
 void main() {
   test('only an upgrade shows the screen, once', () {
-    expect(shouldShowWhatsNew(seen: null, current: '6.0.0'), isFalse);
-    expect(shouldShowWhatsNew(seen: '', current: '6.0.0'), isFalse);
+    // No key means an upgrade from before the feature.
+    expect(shouldShowWhatsNew(seen: null, current: '6.0.0'), isTrue);
+    expect(shouldShowWhatsNew(seen: '', current: '6.0.0'), isTrue);
     expect(shouldShowWhatsNew(seen: '6.0.0', current: '6.0.0'), isFalse);
     expect(shouldShowWhatsNew(seen: '5.3.0', current: '6.0.0'), isTrue);
   });

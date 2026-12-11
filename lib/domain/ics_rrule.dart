@@ -60,7 +60,8 @@ WeeklyRRule? parseWeeklyRRule(String? rrule) {
       weekdays.add(day);
     }
   }
-  if (weekdays.isEmpty) return null;
+  // BYDAY is optional: without it the series repeats on DTSTART's weekday,
+  // resolved by the caller that knows DTSTART.
   final interval = int.tryParse(parts['INTERVAL'] ?? '1') ?? 1;
   if (interval < 1) return null;
   final count = int.tryParse(parts['COUNT'] ?? '');
@@ -102,16 +103,28 @@ List<DateTime> expandWeeklyRRule(
   int max = 500,
 }) {
   final firstDay = DateTime(dtstart.year, dtstart.month, dtstart.day);
-  final anchor = firstDay.subtract(
-    Duration(days: firstDay.weekday - DateTime.monday),
+  final anchor = DateTime(
+    firstDay.year,
+    firstDay.month,
+    firstDay.day - (firstDay.weekday - DateTime.monday),
   );
+  // No BYDAY: the series repeats on DTSTART's own weekday.
+  final weekdays = rule.weekdays.isEmpty
+      ? <int>[firstDay.weekday]
+      : rule.weekdays;
+  // The window starts at a moment; the occurrences are days. Compare days,
+  // or today's occurrence is dropped for the whole day.
+  final firstVisible = DateTime(start.year, start.month, start.day);
   final dates = <DateTime>[];
   var produced = 0;
   for (var step = 0; step < 5200; step++) {
-    final week = anchor.add(Duration(days: 7 * rule.interval * step));
+    // Calendar arithmetic, not Duration: a DST change is not 24 hours.
+    final week =
+        DateTime(anchor.year, anchor.month, anchor.day + 7 * rule.interval * step);
     if (week.isAfter(end)) break;
-    for (final weekday in rule.weekdays) {
-      final moment = week.add(Duration(days: weekday - DateTime.monday));
+    for (final weekday in weekdays) {
+      final moment =
+          DateTime(week.year, week.month, week.day + (weekday - DateTime.monday));
       if (moment.isBefore(firstDay)) continue;
       if (moment.isAfter(end)) continue;
       if (rule.until != null && moment.isAfter(rule.until!)) continue;
@@ -120,7 +133,7 @@ List<DateTime> expandWeeklyRRule(
         return dates..sort();
       }
       if (dates.length >= max) return dates..sort();
-      if (!moment.isBefore(start)) dates.add(moment);
+      if (!moment.isBefore(firstVisible)) dates.add(moment);
     }
     if (rule.count != null && produced >= rule.count!) break;
   }

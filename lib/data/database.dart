@@ -656,36 +656,43 @@ class AppDatabase extends _$AppDatabase {
   /// missing the search falls back to LIKE and nothing else breaks.
   static Future<void> createSearchIndex(AppDatabase db) async {
     try {
+      // Already built: nothing to do, so this can run on every open and
+      // still build the index later if an earlier run lacked FTS5.
+      final existing = await db.customSelect(
+        "SELECT name FROM sqlite_master WHERE type = 'table' "
+        "AND name = 'tasks_fts'",
+      ).get();
+      if (existing.isNotEmpty) return;
       await db.customStatement(
-        'CREATE VIRTUAL TABLE IF NOT EXISTS tasks_fts USING fts5('
+        'CREATE VIRTUAL TABLE tasks_fts USING fts5('
         "title, notes, content='tasks', content_rowid='rowid', "
         "tokenize='unicode61 remove_diacritics 2')",
       );
+      await db.customStatement(
+        "INSERT INTO tasks_fts(tasks_fts) VALUES('rebuild')",
+      );
+      await db.customStatement(
+        'CREATE TRIGGER IF NOT EXISTS tasks_fts_ai AFTER INSERT ON tasks BEGIN '
+        'INSERT INTO tasks_fts(rowid, title, notes) '
+        'VALUES (new.rowid, new.title, new.notes); END',
+      );
+      await db.customStatement(
+        'CREATE TRIGGER IF NOT EXISTS tasks_fts_ad AFTER DELETE ON tasks BEGIN '
+        'INSERT INTO tasks_fts(tasks_fts, rowid, title, notes) '
+        "VALUES ('delete', old.rowid, old.title, old.notes); END",
+      );
+      await db.customStatement(
+        'CREATE TRIGGER IF NOT EXISTS tasks_fts_au '
+        'AFTER UPDATE OF title, notes ON tasks BEGIN '
+        'INSERT INTO tasks_fts(tasks_fts, rowid, title, notes) '
+        "VALUES ('delete', old.rowid, old.title, old.notes); "
+        'INSERT INTO tasks_fts(rowid, title, notes) '
+        'VALUES (new.rowid, new.title, new.notes); END',
+      );
     } catch (_) {
-      // No FTS5 in this SQLite build: LIKE search stays.
-      return;
+      // No FTS5 in this SQLite build, or a partial index: the LIKE search
+      // stays and the database still opens.
     }
-    await db.customStatement(
-      "INSERT INTO tasks_fts(tasks_fts) VALUES('rebuild')",
-    );
-    await db.customStatement(
-      'CREATE TRIGGER IF NOT EXISTS tasks_fts_ai AFTER INSERT ON tasks BEGIN '
-      'INSERT INTO tasks_fts(rowid, title, notes) '
-      'VALUES (new.rowid, new.title, new.notes); END',
-    );
-    await db.customStatement(
-      'CREATE TRIGGER IF NOT EXISTS tasks_fts_ad AFTER DELETE ON tasks BEGIN '
-      'INSERT INTO tasks_fts(tasks_fts, rowid, title, notes) '
-      "VALUES ('delete', old.rowid, old.title, old.notes); END",
-    );
-    await db.customStatement(
-      'CREATE TRIGGER IF NOT EXISTS tasks_fts_au '
-      'AFTER UPDATE OF title, notes ON tasks BEGIN '
-      'INSERT INTO tasks_fts(tasks_fts, rowid, title, notes) '
-      "VALUES ('delete', old.rowid, old.title, old.notes); "
-      'INSERT INTO tasks_fts(rowid, title, notes) '
-      'VALUES (new.rowid, new.title, new.notes); END',
-    );
   }
 
   @override
@@ -822,6 +829,11 @@ class AppDatabase extends _$AppDatabase {
           }
           // Refresh planner statistics after any schema change.
           await m.database.customStatement('PRAGMA optimize');
+        },
+        // Retries the search index on every open: a file migrated while
+        // FTS5 was unavailable gets it once the build has it.
+        beforeOpen: (details) async {
+          await createSearchIndex(this);
         },
       );
 }

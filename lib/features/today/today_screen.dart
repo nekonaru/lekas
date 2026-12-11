@@ -341,9 +341,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
       );
     }
 
-    final inbox = tasks
-        .where((task) => task.inbox && task.status != 'done')
-        .length;
+    // The list itself excludes inbox tasks, so the count comes from its own
+    // SQL stream instead of a filter that could never match.
+    final inbox = ref.watch(inboxOpenCountProvider).valueOrNull ?? 0;
     if (inbox >= 5 && _dismissedWarning != 'inbox') {
       return _buildWarning(
         key: 'inbox',

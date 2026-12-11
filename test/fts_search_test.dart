@@ -62,6 +62,38 @@ void main() {
     expect(await repo.searchTasks('"satu"'), isNotEmpty);
   });
 
+  /// Removes the index the way a SQLite build without FTS5 would have it,
+  /// so the LIKE fallback is what answers.
+  Future<void> disableFts() async {
+    for (final trigger in ['tasks_fts_ai', 'tasks_fts_ad', 'tasks_fts_au']) {
+      await db.customStatement('DROP TRIGGER IF EXISTS $trigger');
+    }
+    await db.customStatement('DROP TABLE IF EXISTS tasks_fts');
+  }
+
+  test('the fallback escapes LIKE wildcards', () async {
+    await disableFts();
+    await repo.insertTask(task('a', 'Diskon 50% off'));
+    await repo.insertTask(task('b', 'Kode a_b'));
+    await repo.insertTask(task('c', 'Kode axb'));
+
+    expect((await repo.searchTasks('50%')).map((r) => r.id), ['a']);
+    // `_` is literal, so a_b does not match axb.
+    expect((await repo.searchTasks('a_b')).map((r) => r.id), ['b']);
+  });
+
+  test('the fallback requires every token, like the index', () async {
+    await disableFts();
+    await repo.insertTask(task('a', 'Laporan basis data', notes: 'bab 2'));
+    await repo.insertTask(task('b', 'Laporan kalkulus'));
+
+    expect(
+      (await repo.searchTasks('basis laporan')).map((r) => r.id),
+      ['a'],
+    );
+    expect(await repo.searchTasks('basis kalkulus'), isEmpty);
+  });
+
   test('the index follows updates and inserts', () async {
     await repo.insertTask(task('a', 'Laporan lama'));
     final row = await repo.getTask('a');

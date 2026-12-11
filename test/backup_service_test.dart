@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lekas/data/backup_crypto.dart';
 import 'package:lekas/data/backup_service.dart';
@@ -15,6 +16,7 @@ import 'package:lekas/data/task_repository.dart';
 /// the first row after every table had already been emptied. These tests
 /// pin the ordering down: check, then write, and never in between.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late AppDatabase db;
   late BackupService backup;
   late TaskRepository tasks;
@@ -100,6 +102,57 @@ void main() {
       expect(names, hasLength(5));
       // The oldest dated one was rotated out.
       expect(names.contains('lekas_backup_2020-01-00.json'), isFalse);
+    });
+
+    test('a SAF folder writes and rotates through the files channel',
+        () async {
+      final calls = <MethodCall>[];
+      const channel = MethodChannel('lekas/files');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        switch (call.method) {
+          case 'importFile':
+            return true;
+          case 'listFolder':
+            return [
+              for (var i = 0; i < 6; i++)
+                {'name': 'lekas_backup_2020-01-0$i.json', 'isDirectory': false},
+              {'name': 'notes.txt', 'isDirectory': false},
+            ];
+          case 'deleteEntry':
+            return true;
+        }
+        return null;
+      });
+      addTearDown(() =>
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              .setMockMethodCallHandler(channel, null));
+
+      await db.into(db.settings).insert(Setting(
+            key: BackupService.autoBackupFolderKey,
+            value: 'content://tree/backup',
+          ));
+      final source = File('${temp.path}/source.json');
+      await source.writeAsString('{}');
+
+      final written = await backup.autoBackupIfDue(export: () async => source);
+
+      expect(written, isNotNull);
+      final imports =
+          calls.where((call) => call.method == 'importFile').toList();
+      expect(imports, hasLength(1));
+      expect(
+        (imports.single.arguments as Map)['treeUri'],
+        'content://tree/backup',
+      );
+      // Six old copies plus the new one: five stay, one is deleted. The
+      // non-backup file is never touched.
+      final deleted =
+          calls.where((call) => call.method == 'deleteEntry').toList();
+      expect(deleted, hasLength(1));
+      expect((deleted.single.arguments as Map)['name'],
+          'lekas_backup_2020-01-00.json');
     });
 
     test('nothing runs without a folder, and once a day with one', () async {

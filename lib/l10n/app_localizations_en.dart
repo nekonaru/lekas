@@ -3367,4 +3367,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String markdownImportConfirm(int count) {
     return '$count tasks will be added to the inbox';
   }
+
+  @override
+  String get breakOngoingTitle => 'Break running';
+
+  @override
+  String get replaceAllWarning =>
+      'This replaces all current data with the backup. Export first if you are unsure.';
 }

@@ -1130,5 +1130,7 @@
   "markdownImportTitle": "Impor tugas dari Markdown",
   "markdownImportBody": "Baca checklist (- [ ] tugas) sebagai tugas inbox, yang selesai ikut",
   "markdownImportConfirm": "{count} tugas akan ditambahkan ke inbox",
-  "@markdownImportConfirm": { "placeholders": { "count": { "type": "int" } } }
+  "@markdownImportConfirm": { "placeholders": { "count": { "type": "int" } } },
+  "breakOngoingTitle": "Istirahat berjalan",
+  "replaceAllWarning": "Ini mengganti semua data saat ini dengan isi cadangan. Ekspor dulu bila ragu."
 }

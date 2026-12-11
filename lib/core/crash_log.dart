@@ -10,9 +10,27 @@ import 'package:path_provider/path_provider.dart';
 const int kMaxCrashLogLength = 16 * 1024;
 const String kCrashLogName = 'lekas_crash.log';
 
+/// Serializes the read-modify-write: two errors in the same turn used to
+/// both read the old text and the last write won, losing one entry.
+Future<void> _writeQueue = Future<void>.value();
+
 /// Appends one crash to the log, trimming the oldest text beyond the cap.
 /// Best effort: a crash log failure must never become a second crash.
 Future<void> appendCrashLog(
+  Object error,
+  StackTrace stack, {
+  DateTime? at,
+  Directory? directory,
+}) {
+  final next = _writeQueue.then(
+    (_) => _append(error, stack, at: at, directory: directory),
+  );
+  // Keep the chain usable after a failed write.
+  _writeQueue = next.catchError((Object _) {});
+  return next;
+}
+
+Future<void> _append(
   Object error,
   StackTrace stack, {
   DateTime? at,
@@ -26,6 +44,11 @@ Future<void> appendCrashLog(
     var next = '[$stamp] $error\n$stack\n\n$existing';
     if (next.length > kMaxCrashLogLength) {
       next = next.substring(0, kMaxCrashLogLength);
+      // Never cut a surrogate pair in half.
+      final last = next.codeUnitAt(next.length - 1);
+      if (last >= 0xD800 && last <= 0xDBFF) {
+        next = next.substring(0, next.length - 1);
+      }
     }
     await file.writeAsString(next);
   } catch (_) {

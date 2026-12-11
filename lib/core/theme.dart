@@ -70,28 +70,15 @@ class AppTheme {
         colors: [AppColors.brandIndigo, AppColors.brandViolet],
       );
 
-  static ThemeData lightTheme({Color? seed}) => _base(Brightness.light, seed);
+  static ThemeData lightTheme({Color? seed, bool contrast = false}) =>
+      _base(Brightness.light, seed, contrast: contrast);
 
-  /// The same theme with stronger ink and edges: secondary text goes to the
-  /// full on-surface colour and the outline becomes solid, for readers who
-  /// need more separation. Colours keep their hue.
-  static ThemeData highContrast(ThemeData base) {
-    final scheme = base.colorScheme;
-    return base.copyWith(
-      colorScheme: scheme.copyWith(
-        onSurfaceVariant: scheme.onSurface,
-        outline: scheme.onSurface,
-        outlineVariant: scheme.onSurface.withValues(alpha: 0.6),
-      ),
-      dividerTheme: base.dividerTheme.copyWith(
-        color: scheme.onSurface.withValues(alpha: 0.4),
-        thickness: 1.2,
-      ),
-    );
-  }
-
-  static ThemeData darkTheme({Color? seed, bool amoled = false}) {
-    final base = _base(Brightness.dark, seed);
+  static ThemeData darkTheme({
+    Color? seed,
+    bool amoled = false,
+    bool contrast = false,
+  }) {
+    final base = _base(Brightness.dark, seed, contrast: contrast);
     if (!amoled) return base;
     // Pure black surfaces save power on OLED panels; only the neutral
     // surfaces move, so brand and status colours keep their contrast.
@@ -157,8 +144,21 @@ class AppTheme {
     );
   }
 
-  static ThemeData _base(Brightness brightness, Color? seed) {
-    final scheme = _scheme(brightness, seed);
+  static ThemeData _base(
+    Brightness brightness,
+    Color? seed, {
+    bool contrast = false,
+  }) {
+    var scheme = _scheme(brightness, seed);
+    if (contrast) {
+      // Applied to the scheme BEFORE the component styles are built, so
+      // buttons, inputs and dividers all inherit the stronger edges.
+      scheme = scheme.copyWith(
+        onSurfaceVariant: scheme.onSurface,
+        outline: scheme.onSurface,
+        outlineVariant: scheme.onSurface.withValues(alpha: 0.6),
+      );
+    }
     return ThemeData(
       useMaterial3: true,
       fontFamily: 'Inter',

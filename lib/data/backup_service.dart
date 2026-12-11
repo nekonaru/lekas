@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:uuid/uuid.dart';
 import '../data/database.dart';
 import '../data/models.dart';
+import '../core/files_channel.dart';
 import 'backup_crypto.dart';
 import 'package:drift/drift.dart';
 
@@ -105,7 +106,13 @@ class BackupService {
     data['focus_sessions'] = (await db.select(db.focusSessions).get()).map((e) => e.toJson()).toList();
     data['task_templates'] = (await db.select(db.taskTemplates).get()).map((e) => e.toJson()).toList();
     data['parser_prefs'] = (await db.select(db.parserPrefs).get()).map((e) => e.toJson()).toList();
-    data['settings'] = (await db.select(db.settings).get()).map((e) => e.toJson()).toList();
+    // The lock hash and salt never leave the device: a 4-6 digit PIN with its
+    // salt in the same file is no protection at all.
+    data['settings'] = (await (db.select(db.settings)
+              ..where((t) => t.key.isNotIn(_lockKeys.toList())))
+            .get())
+        .map((e) => e.toJson())
+        .toList();
     data['task_deps'] = (await db.select(db.taskDeps).get()).map((e) => e.toJson()).toList();
     data['class_exceptions'] = (await db.select(db.classExceptions).get()).map((e) => e.toJson()).toList();
     data['space_items'] = (await db.select(db.spaceItems).get()).map((e) => e.toJson()).toList();
@@ -132,17 +139,20 @@ class BackupService {
     return jsonString;
   }
 
-  /// Exports all data to a JSON file.
-  Future<File> exportToJson() async {
+  /// Exports all data to a JSON file. [stamp] records the backup time, which
+  /// the automatic backup defers until its copy actually succeeded.
+  Future<File> exportToJson({bool stamp = true}) async {
     final jsonString = await _buildJsonString();
     final dir = await getApplicationDocumentsDirectory();
     final file = File('${dir.path}/lekas_backup_${DateTime.now().millisecondsSinceEpoch}.json');
     await file.writeAsString(jsonString);
-    // Remembered for the weekly summary card about the last backup.
-    await db.into(db.settings).insertOnConflictUpdate(Setting(
-      key: 'last_backup_at',
-      value: '${DateTime.now().millisecondsSinceEpoch}',
-    ));
+    if (stamp) {
+      // Remembered for the weekly summary card about the last backup.
+      await db.into(db.settings).insertOnConflictUpdate(Setting(
+        key: 'last_backup_at',
+        value: '${DateTime.now().millisecondsSinceEpoch}',
+      ));
+    }
     return file;
   }
 
@@ -173,6 +183,14 @@ class BackupService {
     required String password,
     String mode = 'replace',
   }) async {
+    // The same size guard as a plain backup, checked before the file is read
+    // or decrypted: an envelope is never smaller than its plaintext.
+    final size = await file.length();
+    if (size > maxBackupBytes) {
+      throw BackupFormatException(
+        'Backup is larger than ${maxBackupBytes ~/ (1024 * 1024)} MB.',
+      );
+    }
     final bytes = await file.readAsBytes();
     // A wrong password throws BackupPasswordException, which the caller
     // shows as its own message.
@@ -318,6 +336,17 @@ class BackupService {
         if (_lockKeys.contains(row.key)) row.key: row.value,
     };
 
+    // One journal entry per day: a file entry for a day that already has one
+    // is dropped (the local day wins in a merge), so the day stays readable.
+    final journalDates = <String>{
+      if (mode != 'replace')
+        for (final row in await db.select(db.journalEntries).get()) row.date,
+    };
+    final journalToWrite = <JournalEntry>[
+      for (final entry in journalEntries)
+        if (journalDates.add(entry.date)) entry,
+    ];
+
     // In a merge, a tag with the same name but another id already exists.
     // The file's tag row is then ignored by the unique name, so its links
     // are remapped to the local id instead of dangling.
@@ -400,7 +429,7 @@ class BackupService {
         batch.insertAll(db.simulationResults, simulations, mode: writeMode);
         batch.insertAll(db.cardReviews, cardReviews, mode: writeMode);
         batch.insertAll(db.examTopics, examTopics, mode: writeMode);
-        batch.insertAll(db.journalEntries, journalEntries, mode: writeMode);
+        batch.insertAll(db.journalEntries, journalToWrite, mode: writeMode);
         batch.insertAll(db.spaceAliases, aliases, mode: writeMode);
         batch.insertAll(db.spaceMeta, spaceMeta, mode: writeMode);
         batch.insertAll(db.tasks, tasks, mode: writeMode);
@@ -544,10 +573,45 @@ class BackupService {
     return rows;
   }
 
-  /// Picks the folder used for automatic backups (Storage Access Framework).
+  /// Picks the folder used for automatic backups. On Android the SAF tree
+  /// picker is used, because a raw path from the directory picker cannot be
+  /// written to under scoped storage; other platforms fall back to a path.
   Future<String?> pickBackupFolder() async {
-    final result = await FilePicker.platform.getDirectoryPath();
-    return result;
+    final tree = await FilesChannel().pickTree();
+    if (tree != null && tree.isNotEmpty) return tree;
+    return FilePicker.platform.getDirectoryPath();
+  }
+
+  /// Writes a copy of [source] into [folder], which is either a real path or
+  /// a SAF tree uri, keeping the newest [keep] copies. Returns the display
+  /// name of the written file, or null when the target refused it.
+  Future<String?> writeBackupCopy(
+    File source,
+    String folder, {
+    int keep = 5,
+  }) async {
+    if (!folder.startsWith('content://')) {
+      final target = await copyBackupTo(source, folder, keep: keep);
+      return target.path.split(RegExp(r'[\\/]')).last;
+    }
+    // Scoped storage only allows writes through the tree uri the user
+    // granted, so the copy goes through the native SAF channel.
+    final files = FilesChannel();
+    final name = 'lekas_backup_${DateTime.now().millisecondsSinceEpoch}.json';
+    final written = await files.importFile(folder, const [], name, source.path);
+    if (!written) return null;
+    final entries = await files.listFolder(folder, const []);
+    final copies = entries
+        .where((entry) =>
+            !entry.isDirectory &&
+            entry.name.startsWith('lekas_backup_') &&
+            entry.name.endsWith('.json'))
+        .toList()
+      ..sort((a, b) => b.name.compareTo(a.name));
+    for (final old in copies.skip(keep)) {
+      await files.deleteEntry(folder, const [], old.name);
+    }
+    return name;
   }
 
   /// Settings key of the folder automatic backups are copied to.
@@ -596,7 +660,7 @@ class BackupService {
 
   /// Runs the daily automatic backup when a folder was chosen and the last
   /// one is a day old. Returns the written file, or null when nothing ran.
-  Future<File?> autoBackupIfDue({
+  Future<String?> autoBackupIfDue({
     DateTime? now,
     Future<File> Function()? export,
   }) async {
@@ -615,7 +679,29 @@ class BackupService {
             const Duration(hours: 24).inMilliseconds) {
       return null;
     }
-    final source = await (export ?? exportToJson)();
-    return copyBackupTo(source, folder);
+    final staging = export == null;
+    final source = await (export ?? () => exportToJson(stamp: false))();
+    final written = await writeBackupCopy(source, folder);
+    if (written == null) {
+      // The folder refused it (permission gone, disk full): keep the stamp
+      // where it was so the next launch retries.
+      throw FileSystemException('The backup folder refused the copy', folder);
+    }
+    // The stamp only moves once the copy is really in the folder, so a failed
+    // copy is retried on the next launch instead of waiting a day.
+    await db.into(db.settings).insertOnConflictUpdate(Setting(
+      key: 'last_backup_at',
+      value: '${moment.millisecondsSinceEpoch}',
+    ));
+    // The export was only staging for the copy; without this every daily
+    // run left a second full plaintext backup in the app storage forever.
+    if (staging) {
+      try {
+        await source.delete();
+      } catch (_) {
+        // Kept if the system still holds it; it is a usable backup anyway.
+      }
+    }
+    return written;
   }
 }

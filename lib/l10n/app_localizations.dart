@@ -6103,6 +6103,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} tugas akan ditambahkan ke inbox'**
   String markdownImportConfirm(int count);
+
+  /// No description provided for @breakOngoingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Istirahat berjalan'**
+  String get breakOngoingTitle;
+
+  /// No description provided for @replaceAllWarning.
+  ///
+  /// In id, this message translates to:
+  /// **'Ini mengganti semua data saat ini dengan isi cadangan. Ekspor dulu bila ragu.'**
+  String get replaceAllWarning;
 }
 
 class _AppLocalizationsDelegate

@@ -38,6 +38,10 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
   /// a ticker throttled in the background never makes the timer drift.
   DateTime? _phaseEndsAt;
 
+  /// Work and break lengths saved while the timer was running.
+  int? _pendingWorkMinutes;
+  int? _pendingBreakMinutes;
+
   /// The reminder service, kept from init so dispose can cancel the ongoing
   /// notification without touching ref.
   ReminderService? _reminders;
@@ -71,7 +75,8 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     unawaited(service.showOngoingFocus(
-      title: l10n.focusOngoingTitle,
+      // The break is not a focus session, and the shade should not say it is.
+      title: _onBreak ? l10n.breakOngoingTitle : l10n.focusOngoingTitle,
       body: l10n.focusOngoingBody(_format(left)),
     ));
   }
@@ -209,14 +214,31 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
     await settings.set('focus_break_minutes', '$nextBreak');
     if (!mounted) return;
     // Changing the length while a timer is running would desync progress
-    // and elapsed time, so the saved values take effect on the next reset.
+    // and elapsed time, so the values are kept and applied when the phase
+    // ends (reset, completion or the end of the break).
     if (!_running) {
       setState(() {
         _workMinutes = nextWork;
         _breakMinutes = nextBreak;
         _remainingSeconds = _workMinutes * 60;
       });
+    } else {
+      setState(() {
+        _pendingWorkMinutes = nextWork;
+        _pendingBreakMinutes = nextBreak;
+      });
     }
+  }
+
+  /// Applies a length saved while the timer was running.
+  void _applyPendingLengths() {
+    final work = _pendingWorkMinutes;
+    final rest = _pendingBreakMinutes;
+    if (work == null && rest == null) return;
+    _workMinutes = work ?? _workMinutes;
+    _breakMinutes = rest ?? _breakMinutes;
+    _pendingWorkMinutes = null;
+    _pendingBreakMinutes = null;
   }
 
   @override
@@ -314,6 +336,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
   void _reset() {
     _ticker?.cancel();
     setState(() {
+      _applyPendingLengths();
       _running = false;
       _onBreak = false;
       _remainingSeconds = _selectedSeconds;
@@ -330,6 +353,8 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
       HapticFeedback.heavyImpact();
       if (!mounted) return;
       setState(() {
+        // The break is over: a length saved during it applies now.
+        _applyPendingLengths();
         _onBreak = false;
         _running = false;
         _remainingSeconds = _selectedSeconds;
@@ -451,29 +476,50 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
                     color: accent,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    (_onBreak ? l10n.breakTimerTitle : l10n.focusTimerTitle)
-                        .toUpperCase(),
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.3,
-                      color: accent,
+                  // The title shrinks and the presets scroll: four chips plus
+                  // the tune button overflowed a 360dp phone.
+                  Expanded(
+                    child: Text(
+                      (_onBreak ? l10n.breakTimerTitle : l10n.focusTimerTitle)
+                          .toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.3,
+                        color: accent,
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   if (!_onBreak)
-                    for (final minutes
-                        in <int>{15, 25, 45, _workMinutes}.toList()..sort())
-                      Padding(
-                        padding: const EdgeInsets.only(left: 6),
-                        child: ChoiceChip(
-                          label: Text('$minutes'),
-                          selected: _workMinutes == minutes,
-                          onSelected:
-                              _running ? null : (_) => _pickPreset(minutes),
+                    Flexible(
+                      flex: 2,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final minutes in <int>{
+                              15,
+                              25,
+                              45,
+                              _workMinutes,
+                            }.toList()
+                              ..sort())
+                              Padding(
+                                padding: const EdgeInsets.only(left: 6),
+                                child: ChoiceChip(
+                                  label: Text('$minutes'),
+                                  selected: _workMinutes == minutes,
+                                  onSelected: _running
+                                      ? null
+                                      : (_) => _pickPreset(minutes),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
+                    ),
                   IconButton(
                     icon: const Icon(Icons.tune_outlined, size: 18),
                     tooltip: l10n.timerSettings,
@@ -523,22 +569,26 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
                     ),
                   ),
                   const SizedBox(width: 8),
+                  // Icon actions instead of labelled ones: the primary
+                  // button was squeezed below its own content at 360dp.
                   IconButton.filledTonal(
                     onPressed: _reset,
                     tooltip: l10n.resetFocus,
                     icon: const Icon(Icons.refresh),
                   ),
                   if (_onBreak) ...[
-                    const SizedBox(width: 8),
-                    TextButton(
+                    const SizedBox(width: 4),
+                    IconButton(
                       onPressed: _complete,
-                      child: Text(l10n.skipBreak),
+                      tooltip: l10n.skipBreak,
+                      icon: const Icon(Icons.skip_next),
                     ),
                   ] else if (_elapsedSeconds > 0) ...[
-                    const SizedBox(width: 8),
-                    TextButton(
+                    const SizedBox(width: 4),
+                    IconButton(
                       onPressed: _endEarly,
-                      child: Text(l10n.endFocusEarly),
+                      tooltip: l10n.endFocusEarly,
+                      icon: const Icon(Icons.stop_circle_outlined),
                     ),
                   ],
                 ],

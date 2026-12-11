@@ -465,7 +465,7 @@ class _FlashcardReviewScreenState
                     child: _GradeButton(
                       label: l10n.gradeHard,
                       color: const Color(0xFFF59E0B),
-                      enabled: _flipped,
+                      enabled: _flipped || _typedChecked,
                       onTap: () => _grade(3),
                     ),
                   ),
@@ -474,7 +474,7 @@ class _FlashcardReviewScreenState
                     child: _GradeButton(
                       label: l10n.gradeEasy,
                       color: const Color(0xFF10B981),
-                      enabled: _flipped,
+                      enabled: _flipped || _typedChecked,
                       onTap: () => _grade(5),
                     ),
                   ),

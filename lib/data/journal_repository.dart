@@ -17,9 +17,16 @@ class JournalRepository {
         .watch();
   }
 
-  Future<JournalEntry?> entryOf(String date) {
-    return (db.select(db.journalEntries)..where((t) => t.date.equals(date)))
-        .getSingleOrNull();
+  /// The day's entry. Reads at most one row: an imported duplicate for the
+  /// same day would make a single-row read throw and lock the day forever.
+  Future<JournalEntry?> entryOf(String date) async {
+    final rows = await (db.select(db.journalEntries)
+          ..where((t) => t.date.equals(date))
+          // Newest first: the last saved entry wins.
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
+          ..limit(1))
+        .get();
+    return rows.firstOrNull;
   }
 
   /// Writes the day's entry, replacing the mood and note when one exists.

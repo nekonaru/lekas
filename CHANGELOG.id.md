@@ -2,6 +2,32 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.5.1
+
+Rilis penyempurnaan: dua audit independen atas kode terbaru, dan semua temuan yang terkonfirmasi diperbaiki.
+
+### Peningkatan
+
+- **Cadangan lebih aman secara default.** Hash kunci aplikasi tidak pernah keluar perangkat, file terenkripsi diperiksa ukurannya sebelum dibaca, cadangan otomatis baru mencatat sukses setelah salinannya masuk dan tidak lagi meninggalkan ekspor kedua, dan pemilih folder memakai SAF Android agar salinannya benar-benar bisa ditulis.
+- **Pencarian memakai aturan sama di kedua jalur.** Indeks FTS dan fallback LIKE sama-sama mewajibkan setiap kata, wildcard LIKE di-escape, dan indeks dicoba lagi saat dibuka bila build sebelumnya tidak punya FTS5.
+
+### Perbaikan bug
+
+- **Memulihkan data.** Entri jurnal ganda untuk satu hari tidak lagi mengunci hari itu, tag bernama sama dipetakan ulang saat gabung, dan kunci aplikasi tidak pernah diimpor.
+- **Kartu jawaban ketik.** Setelah memeriksa jawaban, tombol Sulit dan Mudah juga aktif, bukan hanya Lupa.
+- **Tambah cepat dari shortcut atau tile saat aplikasi berjalan.** Sheet tidak lagi dibuka lalu langsung ditutup di frame yang sama.
+- **Tautan tak dikenal** tidak lagi mendorong shell kedua.
+- **Yang baru.** Instalasi baru menyimpan versinya di akhir setup, sehingga layar itu bisa muncul pada upgrade berikutnya.
+- **Timer fokus.** Header muat di ponsel 360dp, durasi yang diubah saat berjalan berlaku saat fase selesai, notifikasi berjalan menulis "istirahat" saat jeda dan dibersihkan saat aplikasi dibuka (tidak bisa ditutup manual), dan id-nya tidak bisa bertabrakan dengan pengingat.
+- **Jurnal.** Muat yang terlambat tidak bisa menimpa hari atau mood yang sudah kamu pilih.
+- **Timeline hari.** Geser yang gagal dilaporkan, dan baris dibaca segar sebelum ditulis.
+- **Reset aksen.** Memilih Default mengosongkan aksen kustom lagi.
+- **Impor ICS.** Kemunculan hari ini tidak lagi hilang, BYDAY benar-benar opsional, aturan yang tidak menghasilkan apa pun tetap menyimpan event-nya, dan impor yang gagal tidak bisa membuat layar sibuk selamanya.
+- **Log crash.** Penulisan berurutan dan entri terpotong tidak pernah membelah satu karakter.
+- **Cakupan ujian** dihitung per ujian, bukan satu angka untuk semua kartu.
+- **Pemeriksaan integritas** mencakup semua relasi yang dideklarasikan dan melaporkan query yang gagal, bukan menyebutnya bersih.
+- **Paket belajar** adalah satu snapshot konsisten dan tidak menyertakan item di sampah beserta subtugasnya.
+
 ## v6.5.0
 
 Rilis data masuk: checklist Markdown kembali menjadi tugas, CSV tanpa kolom title menanyakan kolomnya, dan tombol simpan terakhir diberi guard.

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../core/components/lekas_logo.dart';
 import '../../core/components/motion.dart';
 import '../../data/providers.dart';
+import '../../domain/whats_new.dart';
 import '../../l10n/app_localizations.dart';
 
 /// The first run screen: one welcome step that picks the language and the
@@ -45,6 +47,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       await settings.set('language', _language);
       await settings.set('level', _level);
       await settings.set('onboarded', 'true');
+      // A fresh install must not get the upgrade screen right after
+      // setup; an upgrade has no such key and does.
+      await settings.set(kWhatsNewSeenKey, appVersion);
     } catch (_) {
       if (!mounted) return;
       setState(() => _finishing = false);

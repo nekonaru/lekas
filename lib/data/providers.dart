@@ -268,6 +268,15 @@ final accentColorProvider = FutureProvider<Color?>((ref) async {
   return value == null ? null : Color(value);
 });
 
+/// Open inbox tasks, counted in SQL. Today's list filters the inbox out, so
+/// this is the only live source for the pile-up warning.
+final inboxOpenCountProvider = StreamProvider<int>((ref) {
+  return ref
+      .watch(taskRepositoryProvider)
+      .watchOpenCounts()
+      .map((counts) => counts.inbox);
+});
+
 /// Pure black dark surfaces for OLED screens.
 final amoledProvider = FutureProvider<bool>((ref) async {
   final repo = ref.watch(settingsRepositoryProvider);

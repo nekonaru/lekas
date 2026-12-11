@@ -68,9 +68,14 @@ void main() {
 
     test('high contrast strengthens secondary text and edges', () {
       final base = AppTheme.lightTheme();
-      final high = AppTheme.highContrast(base);
+      final high = AppTheme.lightTheme(contrast: true);
       expect(high.colorScheme.onSurfaceVariant, high.colorScheme.onSurface);
       expect(high.colorScheme.outline, high.colorScheme.onSurface);
+      // Component styles are built from the contrast scheme too.
+      expect(
+        high.outlinedButtonTheme.style?.side?.resolve({})?.color,
+        high.colorScheme.outlineVariant,
+      );
       // The normal theme keeps the softer secondary ink.
       expect(base.colorScheme.onSurfaceVariant,
           isNot(base.colorScheme.onSurface));

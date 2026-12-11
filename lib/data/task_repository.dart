@@ -404,12 +404,20 @@ class TaskRepository {
     return tokens.isEmpty ? '""' : tokens.join(' ');
   }
 
-  /// Full text search over titles and notes, newest deadline first. Uses the
-  /// FTS5 index when the SQLite build has it and falls back to LIKE when it
-  /// does not, so the result is the same either way.
+  /// Full text search over titles and notes, newest deadline first.
+  ///
+  /// Both paths apply the same rule: every whitespace-separated token must
+  /// appear. The FTS index matches them as word prefixes, the LIKE fallback
+  /// (used when the SQLite build has no FTS5) as substrings, so a short
+  /// token behaves the same and a partial word can differ at the edges.
   Future<List<Task>> searchTasks(String query, {int limit = 50}) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return const [];
+    final tokens = trimmed
+        .split(RegExp(r'\s+'))
+        .where((token) => token.isNotEmpty)
+        .toList();
+    if (tokens.isEmpty) return const [];
     try {
       final rows = await db.customSelect(
         'SELECT t.* FROM tasks t JOIN tasks_fts f ON f.rowid = t.rowid '
@@ -422,12 +430,21 @@ class TaskRepository {
       ).get();
       return [for (final row in rows) db.tasks.map(row.data)];
     } catch (_) {
-      // No FTS5 in this build: the plain substring search still works.
-      final like = '%${trimmed.replaceAll('%', '\\%')}%';
+      // No FTS5 in this build: the plain substring search still works, with
+      // the LIKE wildcards escaped and an explicit escape character.
+      Expression<bool>? match;
+      for (final token in tokens) {
+        final escaped = token
+            .replaceAll('\\', '\\\\')
+            .replaceAll('%', '\\%')
+            .replaceAll('_', '\\_');
+        final like = '%$escaped%';
+        final one = db.tasks.title.like(like, escapeChar: '\\') |
+            db.tasks.notes.like(like, escapeChar: '\\');
+        match = match == null ? one : match & one;
+      }
       return (db.select(db.tasks)
-            ..where((t) =>
-                t.deletedAt.isNull() &
-                (t.title.like(like) | t.notes.like(like)))
+            ..where((t) => t.deletedAt.isNull() & match!)
             ..orderBy([
               (t) => OrderingTerm.asc(t.deadline.isNull()),
               (t) => OrderingTerm.asc(t.deadline),

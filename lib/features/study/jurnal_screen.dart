@@ -48,10 +48,11 @@ class _JurnalScreenState extends ConsumerState<JurnalScreen> {
 
   /// Turns the evening nudge on or off and reschedules it.
   Future<void> _applyWindDown(bool enabled) async {
-    await ref
-        .read(settingsRepositoryProvider)
-        .set('wind_down_enabled', enabled ? '1' : '0');
-    await ref.read(reminderServiceProvider).syncWindDownReminder(
+    // Both taken before the awaits: the screen can be left meanwhile.
+    final settings = ref.read(settingsRepositoryProvider);
+    final reminders = ref.read(reminderServiceProvider);
+    await settings.set('wind_down_enabled', enabled ? '1' : '0');
+    await reminders.syncWindDownReminder(
           enabled: enabled,
           hour: _windDownHour,
           minute: _windDownMinute,
@@ -66,10 +67,11 @@ class _JurnalScreenState extends ConsumerState<JurnalScreen> {
     );
     if (picked == null || !mounted) return;
     final settings = ref.read(settingsRepositoryProvider);
+    final reminders = ref.read(reminderServiceProvider);
     await settings.set('wind_down_hour', '${picked.hour}');
     await settings.set('wind_down_minute', '${picked.minute}');
     if (_windDownOn) {
-      await ref.read(reminderServiceProvider).syncWindDownReminder(
+      await reminders.syncWindDownReminder(
             enabled: true,
             hour: picked.hour,
             minute: picked.minute,
@@ -92,12 +94,17 @@ class _JurnalScreenState extends ConsumerState<JurnalScreen> {
   /// draft from loaded text.
   String _loadedText = '';
 
+  /// Last requested load, so an older read that resolves late cannot put an
+  /// earlier day back on screen (and then receive the next save).
+  int _loadSeq = 0;
+
   /// Loads a day into the form. A read that finishes after the user started
   /// typing does not wipe the draft; picking a day from history passes
   /// [force] because replacing the text is the point then.
   Future<void> _load(String date, {bool force = false}) async {
+    final seq = ++_loadSeq;
     final entry = await ref.read(journalRepositoryProvider).entryOf(date);
-    if (!mounted) return;
+    if (!mounted || seq != _loadSeq) return;
     final dirty = _controller.text != _loadedText;
     setState(() {
       _date = date;

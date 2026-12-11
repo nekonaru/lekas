@@ -244,7 +244,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _AccentPickerDialog(current: _accent ?? AppTheme.accentColor),
     );
     if (pick == null) return;
-    if (pick.color == null && pick.mode == null) return;
+    // A null colour is the "Default" choice: it clears the stored accent
+    // instead of being ignored.
     final repository = ref.read(settingsRepositoryProvider);
     await repository.set(
       'accent_color',

@@ -214,25 +214,6 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
             return Center(child: Text(l10n.noExamsYet));
           }
 
-          final coverage = buildExamCoverage(
-            tasks: [
-              for (final task in allTasks)
-                (
-                  id: task.id,
-                  status: task.status,
-                  sourceText: task.sourceText,
-                ),
-            ],
-            cards: [
-              for (final card in cards)
-                (repetitions: card.repetitions, lapses: card.lapses),
-            ],
-            topics: [
-              for (final list in topicsByExam.values)
-                for (final topic in list) (done: topic.done),
-            ],
-          );
-
           // One clock read for the whole list: per-row DateTime.now() can
           // make two rows disagree within one frame.
           final now = DateTime.now();
@@ -244,6 +225,29 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
                   ? DateTime.fromMillisecondsSinceEpoch(exam.deadline!)
                   : null;
               final daysLeft = deadline?.difference(now).inDays;
+              // Coverage is per exam: its own topics and the review tasks
+              // generated from it, not every exam's in the space.
+              final planTitle = l10n.examPlanTask(exam.title);
+              final coverage = buildExamCoverage(
+                tasks: [
+                  for (final task in allTasks)
+                    if (task.sourceText == 'lekas:exam-plan' &&
+                        task.title == planTitle)
+                      (
+                        id: task.id,
+                        status: task.status,
+                        sourceText: task.sourceText,
+                      ),
+                ],
+                cards: [
+                  for (final card in cards)
+                    (repetitions: card.repetitions, lapses: card.lapses),
+                ],
+                topics: [
+                  for (final topic in topicsByExam[exam.id] ?? const <ExamTopic>[])
+                    (done: topic.done),
+                ],
+              );
 
               return Card(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

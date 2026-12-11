@@ -138,7 +138,7 @@ class _IcsScreenState extends ConsumerState<IcsScreen> {
         parsed.add(event);
         continue;
       }
-      for (final day in expandWeeklyRRule(
+      final days = expandWeeklyRRule(
         rule,
         // The series phase and its COUNT come from the event's own start,
         // not from today.
@@ -146,7 +146,14 @@ class _IcsScreenState extends ConsumerState<IcsScreen> {
         start: DateTime.now(),
         end: horizon,
         max: kMaxIcsImport,
-      )) {
+      );
+      // A rule that yields nothing in the window (COUNT used up, UNTIL in
+      // the past) keeps the original event instead of vanishing.
+      if (days.isEmpty) {
+        parsed.add(event);
+        continue;
+      }
+      for (final day in days) {
         parsed.add(IcsEvent(
           uid: '${event.uid}-${day.millisecondsSinceEpoch}',
           start: DateTime(
@@ -218,30 +225,42 @@ class _IcsScreenState extends ConsumerState<IcsScreen> {
     var created = 0;
     final now = DateTime.now().millisecondsSinceEpoch;
     final taskRepo = ref.read(taskRepositoryProvider);
-    for (final event in limited) {
-      final deadline = event.isAllDay
-          ? DateTime(event.start.year, event.start.month, event.start.day, 23, 59)
-              .millisecondsSinceEpoch
-          : event.start.millisecondsSinceEpoch;
-      final String title = event.summary.trim();
-      final safeTitle = title.length > 500 ? title.substring(0, 500) : title;
-      await taskRepo.insertTask(Task(
-        id: const Uuid().v4(),
-        title: safeTitle,
-        priority: 1,
-        status: 'todo',
-        isGroup: false,
-        pinned: false,
-        inbox: true,
-        deadline: deadline,
-        sourceText: 'lekas:ics-import',
-        createdAt: now,
-        updatedAt: now,
-      ));
-      created += 1;
+    try {
+      // All or nothing: a failure halfway used to leave half the file
+      // imported and the busy bar on forever.
+      await ref.read(appDatabaseProvider).transaction(() async {
+        for (final event in limited) {
+          final deadline = event.isAllDay
+              ? DateTime(event.start.year, event.start.month, event.start.day,
+                      23, 59)
+                  .millisecondsSinceEpoch
+              : event.start.millisecondsSinceEpoch;
+          final String title = event.summary.trim();
+          final safeTitle =
+              title.length > 500 ? title.substring(0, 500) : title;
+          await taskRepo.insertTask(Task(
+            id: const Uuid().v4(),
+            title: safeTitle,
+            priority: 1,
+            status: 'todo',
+            isGroup: false,
+            pinned: false,
+            inbox: true,
+            deadline: deadline,
+            sourceText: 'lekas:ics-import',
+            createdAt: now,
+            updatedAt: now,
+          ));
+          created += 1;
+        }
+      });
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+      return;
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
     if (!mounted) return;
-    setState(() => _busy = false);
     messenger.showSnackBar(SnackBar(content: Text(l10n.icsImported(created))));
   }
 

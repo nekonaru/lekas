@@ -69,6 +69,9 @@ final appInitProvider = FutureProvider<void>((ref) async {
       }
       final service = ref.watch(reminderServiceProvider);
       await service.init();
+      // No timer survives a process kill, so an ongoing focus notice left
+      // from the last run is stale and non dismissible: clear it.
+      await service.cancelOngoingFocus();
       await service.syncAll();
       completer.complete();
     } catch (error, stack) {
@@ -305,10 +308,6 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
     }
   }
 
-  /// Applies the optional high contrast pass to a built theme.
-  ThemeData _withContrast(ThemeData theme, bool on) =>
-      on ? AppTheme.highContrast(theme) : theme;
-
   @override
   Widget build(BuildContext context) {
     // Start the schedule without holding the first frame behind it: opening
@@ -418,24 +417,22 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
             return _ShellIntentRoute();
           case AppShortcutTarget.task:
           case AppShortcutTarget.none:
-            return MaterialPageRoute<void>(
-              builder: (_) => const _Home(),
-            );
+            // An unknown link must not push a second shell on top of the
+            // running one; the self removing route does nothing.
+            return _ShellIntentRoute();
         }
       },
       locale: locale.value ?? const Locale('id'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: _withContrast(
-        AppTheme.lightTheme(seed: accent.valueOrNull),
-        highContrast,
+      theme: AppTheme.lightTheme(
+        seed: accent.valueOrNull,
+        contrast: highContrast,
       ),
-      darkTheme: _withContrast(
-        AppTheme.darkTheme(
-          seed: accent.valueOrNull,
-          amoled: amoled.valueOrNull ?? false,
-        ),
-        highContrast,
+      darkTheme: AppTheme.darkTheme(
+        seed: accent.valueOrNull,
+        amoled: amoled.valueOrNull ?? false,
+        contrast: highContrast,
       ),
       themeMode: themeMode.value ?? ThemeMode.system,
       // The unlock gate sits above the running app, so unlocking never
@@ -541,8 +538,12 @@ class _HomeState extends ConsumerState<_Home> {
   Future<void> _maybeShowWhatsNew() async {
     try {
       final settings = ref.read(settingsRepositoryProvider);
+      final onboardedFuture = ref.read(onboardedProvider.future);
       final seen = await settings.get(kWhatsNewSeenKey);
       if (!shouldShowWhatsNew(seen: seen, current: appVersion)) return;
+      // A fresh install is still on the welcome screen: it must not get the
+      // update screen on top of it. Setup seeds the key for the next launch.
+      if (!await onboardedFuture) return;
       // A shared message is what the user asked for; the update screen
       // waits for the next launch instead of covering it.
       if (_shareOpened) return;
@@ -618,8 +619,12 @@ class _ImmediatePopState extends State<_ImmediatePop> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final navigator = Navigator.of(context);
-      if (navigator.canPop()) navigator.pop();
+      final route = ModalRoute.of(context);
+      if (route == null) return;
+      // Remove exactly this route, never the top one: the shell may have
+      // opened the quick add sheet in the same frame, and pop() would close
+      // that instead.
+      Navigator.of(context).removeRoute(route);
     });
   }
 

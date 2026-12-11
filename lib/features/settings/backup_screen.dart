@@ -23,6 +23,28 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   bool _isExporting = false;
   bool _isImporting = false;
 
+  /// Warns that a restore replaces every row, before the file is imported.
+  Future<bool?> _confirmReplace() {
+    final l10n = AppLocalizations.of(context)!;
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.importBackup),
+        content: Text(l10n.replaceAllWarning),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.importFileLabel),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Asks for a password, twice when [confirm] is set. Null on cancel.
   Future<String?> _askPassword({required bool confirm}) async {
     final l10n = AppLocalizations.of(context)!;
@@ -145,6 +167,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                         allowedExtensions: ['json'],
                       );
                       if (result != null && result.files.single.path != null) {
+                        if (!mounted) return;
+                        // A plain import replaces everything: say so before
+                        // the data is gone.
+                        final go = await _confirmReplace();
+                        if (go != true || !mounted) return;
                         final file = File(result.files.single.path!);
                         final stats = await backup.importFromJson(file);
                         final tasks =
@@ -254,6 +281,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               );
               final path = result?.files.singleOrNull?.path;
               if (path == null || !mounted) return;
+              final go = await _confirmReplace();
+              if (go != true || !mounted) return;
               final password = await _askPassword(confirm: false);
               if (password == null) return;
               try {
@@ -289,8 +318,13 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               await ref
                   .read(settingsRepositoryProvider)
                   .set(BackupService.autoBackupFolderKey, folder);
+              // A SAF tree uri is long; the last segment is what the user
+              // recognises.
+              final label = folder.startsWith('content://')
+                  ? Uri.decodeComponent(folder.split('/').last)
+                  : folder;
               messenger.showSnackBar(
-                SnackBar(content: Text(l10n.folderPicked(folder))),
+                SnackBar(content: Text(l10n.folderPicked(label))),
               );
             },
           ),

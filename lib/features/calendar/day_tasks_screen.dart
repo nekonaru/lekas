@@ -50,34 +50,51 @@ class _DayTasksScreenState extends ConsumerState<DayTasksScreen> {
 
   /// Drops a task on an hour of the timeline: same day, new time, with undo.
   Future<void> _moveToHour(Task task, int hour) async {
-    final old = task.deadline;
-    if (old == null) return;
-    final moment = DateTime.fromMillisecondsSinceEpoch(old);
-    final next = DateTime(
-      moment.year,
-      moment.month,
-      moment.day,
-      hour,
-      moment.minute,
-    );
     final repo = ref.read(taskRepositoryProvider);
     final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    await repo.updateTask(task.copyWith(
-      deadline: Value(next.millisecondsSinceEpoch),
-      updatedAt: DateTime.now().millisecondsSinceEpoch,
-    ));
-    if (!mounted) return;
-    UndoSnackbar.show(
-      context,
-      l10n.taskRescheduled(DateUtil.formatTime(next, locale)),
-      () async {
-        await repo.updateTask(task.copyWith(
-          deadline: Value(old),
-          updatedAt: DateTime.now().millisecondsSinceEpoch,
-        ));
-      },
-    );
+    try {
+      // The stream snapshot can be older than the drop: read the row again
+      // so a copyWith does not restore fields the user changed meanwhile.
+      final fresh = await repo.getTask(task.id);
+      final old = fresh.deadline;
+      if (old == null) return;
+      final moment = DateTime.fromMillisecondsSinceEpoch(old);
+      final next = DateTime(
+        moment.year,
+        moment.month,
+        moment.day,
+        hour,
+        moment.minute,
+      );
+      await repo.updateTask(fresh.copyWith(
+        deadline: Value(next.millisecondsSinceEpoch),
+        updatedAt: DateTime.now().millisecondsSinceEpoch,
+      ));
+      if (!mounted) return;
+      UndoSnackbar.show(
+        context,
+        l10n.taskRescheduled(DateUtil.formatTime(next, locale)),
+        () async {
+          try {
+            await repo.updateTask(fresh.copyWith(
+              deadline: Value(old),
+              updatedAt: DateTime.now().millisecondsSinceEpoch,
+            ));
+          } catch (error) {
+            debugPrint('reschedule undo failed: $error');
+            messenger.showSnackBar(
+              SnackBar(content: Text(l10n.undoFailed)),
+            );
+          }
+        },
+      );
+    } catch (error) {
+      // A failed move used to become an unhandled async error.
+      debugPrint('move to hour failed: $error');
+      messenger.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+    }
   }
 
   @override

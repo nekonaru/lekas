@@ -2,6 +2,32 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.5.1
+
+The perfection pass: two independent audits of the newest code, and every confirmed finding fixed.
+
+### Improvements
+
+- **Backups are safer by default.** The app lock hash never leaves the device, an encrypted file is size checked before it is read, the automatic backup only records success after the copy lands and no longer leaves a second full export behind, and the folder picker uses Android SAF so the copy is actually writable.
+- **Search matches the same rule on both paths.** The FTS index and its LIKE fallback both require every token, LIKE wildcards are escaped, and the index is retried on open if a build lacked FTS5.
+
+### Bug fixes
+
+- **Restoring data.** A duplicate journal entry for one day can no longer lock that day, same-name tags are remapped on merge, and the lock keys are never imported.
+- **Typed cards.** After checking an answer, Hard and Easy are enabled too, not only Forgot.
+- **Quick add from the shortcut or tile while running.** The sheet is no longer opened and closed in the same frame.
+- **Unknown links** no longer push a second shell.
+- **What's new.** A fresh install seeds its version at the end of setup, so the screen can appear on a later upgrade.
+- **Focus timer.** The header fits a 360dp phone, a length changed mid-run applies when the phase ends, the ongoing notice says "break" during a break and is cleared on launch (it cannot be dismissed by hand), and its id can no longer collide with a reminder.
+- **Journal.** A late load cannot overwrite the day or mood you picked.
+- **Day timeline.** A failed move is reported, and the row is read fresh before it is written.
+- **Accent reset.** Choosing Default clears the custom accent again.
+- **ICS import.** Today's occurrence is no longer dropped, BYDAY is truly optional, a rule that expands to nothing keeps its event, and a failed import cannot leave the screen busy forever.
+- **Crash log.** Appends are serialized and a truncated entry never splits a character.
+- **Exam coverage** is counted per exam instead of one number for every card.
+- **Integrity check** covers every declared relation and reports a failed query instead of calling it clean.
+- **Study package** is one consistent snapshot and leaves trashed items and their subtasks out.
+
 ## v6.5.0
 
 The data-in release: a Markdown checklist imports back as tasks, a CSV without a title column asks which column it is, and the last save buttons are guarded.

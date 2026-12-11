@@ -113,11 +113,13 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
   Future<void> _maybeCheckForUpdate() async {
     try {
       final settings = ref.read(settingsRepositoryProvider);
+      // Captured before the awaits: the shell can be disposed meanwhile.
+      final checker = ref.read(versionCheckerProvider);
       if ((await settings.get('auto_update_check')) == '0') return;
       final last = int.tryParse(await settings.get('last_version_check_at') ?? '0') ?? 0;
       final now = DateTime.now().millisecondsSinceEpoch;
       if (now - last < 24 * 60 * 60 * 1000) return;
-      final result = await ref.read(versionCheckerProvider).check();
+      final result = await checker.check();
       // A failed check (no network) is not stamped: the next launch tries
       // again instead of waiting a whole day.
       if (result is UpdateCheckFailed) return;

@@ -73,8 +73,11 @@ const String kChannelFlashcards = 'flashcards_channel';
 /// timer, so the remaining time stays visible outside the app.
 const String kChannelFocusOngoing = 'focus_ongoing_channel';
 
-/// Fixed id of that notification: exactly one timer runs at a time.
-const int kOngoingFocusId = 9901;
+/// Fixed id of that notification: exactly one timer runs at a time. It sits
+/// in the 900xxx reserved range, outside the sequence reminder ids are
+/// allocated from (which start at 1000 and grow), so the two can never
+/// clobber each other.
+const int kOngoingFocusId = 900005;
 
 /// The native channel that answers `getID` with the device time zone. It is
 /// the same channel file, battery and URL actions use; a separate name

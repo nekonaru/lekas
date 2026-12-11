@@ -1130,5 +1130,7 @@
   "markdownImportTitle": "Import tasks from Markdown",
   "markdownImportBody": "Read a checklist (- [ ] task) as inbox tasks, done ones included",
   "markdownImportConfirm": "{count} tasks will be added to the inbox",
-  "@markdownImportConfirm": { "placeholders": { "count": { "type": "int" } } }
+  "@markdownImportConfirm": { "placeholders": { "count": { "type": "int" } } },
+  "breakOngoingTitle": "Break running",
+  "replaceAllWarning": "This replaces all current data with the backup. Export first if you are unsure."
 }
