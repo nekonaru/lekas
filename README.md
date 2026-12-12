@@ -43,7 +43,7 @@
 
 ## About
 
-**Lekas** is an offline-first Android app for university students to capture tasks and deadlines, organized per course, with reliable local reminders. No account, no cloud, no collaboration: everything stays on your phone.
+**Lekas** is an offline-first Android app for students to capture tasks and deadlines, organized per course, with reliable local reminders. No account, no cloud, no collaboration: everything stays on your phone.
 
 Type one line and the parser reads the deadline, the course and the priority. Swipe a card and it is done, with an undo waiting. Share a message from a chat app and it becomes a list of candidate tasks before anything is saved.
 
@@ -100,7 +100,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Exam topics** | A checklist of chapters per exam, added and checked on the exam card, that feeds the coverage meter |
 | **Template placeholders** | Applying a template asks for a date and fills `{title}`, `{date}`, `{time}`, `{category}` and `{weekday}` in its title and subtasks |
 | **Batch edit undo** | A mass edit shows an undo banner that restores every touched task and tag in one tap |
-| **Class promotion** | Promote a school year by copying the course structure into a new semester without touching old grades or tasks |
+| **Class promotion** | Promote a school year by copying the course structure into a new semester, choosing which courses are copied, without touching old grades or tasks |
 | **GPA target** | Set a GPA target on the college report card and see an SKS-weighted 4.0 projection with progress towards the target |
 
 ### Today and Focus
@@ -123,6 +123,8 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | Feature | Description |
 |---------|-------------|
 | **Flashcards** | A general deck plus one deck per subject with spaced repetition (SM-2); tap to flip, grade Again, Hard or Easy, due counts visible per deck, per-deck CSV share and import, an optional daily review reminder, and question-answer, cloze, multiple-choice, ordering and matching-pair cards |
+| **Exam simulation** | A short multiple-choice run from a deck, with a score, a trend chart and a saved history |
+| **Transcript** | Every semester's numeric average and the cumulative SKS-weighted GPA in one view |
 | **Auto cloze** | Turn a sentence into a cloze card by choosing the word to hide, instead of writing the blank by hand |
 | **Deck sharing** | Export a whole deck as a JSON document with card content, types, options and tags, and import it into any deck |
 | **Typed answer cards** | A card type where you type the answer; case, extra spaces and a trailing period are forgiven before the expected answer is shown |
@@ -143,7 +145,9 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | Feature | Description |
 |---------|-------------|
 | **Calendar** | Month view with class and task markers; tap any day to see its agenda below: classes with times and rooms, tasks due, one tap to the full list or a task; drag a task in the agenda onto another day to reschedule it, with undo |
+| **Weekly planner** | Seven days with the tasks due each day beside the weekly class slots, with previous and next week |
 | **Time blocking** | The day screen has an hour grid: long-press a task chip and drop it on another hour to reschedule it, with undo |
+| **Two-pane calendar** | On tablets and wide windows the month grid and the day agenda sit side by side instead of stacked |
 | **Class schedule** | Weekday grouped schedule with editable entries, rooms and kinds (lecture or lab), synced to the calendar markers; overlapping classes with another course are flagged as a conflict |
 | **Semester statistics** | Per-course statistics and a semester recap behind the drawer |
 
@@ -156,6 +160,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **Overdue digest** | One notification a day at 09:00 listing every task that passed its deadline |
 | **Reminder checker** | The Cek Pengingat screen runs the same checks as the reminder service when a notification seems missing |
 | **System health** | A read-only screen shows the schema version, index count, backup age, notification and exact alarm state, and any route waiting from a notification |
+| **Integrity and crash log** | System Health can verify the database and orphan rows, and shows the local crash log |
 | **Device time zone** | Reminders are scheduled in the phone's own time zone, read from the native channel, not a fixed one |
 
 ### Widgets
@@ -193,6 +198,7 @@ Type one line and the parser reads the deadline, the course and the priority. Sw
 | **High contrast** | Stronger ink and edges on top of either theme, for readers who need more separation |
 | **AMOLED black** | Pure black dark surfaces for OLED screens, one switch in Appearance |
 | **Accessibility** | Every icon-only action carries a screen reader label, icon buttons keep a 48dp tap target, text follows the system text scale plus an in-app size setting, and reduced motion is respected |
+| **App lock** | A PIN gate on every return to the app, with the device's own biometric or screen lock as an optional unlock |
 | **Responsive layout** | A side navigation rail on tablets, foldables and wide windows, the bottom bar on phones |
 | **Device unlock** | The lock screen can use the phone's own biometric or screen lock, then fall back to the PIN |
 | **Tab restoration** | After Android closes the app in the background it reopens on the tab you left |
@@ -287,9 +293,10 @@ The two APKs land in `build/app/outputs/flutter-apk/`.
 
 ### First launch
 
-1. Allow notification permission when asked
-2. Create a space for each course (color, code, alias for the parser), or skip and do it later
-3. Type your first task in Quick Add
+1. Pick the language and the level (College or School) on the welcome screen, then tap Start
+2. Allow notification permission when asked
+3. Add a course from the Courses tab when you want one, or start in the Inbox
+4. Type your first task in Quick Add
 
 ### Everyday use
 
@@ -319,7 +326,7 @@ lekas/
 │   ├── main.dart                 # entry point, providers, MaterialApp
 │   ├── core/                     # theme, date helpers, scoring constants, shared components
 │   ├── data/                     # Drift database, repositories, Riverpod providers, backup
-│   ├── domain/                   # urgency score and focus rules
+│   ├── domain/                   # pure rules: urgency, focus, grades, GPA, retention, ICS, search, layout
 │   ├── features/                 # one folder per screen (home, today, quick_add, share_intake, ...)
 │   ├── l10n/                     # app_id.arb, app_en.arb and the generated localizations
 │   ├── lock/                     # app lock: PIN hash, service, unlock screen
@@ -327,13 +334,16 @@ lekas/
 │   ├── reminders/                # reminder service, notification policy, digest summaries
 │   └── voice/                    # speech wrapper behind Voice Quick Add
 ├── test/                         # unit and widget tests, one *_test.dart per area
-├── tool/                         # logo generator, font subsetter, glyph auditor
+├── android/                      # Kotlin and Java: channels, widgets, boot receiver, QS tile
+├── tool/                         # logo generator, font subsetter, glyph auditor, changelog and release styling
 ├── l10n.yaml                     # localization config
 ├── .github/
 │   └── workflows/
 │       ├── build-apk.yml         # CI: build the split APKs on every push to main
 │       └── release.yml           # CI: analyze, test, build and publish a release
 ├── ARCHITECTURE.md               # structure and conventions
+├── PROGRESS.md                   # build log and current status
+├── SECURITY.md                   # how to report a vulnerability privately
 ├── CHANGELOG.md                  # release notes in English
 ├── CHANGELOG.id.md               # release notes in Bahasa Indonesia
 ├── pubspec.yaml
@@ -369,7 +379,7 @@ flutter test
 | Check | Requirement |
 |-------|-------------|
 | `flutter analyze` | Must report **No issues found** (zero errors, zero warnings) |
-| `flutter test` | Must pass the full suite (613 tests) |
+| `flutter test` | Must pass the full suite (795 tests) |
 
 Lints are enforced through `analysis_options.yaml` (flutter_lints plus `prefer_single_quotes`).
 
@@ -377,7 +387,7 @@ Lints are enforced through `analysis_options.yaml` (flutter_lints plus `prefer_s
 
 ## Security
 
-Lekas stores your data locally: tasks, spaces, settings and attachments live in a SQLite database through Drift, and the backup file you export is plain JSON. The only network call the app makes is the optional update check against the public GitHub API, on your tap or once a day on launch (disableable in Settings), which sends nothing but the request itself. The app ships no analytics, ads or crash reporting SDKs, and only requests notification, exact alarm, vibration, microphone and speech permission. An optional app lock keeps a salted SHA-256 hash of your PIN instead of the PIN itself.
+Lekas stores your data locally: tasks, spaces, settings and attachments live in a SQLite database through Drift. A backup is plain JSON unless you choose the password protected export, which seals it with PBKDF2 and AES-GCM. The only network call the app makes is the optional update check against the public GitHub API, on your tap or once a day on launch (disableable in Settings), which sends nothing but the request itself. The app ships no analytics, ads or crash reporting SDKs; the crash log stays on the phone. It requests notification, exact alarm, vibration, microphone, speech and biometric permission. An optional app lock keeps a salted SHA-256 hash of your PIN instead of the PIN itself.
 
 > [!NOTE]
 > Found a security issue? Report it through the private route in [`SECURITY.md`](SECURITY.md) so it can be fixed before it is published.

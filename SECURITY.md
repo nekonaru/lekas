@@ -6,8 +6,8 @@ Lekas receives security fixes on the latest release. Older releases do not.
 
 | Version | Supported |
 |---------|-----------|
-| 1.7.x (latest) | Yes |
-| Older than 1.7.0 | No |
+| 6.5.x (latest) | Yes |
+| Older than 6.5.0 | No |
 
 ## Reporting a vulnerability
 
@@ -34,7 +34,7 @@ In scope: the Android application, its AndroidManifest, its bundled
 database, the backup import and export paths, and the project files in this
 repository.
 
-Out of scope: previous releases before 1.7.0, third-party software such as
+Out of scope: previous releases before 6.5.0, third-party software such as
 Google Play and its services, issues on outdated Android versions below 7.0,
 and spam or physical social engineering.
 

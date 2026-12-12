@@ -43,7 +43,7 @@
 
 ## Tentang
 
-**Lekas** adalah aplikasi Android offline-first untuk mahasiswa mencatat tugas dan deadline, tertata per mata kuliah, dengan pengingat lokal yang andal. Tanpa akun, tanpa cloud, tanpa kolaborasi: semuanya tetap di ponselmu.
+**Lekas** adalah aplikasi Android offline-first untuk pelajar dan mahasiswa mencatat tugas dan deadline, tertata per mata kuliah, dengan pengingat lokal yang andal. Tanpa akun, tanpa cloud, tanpa kolaborasi: semuanya tetap di ponselmu.
 
 Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Geser sebuah kartu dan tugas selesai, dengan undo yang siap menunggu. Bagikan pesan dari aplikasi chat dan pesan itu menjadi daftar kandidat tugas sebelum apa pun disimpan.
 
@@ -100,7 +100,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Materi ujian** | Checklist bab per ujian, ditambah dan dicentang di kartu ujian, yang mengisi meter cakupan |
 | **Placeholder templat** | Memakai templat menanyakan tanggal dan mengisi `{title}`, `{date}`, `{time}`, `{category}`, dan `{weekday}` pada judul serta subtugasnya |
 | **Undo edit massal** | Edit massal menampilkan banner undo yang memulihkan semua tugas dan tag yang tersentuh dalam satu ketukan |
-| **Naik kelas** | Promosikan tahun ajaran dengan menyalin struktur mata pelajaran ke semester baru tanpa mengubah nilai atau tugas lama |
+| **Naik kelas** | Promosikan tahun ajaran dengan menyalin struktur mata pelajaran ke semester baru, pilih mana yang disalin, tanpa mengubah nilai atau tugas lama |
 | **Target IPK** | Atur target IPK di rapor Kuliah dan lihat proyeksi skala 4,0 berbobot SKS beserta progres menuju target |
 
 ### Hari Ini dan Fokus
@@ -123,6 +123,8 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | Fitur | Deskripsi |
 |-------|-----------|
 | **Kartu Belajar** | Deck umum plus satu deck per mata pelajaran dengan pengulangan berjeda (SM-2); ketuk untuk membalik, nilai Lupa, Sulit, atau Mudah, jumlah jatuh tempo terlihat per deck, ekspor/impor CSV per deck, pengingat ulasan harian opsional, serta kartu tanya-jawab, isian, pilihan ganda, urutan, dan pasangan |
+| **Simulasi ujian** | Sesi singkat pilihan ganda dari sebuah deck, dengan skor, grafik tren, dan riwayat tersimpan |
+| **Transkrip** | Rata-rata numerik setiap semester dan IPK kumulatif berbobot SKS dalam satu layar |
 | **Cloze otomatis** | Ubah satu kalimat menjadi kartu isian dengan memilih kata yang disembunyikan, tanpa menulis blank-nya manual |
 | **Berbagi deck** | Ekspor satu deck sebagai dokumen JSON berisi isi kartu, tipe, opsi, dan tag, lalu impor ke deck mana pun |
 | **Kartu jawaban ketik** | Tipe kartu tempat kamu mengetik jawaban; huruf besar, spasi berlebih, dan titik akhir dimaafkan sebelum jawaban yang diharapkan ditampilkan |
@@ -143,7 +145,9 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | Fitur | Deskripsi |
 |-------|-----------|
 | **Kalender** | Grid bulan dengan penanda kelas dan tugas; ketuk hari mana pun untuk melihat agendanya di bawah: kelas dengan jam dan ruang, tugas yang jatuh tempo, satu ketukan ke daftar lengkap atau ke detail tugas; geser tugas di agenda ke hari lain untuk menjadwalkannya ulang, dengan undo |
+| **Rencana mingguan** | Tujuh hari dengan tugas yang jatuh tempo di samping jadwal kelas mingguan, dengan navigasi minggu sebelumnya dan berikutnya |
 | **Time blocking** | Layar hari punya grid jam: tekan lama chip tugas lalu jatuhkan di jam lain untuk menjadwalkannya ulang, dengan undo |
+| **Kalender dua panel** | Di tablet dan jendela lebar, grid bulan dan agenda hari berdampingan, bukan bertumpuk |
 | **Jadwal kelas** | Jadwal terkelompok per hari dengan entri yang bisa diedit, ruang, dan jenis (kuliah atau praktikum), terhubung dengan penanda kalender; kelas yang bertabrakan dengan mata kuliah lain ditandai sebagai konflik |
 | **Statistik semester** | Statistik per mata kuliah dan rekap semester di balik drawer |
 
@@ -156,6 +160,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Rangkuman terlambat** | Satu notifikasi per hari pukul 09:00 yang mendaftar setiap tugas yang lewat deadline |
 | **Pemeriksa pengingat** | Layar Cek Pengingat menjalankan pemeriksaan yang sama dengan layanan pengingat saat notifikasi terasa hilang |
 | **Kesehatan sistem** | Layar read-only menampilkan versi skema, jumlah indeks, umur cadangan, status notifikasi dan alarm tepat, serta rute tertunda dari notifikasi |
+| **Integritas dan log crash** | Kesehatan Sistem bisa memeriksa database dan baris yatim, serta menampilkan log crash lokal |
 | **Zona waktu perangkat** | Pengingat dijadwalkan dalam zona waktu ponsel sendiri, dibaca dari channel native, bukan zona tetap |
 
 ### Widget
@@ -193,6 +198,7 @@ Ketik satu baris dan parser membaca deadline, mata kuliah, dan prioritasnya. Ges
 | **Kontras tinggi** | Tinta dan tepi lebih tegas di atas tema mana pun, untuk pembaca yang butuh pemisahan lebih jelas |
 | **AMOLED hitam** | Permukaan gelap hitam pekat untuk layar OLED, satu sakelar di Tampilan |
 | **Aksesibilitas** | Setiap aksi berikon memiliki label pembaca layar, tombol ikon menjaga target sentuh 48dp, teks mengikuti skala teks sistem plus pengaturan ukuran di aplikasi, dan gerakan berkurang dihormati |
+| **Kunci aplikasi** | Gerbang PIN setiap kembali ke aplikasi, dengan biometrik atau kunci layar perangkat sebagai pembuka opsional |
 | **Layout responsif** | Rel navigasi samping di tablet, foldable, dan jendela lebar, bilah bawah di ponsel |
 | **Buka dengan perangkat** | Layar kunci bisa memakai biometrik atau kunci layar ponsel, lalu kembali ke PIN |
 | **Restorasi tab** | Setelah Android menutup aplikasi di background, aplikasi terbuka lagi di tab terakhir |
@@ -287,9 +293,10 @@ Kedua APK berada di `build/app/outputs/flutter-apk/`.
 
 ### Pertama kali dibuka
 
-1. Izinkan notifikasi saat diminta
-2. Buat sebuah space untuk setiap mata kuliah (warna, kode, alias untuk parser), atau lewati dan lakukan nanti
-3. Ketik tugas pertamamu di Quick Add
+1. Pilih bahasa dan jenjang (Kuliah atau Sekolah) di layar sambutan, lalu ketuk Mulai
+2. Izinkan notifikasi saat diminta
+3. Tambahkan mata kuliah dari tab Mata Kuliah saat perlu, atau mulai dari Inbox
+4. Ketik tugas pertamamu di Quick Add
 
 ### Penggunaan sehari-hari
 
@@ -319,7 +326,7 @@ lekas/
 │   ├── main.dart                 # entry point, provider, MaterialApp
 │   ├── core/                     # tema, pembantu tanggal, konstanta skor, komponen bersama
 │   ├── data/                     # database Drift, repository, provider Riverpod, cadangan
-│   ├── domain/                   # skor urgensi dan aturan fokus
+│   ├── domain/                   # aturan murni: urgensi, fokus, nilai, IPK, retensi, ICS, pencarian, layout
 │   ├── features/                 # satu folder per layar (home, today, quick_add, share_intake, ...)
 │   ├── l10n/                     # app_id.arb, app_en.arb, dan lokalisasi hasil generate
 │   ├── lock/                     # kunci aplikasi: hash PIN, layanan, layar buka kunci
@@ -327,13 +334,16 @@ lekas/
 │   ├── reminders/                # layanan pengingat, kebijakan notifikasi, rangkuman digest
 │   └── voice/                    # pembungkus speech di balik Voice Quick Add
 ├── test/                         # unit dan widget test, satu *_test.dart per area
-├── tool/                         # generator logo, subset font, audit glif
+├── android/                      # Kotlin dan Java: channel, widget, boot receiver, tile QS
+├── tool/                         # generator logo, subset font, audit glif, styling changelog dan rilis
 ├── l10n.yaml                     # konfigurasi lokalisasi
 ├── .github/
 │   └── workflows/
 │       ├── build-apk.yml         # CI: build APK terpisah di setiap push ke main
 │       └── release.yml           # CI: analyze, test, build, dan publikasikan rilis
 ├── ARCHITECTURE.md               # struktur dan konvensi
+├── PROGRESS.md                   # log pembangunan dan status terkini
+├── SECURITY.md                   # cara melaporkan kerentanan secara privat
 ├── CHANGELOG.md                  # catatan rilis dalam bahasa Inggris
 ├── CHANGELOG.id.md               # catatan rilis dalam Bahasa Indonesia
 ├── pubspec.yaml
@@ -369,7 +379,7 @@ flutter test
 | Pemeriksaan | Syarat |
 |-------------|--------|
 | `flutter analyze` | Harus melaporkan **No issues found** (nol error, nol warning) |
-| `flutter test` | Seluruh suite harus lulus (613 tes) |
+| `flutter test` | Seluruh suite harus lulus (795 tes) |
 
 Lint ditegakkan lewat `analysis_options.yaml` (flutter_lints plus `prefer_single_quotes`).
 
@@ -377,7 +387,7 @@ Lint ditegakkan lewat `analysis_options.yaml` (flutter_lints plus `prefer_single
 
 ## Keamanan
 
-Lekas menyimpan data kamu secara lokal: tugas, wadah, pengaturan, dan lampiran berada dalam database SQLite melalui Drift, dan file cadangan yang kamu ekspor berupa JSON polos. Satu-satunya panggilan jaringan yang dilakukan aplikasi adalah pemeriksaan pembaruan opsional ke API publik GitHub, saat kamu ketuk atau sekali sehari saat membuka aplikasi (bisa dimatikan di Pengaturan), yang tidak mengirim apa pun selain permintaannya. Aplikasi tidak membawa SDK analitik, iklan, atau pelaporan crash, dan hanya meminta izin notifikasi, alarm tepat, getaran, mikrofon, dan speech. Kunci aplikasi opsional menyimpan hash SHA-256 ber-salt dari PIN kamu, bukan PIN-nya sendiri.
+Lekas menyimpan data kamu secara lokal: tugas, wadah, pengaturan, dan lampiran berada dalam database SQLite melalui Drift. File cadangan berupa JSON polos, kecuali kamu memilih ekspor terlindungi sandi yang mengenkripsinya dengan PBKDF2 dan AES-GCM. Satu-satunya panggilan jaringan yang dilakukan aplikasi adalah pemeriksaan pembaruan opsional ke API publik GitHub, saat kamu ketuk atau sekali sehari saat membuka aplikasi (bisa dimatikan di Pengaturan), yang tidak mengirim apa pun selain permintaannya. Aplikasi tidak membawa SDK analitik, iklan, atau pelaporan crash; log crash tetap di ponsel. Aplikasi meminta izin notifikasi, alarm tepat, getaran, mikrofon, speech, dan biometrik. Kunci aplikasi opsional menyimpan hash SHA-256 ber-salt dari PIN kamu, bukan PIN-nya sendiri.
 
 > [!NOTE]
 > Menemukan masalah keamanan? Laporkan lewat rute privat di [`SECURITY.md`](SECURITY.md) supaya bisa diperbaiki sebelum dipublikasikan.
