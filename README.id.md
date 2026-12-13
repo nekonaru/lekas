@@ -339,8 +339,9 @@ lekas/
 ├── l10n.yaml                     # konfigurasi lokalisasi
 ├── .github/
 │   └── workflows/
-│       ├── build-apk.yml         # CI: analyze, test, lalu build APK terpisah di setiap push dan pull request
+│       ├── build-apk.yml         # CI: analyze, test, lalu build APK terpisah di setiap push ke main dan pull request
 │       └── release.yml           # CI: analyze, test, build, dan publikasikan rilis
+├── AGENTS.md                     # variabel proyek dan pengaturan pipeline
 ├── ARCHITECTURE.md               # struktur dan konvensi
 ├── PROGRESS.md                   # log pembangunan dan status terkini
 ├── SECURITY.md                   # cara melaporkan kerentanan secara privat

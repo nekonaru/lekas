@@ -339,8 +339,9 @@ lekas/
 ├── l10n.yaml                     # localization config
 ├── .github/
 │   └── workflows/
-│       ├── build-apk.yml         # CI: analyze, test and build the split APKs on pushes and pull requests
+│       ├── build-apk.yml         # CI: analyze, test and build the split APKs on pushes to main and pull requests
 │       └── release.yml           # CI: analyze, test, build and publish a release
+├── AGENTS.md                     # project variables and pipeline settings
 ├── ARCHITECTURE.md               # structure and conventions
 ├── PROGRESS.md                   # build log and current status
 ├── SECURITY.md                   # how to report a vulnerability privately
