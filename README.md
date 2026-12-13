@@ -399,7 +399,7 @@ Lekas stores your data locally: tasks, spaces, settings and attachments live in 
 
 | Workflow | Purpose |
 |----------|---------|
-| `build-apk.yml` | On every push to main and pull request: analyze, test, then build the split APKs |
+| `build-apk.yml` | On every push to main and pull request, or manually: analyze, test, then build the split APKs |
 | `release.yml` | On a `v*` tag: check the tag against the pubspec version, analyze, test, build the split APKs, then publish the GitHub release with bilingual notes taken from `CHANGELOG.md` |
 
 ---

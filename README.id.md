@@ -399,7 +399,7 @@ Lekas menyimpan data kamu secara lokal: tugas, wadah, pengaturan, dan lampiran b
 
 | Workflow | Fungsi |
 |----------|--------|
-| `build-apk.yml` | Di setiap push ke main dan pull request: analyze, test, lalu build APK terpisah |
+| `build-apk.yml` | Di setiap push ke main dan pull request, atau manual: analyze, test, lalu build APK terpisah |
 | `release.yml` | Pada tag `v*`: cocokkan tag dengan versi pubspec, analyze, test, build APK terpisah, lalu publikasikan rilis GitHub dengan catatan dua bahasa yang diambil dari `CHANGELOG.md` |
 
 ---
