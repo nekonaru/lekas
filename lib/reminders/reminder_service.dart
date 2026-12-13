@@ -273,27 +273,23 @@ Future<void> scheduleNotification({
       : AndroidScheduleMode.inexactAllowWhileIdle;
   try {
     await plugin.zonedSchedule(
-      id,
-      title,
-      body,
-      scheduled,
-      details,
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: scheduled,
+      notificationDetails: details,
       androidScheduleMode: mode,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       payload: payload,
     );
   } on PlatformException {
     // Exact alarms may be refused on some devices; fall back to inexact.
     await plugin.zonedSchedule(
-      id,
-      title,
-      body,
-      scheduled,
-      details,
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: scheduled,
+      notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       payload: payload,
     );
   }
@@ -537,7 +533,7 @@ class ReminderService {
     // icon would show as a white blob in the status bar.
     const android = AndroidInitializationSettings('ic_notification');
     await _plugin.initialize(
-      const InitializationSettings(android: android),
+      settings: const InitializationSettings(android: android),
       onDidReceiveNotificationResponse: _onForegroundResponse,
       onDidReceiveBackgroundNotificationResponse: onNotificationActionBackground,
     );
@@ -858,7 +854,7 @@ class ReminderService {
     });
 
     for (final notifId in <int>[...dropNotifIds, ...updateNotifIds]) {
-      await _plugin.cancel(notifId);
+      await _plugin.cancel(id: notifId);
     }
     for (final item in scheduleQueue) {
       await _scheduleRow(item.value, item.notifId, l10n);
@@ -977,7 +973,7 @@ class ReminderService {
     });
 
     for (final notifId in <int>[...dropNotifIds, ...updateNotifIds]) {
-      await _plugin.cancel(notifId);
+      await _plugin.cancel(id: notifId);
     }
     for (final item in scheduleQueue) {
       await _scheduleAttendPrompt(
@@ -1106,7 +1102,7 @@ class ReminderService {
     final morningId =
         int.tryParse(await settings.get('summary_morning_notif_id') ?? '');
     if (!morningOn) {
-      if (morningId != null) await _plugin.cancel(morningId);
+      if (morningId != null) await _plugin.cancel(id: morningId);
     } else {
       final id = await _summarizedNotifId(settings, 'summary_morning_notif_id');
       final classes = await _countClassesOn(today, exceptions);
@@ -1164,7 +1160,7 @@ class ReminderService {
     final eveningId =
         int.tryParse(await settings.get('summary_evening_notif_id') ?? '');
     if (!eveningOn || dueTomorrow.isEmpty) {
-      if (eveningId != null) await _plugin.cancel(eveningId);
+      if (eveningId != null) await _plugin.cancel(id: eveningId);
       return;
     }
     final id = await _summarizedNotifId(settings, 'summary_evening_notif_id');
@@ -1225,7 +1221,7 @@ class ReminderService {
     final storedId =
         int.tryParse(await settings.get('summary_weekly_notif_id') ?? '');
     if (!enabled) {
-      if (storedId != null) await _plugin.cancel(storedId);
+      if (storedId != null) await _plugin.cancel(id: storedId);
       return;
     }
 
@@ -1322,7 +1318,7 @@ class ReminderService {
     ]..sort((a, b) => (a.deadline ?? 0).compareTo(b.deadline ?? 0));
 
     if (!enabled || overdue.isEmpty) {
-      if (storedId != null) await _plugin.cancel(storedId);
+      if (storedId != null) await _plugin.cancel(id: storedId);
       return;
     }
 
@@ -1512,7 +1508,7 @@ class ReminderService {
     // Drops the snoozes of this task so repeated tunda does not pile up.
     for (final row in await reminderRepository.getReminders()) {
       if (row.kind == kKindSnooze && row.taskId == taskId) {
-        await _plugin.cancel(row.notifId);
+        await _plugin.cancel(id: row.notifId);
         await reminderRepository.deleteReminder(row.id);
       }
     }
@@ -1555,7 +1551,7 @@ class ReminderService {
     );
   }
 
-  Future<void> cancelTestNotification() => _plugin.cancel(kTestNotificationId);
+  Future<void> cancelTestNotification() => _plugin.cancel(id: kTestNotificationId);
 
   /// Shows the one soft notice of design section 5.27: a prerequisite
   /// finished and a dependent task can start now. Every notice shares one
@@ -1572,10 +1568,10 @@ class ReminderService {
     if (task.deletedAt != null) return;
     final l10n = await _l10n();
     await _plugin.show(
-      kUnblockNotificationId,
-      l10n.taskUnblockedTitle,
-      task.title,
-      NotificationDetails(
+      id: kUnblockNotificationId,
+      title: l10n.taskUnblockedTitle,
+      body: task.title,
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           kChannelUnblock,
           'Task ready',
@@ -1598,10 +1594,10 @@ class ReminderService {
     if (!_initialized) await init();
     try {
       await _plugin.show(
-        kOngoingFocusId,
-        title,
-        body,
-        const NotificationDetails(
+        id: kOngoingFocusId,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             kChannelFocusOngoing,
             'Focus timer',
@@ -1626,7 +1622,7 @@ class ReminderService {
   /// Removes the ongoing focus notification.
   Future<void> cancelOngoingFocus() async {
     try {
-      await _plugin.cancel(kOngoingFocusId);
+      await _plugin.cancel(id: kOngoingFocusId);
     } catch (error) {
       debugPrint('ongoing focus cancel failed: $error');
     }
@@ -1636,10 +1632,10 @@ class ReminderService {
   Future<void> showNow(String title, String body) async {
     if (!_initialized) await init();
     await _plugin.show(
-      kTestNotificationId,
-      title,
-      body,
-      const NotificationDetails(
+      id: kTestNotificationId,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           kChannelTest,
           'Test',
@@ -1662,7 +1658,7 @@ class ReminderService {
   }) async {
     await init();
     if (!enabled) {
-      await _plugin.cancel(kHabitReminderId);
+      await _plugin.cancel(id: kHabitReminderId);
       return;
     }
     final l10n = await _l10n();
@@ -1672,11 +1668,11 @@ class ReminderService {
       minute.clamp(0, 59),
     );
     await _plugin.zonedSchedule(
-      kHabitReminderId,
-      l10n.habitReminderTitle,
-      l10n.habitReminderBody,
-      tz.TZDateTime.from(when, tz.local),
-      const NotificationDetails(
+      id: kHabitReminderId,
+      title: l10n.habitReminderTitle,
+      body: l10n.habitReminderBody,
+      scheduledDate: tz.TZDateTime.from(when, tz.local),
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           kChannelHabit,
           'Habit check-in',
@@ -1685,8 +1681,6 @@ class ReminderService {
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
@@ -1700,7 +1694,7 @@ class ReminderService {
   }) async {
     await init();
     if (!enabled) {
-      await _plugin.cancel(kFlashcardReminderId);
+      await _plugin.cancel(id: kFlashcardReminderId);
       return;
     }
     final l10n = await _l10n();
@@ -1710,11 +1704,11 @@ class ReminderService {
       minute.clamp(0, 59),
     );
     await _plugin.zonedSchedule(
-      kFlashcardReminderId,
-      l10n.flashcardReminderTitle,
-      l10n.flashcardReminderBody,
-      tz.TZDateTime.from(when, tz.local),
-      const NotificationDetails(
+      id: kFlashcardReminderId,
+      title: l10n.flashcardReminderTitle,
+      body: l10n.flashcardReminderBody,
+      scheduledDate: tz.TZDateTime.from(when, tz.local),
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           kChannelFlashcards,
           'Flashcard review',
@@ -1723,8 +1717,6 @@ class ReminderService {
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
@@ -1738,7 +1730,7 @@ class ReminderService {
   }) async {
     await init();
     if (!enabled) {
-      await _plugin.cancel(kWindDownReminderId);
+      await _plugin.cancel(id: kWindDownReminderId);
       return;
     }
     final l10n = await _l10n();
@@ -1748,11 +1740,11 @@ class ReminderService {
       minute.clamp(0, 59),
     );
     await _plugin.zonedSchedule(
-      kWindDownReminderId,
-      l10n.windDownReminderTitle,
-      l10n.windDownReminderBody,
-      tz.TZDateTime.from(when, tz.local),
-      const NotificationDetails(
+      id: kWindDownReminderId,
+      title: l10n.windDownReminderTitle,
+      body: l10n.windDownReminderBody,
+      scheduledDate: tz.TZDateTime.from(when, tz.local),
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           kChannelHabit,
           'Habit check-in',
@@ -1761,8 +1753,6 @@ class ReminderService {
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
@@ -1772,7 +1762,7 @@ class ReminderService {
     final rows = await reminderRepository.getReminders();
     for (final row in rows) {
       if (row.taskId != taskId) continue;
-      await _plugin.cancel(row.notifId);
+      await _plugin.cancel(id: row.notifId);
       await reminderRepository.deleteReminder(row.id);
     }
   }

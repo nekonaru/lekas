@@ -632,7 +632,7 @@ class TaskRepository {
     // failure there is harmless because there is no alarm to ring.
     for (final notifId in alarmIds) {
       try {
-        await FlutterLocalNotificationsPlugin().cancel(notifId);
+        await FlutterLocalNotificationsPlugin().cancel(id: notifId);
       } catch (_) {
         // No plugin channel: nothing to cancel.
       }
