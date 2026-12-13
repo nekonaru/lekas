@@ -6,6 +6,10 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -53,7 +57,7 @@ jobs:
         run: flutter analyze
 
       - name: Test
-        run: flutter test
+        run: flutter test --coverage
 
       - name: Build APK
         run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
@@ -63,3 +67,10 @@ jobs:
         with:
           name: lekas-apks
           path: build/app/outputs/flutter-apk/*.apk
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: lekas-coverage
+          path: coverage/lcov.info
+          if-no-files-found: warn
