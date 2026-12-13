@@ -339,7 +339,7 @@ lekas/
 ├── l10n.yaml                     # localization config
 ├── .github/
 │   └── workflows/
-│       ├── build-apk.yml         # CI: build the split APKs on every push to main
+│       ├── build-apk.yml         # CI: analyze, test and build the split APKs on pushes and pull requests
 │       └── release.yml           # CI: analyze, test, build and publish a release
 ├── ARCHITECTURE.md               # structure and conventions
 ├── PROGRESS.md                   # build log and current status
@@ -398,7 +398,7 @@ Lekas stores your data locally: tasks, spaces, settings and attachments live in 
 
 | Workflow | Purpose |
 |----------|---------|
-| `build-apk.yml` | Build the split APKs on every push to main |
+| `build-apk.yml` | On every push to main and pull request: analyze, test, then build the split APKs |
 | `release.yml` | On a `v*` tag: check the tag against the pubspec version, analyze, test, build the split APKs, then publish the GitHub release with bilingual notes taken from `CHANGELOG.md` |
 
 ---

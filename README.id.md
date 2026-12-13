@@ -339,7 +339,7 @@ lekas/
 ├── l10n.yaml                     # konfigurasi lokalisasi
 ├── .github/
 │   └── workflows/
-│       ├── build-apk.yml         # CI: build APK terpisah di setiap push ke main
+│       ├── build-apk.yml         # CI: analyze, test, lalu build APK terpisah di setiap push dan pull request
 │       └── release.yml           # CI: analyze, test, build, dan publikasikan rilis
 ├── ARCHITECTURE.md               # struktur dan konvensi
 ├── PROGRESS.md                   # log pembangunan dan status terkini
@@ -398,7 +398,7 @@ Lekas menyimpan data kamu secara lokal: tugas, wadah, pengaturan, dan lampiran b
 
 | Workflow | Fungsi |
 |----------|--------|
-| `build-apk.yml` | Build APK terpisah di setiap push ke main |
+| `build-apk.yml` | Di setiap push ke main dan pull request: analyze, test, lalu build APK terpisah |
 | `release.yml` | Pada tag `v*`: cocokkan tag dengan versi pubspec, analyze, test, build APK terpisah, lalu publikasikan rilis GitHub dengan catatan dua bahasa yang diambil dari `CHANGELOG.md` |
 
 ---

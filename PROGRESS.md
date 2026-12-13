@@ -13,7 +13,7 @@ Terakhir diperbarui: 12 Desember 2026
 - Skema database: **17** (33 tabel, indeks sekunder, indeks FTS5 untuk pencarian tugas)
 - `flutter analyze`: bersih
 - `flutter test`: **795 tes lulus**
-- CI: Build APK pada setiap push ke main, Release pada tag `v*`
+- CI: Build APK (analyze, test, lalu build) pada setiap push ke main dan pull request, Release pada tag `v*`
 
 ---
 
