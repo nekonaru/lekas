@@ -61,7 +61,7 @@ jobs:
 
       - name: Check coverage threshold
         run: |
-          awk '/^LF:/{found+=$2} /^LH:/{hit+=$2} END {
+          awk -F: '/^LF:/{found+=$2} /^LH:/{hit+=$2} END {
             if (found == 0) { print "No coverage data"; exit 1 }
             pct = hit / found * 100
             printf "Line coverage: %.2f%% (%d/%d)\n", pct, hit, found
