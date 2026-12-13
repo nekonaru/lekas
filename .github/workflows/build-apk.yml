@@ -59,6 +59,15 @@ jobs:
       - name: Test
         run: flutter test --coverage
 
+      - name: Check coverage threshold
+        run: |
+          awk -F: '/^LF:/{found+=$2} /^LH:/{hit+=$2} END {
+            if (found == 0) { print "No coverage data"; exit 1 }
+            pct = hit / found * 100
+            printf "Line coverage: %.2f%% (%d/%d)\n", pct, hit, found
+            if (pct < 30) { print "Coverage below the 30% threshold"; exit 1 }
+          }' coverage/lcov.info
+
       - name: Build APK
         run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
 
