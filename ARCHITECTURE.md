@@ -40,6 +40,6 @@ path_provider, intl, uuid, pointycastle (cadangan terenkripsi), flutter_localiza
 
 ## Verifikasi
 - `flutter analyze` bersih dan `flutter test` lulus penuh (795 tes).
-- CI: `.github/workflows/build-apk.yml` pada setiap push ke main, `release.yml` pada tag `v*`.
+- CI: `.github/workflows/build-apk.yml` pada setiap push ke main dan pull request (analyze, test, lalu build), `release.yml` pada tag `v*`.
 - Status: v6.5.1, skema 17 (33 tabel, indeks sekunder, indeks FTS5 untuk pencarian tugas).
 - Catatan: Developer Mode mati di mesin pengembangan, jadi build plugin dan APK hanya diverifikasi di CI.
