@@ -166,9 +166,11 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
       '${l10n.kkmLabel}: ${data.kkm}',
       'Lekas',
     ];
-    await Share.share(
-      lines.join('\n'),
-      subject: data.isSchool ? l10n.raportTitle : l10n.transcriptTitle,
+    await SharePlus.instance.share(
+      ShareParams(
+        text: lines.join('\n'),
+        subject: data.isSchool ? l10n.raportTitle : l10n.transcriptTitle,
+      ),
     );
   }
 

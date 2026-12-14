@@ -82,7 +82,7 @@ class _IcsScreenState extends ConsumerState<IcsScreen> {
         '/lekas-kalender.ics',
       );
       await file.writeAsString(buildIcsCalendar(events), encoding: utf8);
-      await Share.shareXFiles([XFile(file.path)], subject: l10n.calendarIcsTitle);
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: l10n.calendarIcsTitle));
     } catch (_) {
       if (mounted) {
         messenger.showSnackBar(

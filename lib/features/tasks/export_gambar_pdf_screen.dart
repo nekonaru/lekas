@@ -56,7 +56,7 @@ class _ExportGambarPDFScreenState extends ConsumerState<ExportGambarPDFScreen> {
       return;
     }
     lines.sort();
-    await Share.share(lines.join('\n'), subject: l10n.exportWeekSchedule);
+    await SharePlus.instance.share(ShareParams(text: lines.join('\n'), subject: l10n.exportWeekSchedule));
   }
 
   Future<void> _shareTaskList() async {
@@ -74,7 +74,7 @@ class _ExportGambarPDFScreenState extends ConsumerState<ExportGambarPDFScreen> {
       for (final task in dated)
         '${task.title} - ${format.format(DateTime.fromMillisecondsSinceEpoch(task.deadline!).toLocal())}',
     ];
-    await Share.share(lines.join('\n'), subject: l10n.exportTaskList);
+    await SharePlus.instance.share(ShareParams(text: lines.join('\n'), subject: l10n.exportTaskList));
   }
 
   Future<void> _shareGradeRecap() async {
@@ -106,7 +106,7 @@ class _ExportGambarPDFScreenState extends ConsumerState<ExportGambarPDFScreen> {
       _showHint(l10n.noGradeComponents);
       return;
     }
-    await Share.share(lines.join('\n'), subject: l10n.exportGradeRecap);
+    await SharePlus.instance.share(ShareParams(text: lines.join('\n'), subject: l10n.exportGradeRecap));
   }
 
   Future<void> _shareDeadlineHistory() async {
@@ -133,7 +133,7 @@ class _ExportGambarPDFScreenState extends ConsumerState<ExportGambarPDFScreen> {
       _showHint(l10n.emptyDeadlineHistory);
       return;
     }
-    await Share.share(lines.join('\n'), subject: l10n.exportDeadlineHistory);
+    await SharePlus.instance.share(ShareParams(text: lines.join('\n'), subject: l10n.exportDeadlineHistory));
   }
 
   @override

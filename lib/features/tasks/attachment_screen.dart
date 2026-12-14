@@ -36,7 +36,7 @@ class _AttachmentScreenState extends ConsumerState<AttachmentScreen> {
     final l10n = AppLocalizations.of(context)!;
     try {
       if (attachment.kind == 'link') {
-        await Share.share(attachment.pathOrUrl);
+        await SharePlus.instance.share(ShareParams(text: attachment.pathOrUrl));
         return;
       }
       final file = File(attachment.pathOrUrl);
@@ -46,7 +46,7 @@ class _AttachmentScreenState extends ConsumerState<AttachmentScreen> {
         );
         return;
       }
-      await Share.shareXFiles([XFile(file.path)]);
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
     } catch (_) {
       // A share sheet can fail when no app accepts the payload.
       messenger.showSnackBar(

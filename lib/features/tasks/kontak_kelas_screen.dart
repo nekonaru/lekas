@@ -84,7 +84,7 @@ class _KontakKelasScreenState extends ConsumerState<KontakKelasScreen> {
     }
     // No url_launcher dependency, so the link goes to the system share sheet.
     final url = link.startsWith('http') ? link : 'https://$link';
-    await Share.share(url, subject: l10n.classLinkLabel);
+    await SharePlus.instance.share(ShareParams(text: url, subject: l10n.classLinkLabel));
   }
 
   Future<void> _openLecturerWhatsApp() async {
@@ -96,7 +96,7 @@ class _KontakKelasScreenState extends ConsumerState<KontakKelasScreen> {
     }
     // No url_launcher dependency: a wa.me link is shared so it can be opened.
     final digits = lecturer.replaceAll(RegExp('[^0-9]'), '');
-    await Share.share(digits.isEmpty ? lecturer : 'https://wa.me/$digits');
+    await SharePlus.instance.share(ShareParams(text: digits.isEmpty ? lecturer : 'https://wa.me/$digits'));
   }
 
   Future<void> _copyRoom() async {
