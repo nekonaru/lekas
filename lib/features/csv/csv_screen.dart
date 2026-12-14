@@ -98,7 +98,7 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
       final file = File(
           '${(await getApplicationDocumentsDirectory()).path}/lekas-tugas-$stamp.csv');
       await file.writeAsString(buffer.toString(), encoding: utf8);
-      await Share.shareXFiles([XFile(file.path)], subject: l10n.csvTitle);
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: l10n.csvTitle));
     } catch (_) {
       if (mounted) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.csvExportFailed)));

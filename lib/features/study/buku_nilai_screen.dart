@@ -234,7 +234,7 @@ class _BukuNilaiScreenState extends ConsumerState<BukuNilaiScreen> {
     final file = File(
         '${(await getApplicationDocumentsDirectory()).path}/$safeName-nilai.csv');
     await file.writeAsString(buffer.toString(), encoding: utf8);
-    await Share.shareXFiles([XFile(file.path)], subject: l10n.exportCsv);
+    await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: l10n.exportCsv));
   }
 
   /// One CSV cell; double quotes are escaped by doubling them.

@@ -59,21 +59,23 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
 
   Future<void> _share(_ReviewData data, AppLocalizations l10n) async {
     final dateFormat = DateFormat('d MMM yyyy', Localizations.localeOf(context).toString());
-    await Share.share(
-      [
-        l10n.dailyReviewTitle,
-        dateFormat.format(data.today),
-        '',
-        l10n.dailyReviewCompleted(data.review.completedTasks),
-        l10n.dailyReviewOverdue(data.review.overdueTasks),
-        l10n.dailyReviewFocus(data.review.focusMinutes),
-        l10n.dailyReviewHabits(
-          data.review.habitsChecked,
-          data.review.habitsTotal,
-        ),
-        'Lekas',
-      ].join('\n'),
-      subject: l10n.dailyReviewTitle,
+    await SharePlus.instance.share(
+      ShareParams(
+        text: [
+          l10n.dailyReviewTitle,
+          dateFormat.format(data.today),
+          '',
+          l10n.dailyReviewCompleted(data.review.completedTasks),
+          l10n.dailyReviewOverdue(data.review.overdueTasks),
+          l10n.dailyReviewFocus(data.review.focusMinutes),
+          l10n.dailyReviewHabits(
+            data.review.habitsChecked,
+            data.review.habitsTotal,
+          ),
+          'Lekas',
+        ].join('\n'),
+        subject: l10n.dailyReviewTitle,
+      ),
     );
   }
 

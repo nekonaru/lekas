@@ -201,9 +201,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 final file = await buildStudyPackage(
                   ref.read(appDatabaseProvider),
                 );
-                await Share.shareXFiles(
-                  [XFile(file.path)],
-                  subject: l10n.studyPackageExport,
+                await SharePlus.instance.share(
+                  ShareParams(
+                    files: [XFile(file.path)],
+                    subject: l10n.studyPackageExport,
+                  ),
                 );
               } catch (_) {
                 messenger.showSnackBar(
@@ -237,9 +239,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   '${DateTime.now().millisecondsSinceEpoch}.md',
                 );
                 await file.writeAsString(markdown);
-                await Share.shareXFiles(
-                  [XFile(file.path)],
-                  subject: l10n.markdownExport,
+                await SharePlus.instance.share(
+                  ShareParams(
+                    files: [XFile(file.path)],
+                    subject: l10n.markdownExport,
+                  ),
                 );
               } catch (_) {
                 messenger.showSnackBar(
@@ -258,9 +262,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               if (password == null) return;
               try {
                 final file = await backup.exportEncryptedToJson(password);
-                await Share.shareXFiles(
-                  [XFile(file.path)],
-                  subject: l10n.encryptedBackup,
+                await SharePlus.instance.share(
+                  ShareParams(
+                    files: [XFile(file.path)],
+                    subject: l10n.encryptedBackup,
+                  ),
                 );
               } catch (_) {
                 messenger.showSnackBar(

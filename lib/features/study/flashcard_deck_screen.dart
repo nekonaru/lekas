@@ -143,7 +143,7 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
         '${(await getApplicationDocumentsDirectory()).path}/lekas-kartu.csv',
       );
       await file.writeAsString(buffer.toString(), encoding: utf8);
-      await Share.shareXFiles([XFile(file.path)], subject: l10n.flashcardsTitle);
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: l10n.flashcardsTitle));
     } catch (_) {
       if (mounted) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.csvExportFailed)));
@@ -289,7 +289,7 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
         '${(await getApplicationDocumentsDirectory()).path}/lekas-deck.json',
       );
       await file.writeAsString(content, encoding: utf8);
-      await Share.shareXFiles([XFile(file.path)], subject: l10n.deckExport);
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: l10n.deckExport));
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.csvExportFailed)));
     }
