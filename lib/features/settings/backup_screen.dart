@@ -162,17 +162,17 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                     final messenger = ScaffoldMessenger.of(context);
                     setState(() => _isImporting = true);
                     try {
-                      final result = await FilePicker.platform.pickFiles(
+                      final picked = await FilePicker.pickFile(
                         type: FileType.any,
                         allowedExtensions: ['json'],
                       );
-                      if (result != null && result.files.single.path != null) {
+                      if (picked != null && picked.path != null) {
                         if (!mounted) return;
                         // A plain import replaces everything: say so before
                         // the data is gone.
                         final go = await _confirmReplace();
                         if (go != true || !mounted) return;
-                        final file = File(result.files.single.path!);
+                        final file = File(picked.path!);
                         final stats = await backup.importFromJson(file);
                         final tasks =
                             int.tryParse('${stats['tasks']}') ?? 0;
@@ -281,11 +281,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             trailing: const Icon(Icons.lock_open_outlined),
             onTap: () async {
               final messenger = ScaffoldMessenger.of(context);
-              final result = await FilePicker.platform.pickFiles(
+              final picked = await FilePicker.pickFile(
                 type: FileType.any,
                 allowedExtensions: ['lekas'],
               );
-              final path = result?.files.singleOrNull?.path;
+              final path = picked?.path;
               if (path == null || !mounted) return;
               final go = await _confirmReplace();
               if (go != true || !mounted) return;

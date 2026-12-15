@@ -32,7 +32,15 @@ import 'reminders/reminder_service.dart';
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 /// Text of the message shared into the app, waiting to be turned into tasks.
-final pendingShareProvider = StateProvider<String?>((ref) => null);
+final class PendingShareNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? value) => state = value;
+}
+
+final pendingShareProvider =
+    NotifierProvider<PendingShareNotifier, String?>(PendingShareNotifier.new);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -204,14 +212,14 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
         .where((value) => value.isNotEmpty)
         .join('\n');
     if (text.isEmpty) return;
-    ref.read(pendingShareProvider.notifier).state = text;
+    ref.read(pendingShareProvider.notifier).set(text);
     _pushShareIntake(text);
   }
 
   void _pushShareIntake(String text) {
     final navigator = navigatorKey.currentState;
     if (navigator == null) return;
-    ref.read(pendingShareProvider.notifier).state = null;
+    ref.read(pendingShareProvider.notifier).set(null);
     navigator.push(MaterialPageRoute<void>(
       builder: (_) => ShareIntakeScreen(message: text),
     ));
@@ -325,14 +333,14 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
     final themeMode = ref.watch(themeModeProvider);
     final accent = ref.watch(accentColorProvider);
     final amoled = ref.watch(amoledProvider);
-    final highContrast = ref.watch(highContrastProvider).valueOrNull ?? false;
+    final highContrast = ref.watch(highContrastProvider).value ?? false;
     final fontScale = ref.watch(fontScaleProvider);
     final lockAsync = ref.watch(appLockEnabledProvider);
     // Until the settings row is read the lock state is unknown, and the app
     // must not show its content in that window (a deep link skips the intro
     // that would otherwise cover it).
     final lockKnown = lockAsync.hasValue || lockAsync.hasError;
-    final lockEnabled = lockAsync.valueOrNull ?? false;
+    final lockEnabled = lockAsync.value ?? false;
     // Read by didPopRoute without touching ref from the observer callback.
     _lockEnabled = lockEnabled;
     _lockKnown = lockKnown;
@@ -347,7 +355,7 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
     // here instead of in settings (design section 5.24).
     ref.listen(pendingNotificationRouteProvider, (previous, next) {
       if (next == null) return;
-      ref.read(pendingNotificationRouteProvider.notifier).state = null;
+      ref.read(pendingNotificationRouteProvider.notifier).set(null);
       _pushNotificationRoute(next);
     });
 
@@ -426,12 +434,12 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: AppTheme.lightTheme(
-        seed: accent.valueOrNull,
+        seed: accent.value,
         contrast: highContrast,
       ),
       darkTheme: AppTheme.darkTheme(
-        seed: accent.valueOrNull,
-        amoled: amoled.valueOrNull ?? false,
+        seed: accent.value,
+        amoled: amoled.value ?? false,
         contrast: highContrast,
       ),
       themeMode: themeMode.value ?? ThemeMode.system,
@@ -440,7 +448,7 @@ class _LekasAppState extends ConsumerState<LekasApp> with WidgetsBindingObserver
       builder: (context, child) {
         final scale =
             MediaQuery.textScalerOf(context).scale(1.0) *
-                (fontScale.valueOrNull ?? 1.0);
+                (fontScale.value ?? 1.0);
         // Edge to edge: transparent system bars, with icon brightness that
         // matches the theme under them.
         final dark = Theme.of(context).brightness == Brightness.dark;
@@ -566,7 +574,7 @@ class _HomeState extends ConsumerState<_Home> {
     if (!mounted) return;
     final pending = ref.read(pendingShareProvider);
     if (pending == null) return;
-    ref.read(pendingShareProvider.notifier).state = null;
+    ref.read(pendingShareProvider.notifier).set(null);
     final navigator = navigatorKey.currentState;
     if (navigator == null) return;
     _shareOpened = true;

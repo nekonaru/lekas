@@ -82,7 +82,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.watch(taskRepositoryProvider);
-    final locale = ref.watch(localeProvider).valueOrNull?.languageCode ?? 'id';
+    final locale = ref.watch(localeProvider).value?.languageCode ?? 'id';
     final selecting = _selection.isNotEmpty;
 
     // A stream keeps the list live: restore and delete show up at once

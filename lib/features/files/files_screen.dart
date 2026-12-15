@@ -402,16 +402,13 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     if (tree == null) return;
     setState(() => _busy = true);
     try {
-      final result = await FilePicker.platform.pickFiles(
-        allowMultiple: true,
-        withData: false,
-      );
-      if (result == null) {
+      final result = await FilePicker.pickFiles();
+      if (result.isEmpty) {
         if (mounted) setState(() => _busy = false);
         return;
       }
       var imported = 0;
-      for (final file in result.files) {
+      for (final file in result) {
         final path = file.path;
         if (path == null) continue;
         final ok = await repo.importFile(

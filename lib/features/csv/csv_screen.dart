@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show InsertMode;
 import 'package:file_picker/file_picker.dart';
@@ -134,13 +135,18 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
   Future<void> _importMarkdown() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final result = await FilePicker.platform.pickFiles(
+    final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['md', 'markdown', 'txt'],
-      withData: true,
     );
-    final bytes = result?.files.singleOrNull?.bytes;
-    if (bytes == null) return;
+    if (picked == null) return;
+    final Uint8List bytes;
+    try {
+      bytes = await picked.readAsBytes();
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.csvImportInvalid)));
+      return;
+    }
     final rows = parseTaskMarkdown(utf8.decode(bytes, allowMalformed: true));
     if (rows.isEmpty) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.csvImportInvalid)));
@@ -197,17 +203,15 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
   Future<void> _import() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final result = await FilePicker.platform.pickFiles(
+    final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['csv', 'txt'],
-      withData: true,
     );
-    final bytes = result?.files.singleOrNull?.bytes;
-    if (bytes == null) return;
+    if (picked == null) return;
 
     final String content;
     try {
-      content = utf8.decode(bytes);
+      content = utf8.decode(await picked.readAsBytes());
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.csvImportInvalid)));
       return;

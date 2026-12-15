@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -112,13 +113,18 @@ class _BukuNilaiScreenState extends ConsumerState<BukuNilaiScreen> {
   Future<void> _importCsv() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final result = await FilePicker.platform.pickFiles(
+    final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['csv'],
-      withData: true,
     );
-    final bytes = result?.files.singleOrNull?.bytes;
-    if (bytes == null) return;
+    if (picked == null) return;
+    final Uint8List bytes;
+    try {
+      bytes = await picked.readAsBytes();
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.scoreCsvInvalid)));
+      return;
+    }
     final rows = parseScoreCsv(utf8.decode(bytes, allowMalformed: true));
     if (rows.isEmpty) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.scoreCsvInvalid)));

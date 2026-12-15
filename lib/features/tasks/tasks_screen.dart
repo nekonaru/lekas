@@ -120,7 +120,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final repository = ref.watch(taskRepositoryProvider);
-    final locale = ref.watch(localeProvider).valueOrNull?.languageCode ?? 'id';
+    final locale = ref.watch(localeProvider).value?.languageCode ?? 'id';
     final selecting = _selection.isNotEmpty;
 
     return Scaffold(

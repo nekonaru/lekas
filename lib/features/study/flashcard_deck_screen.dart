@@ -155,17 +155,15 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
   Future<void> _importCsv() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final result = await FilePicker.platform.pickFiles(
+    final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['csv', 'txt'],
-      withData: true,
     );
-    final bytes = result?.files.singleOrNull?.bytes;
-    if (bytes == null) return;
+    if (picked == null) return;
 
     final String content;
     try {
-      content = utf8.decode(bytes);
+      content = utf8.decode(await picked.readAsBytes());
     } catch (_) {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.flashcardsImportInvalid)),
@@ -299,16 +297,14 @@ class _FlashcardDeckScreenState extends ConsumerState<FlashcardDeckScreen> {
   Future<void> _importDeck() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final result = await FilePicker.platform.pickFiles(
+    final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['json'],
-      withData: true,
     );
-    final bytes = result?.files.singleOrNull?.bytes;
-    if (bytes == null) return;
+    if (picked == null) return;
     try {
       final added = await ref.read(flashcardRepositoryProvider).importDeck(
-            utf8.decode(bytes),
+            utf8.decode(await picked.readAsBytes()),
             spaceId: widget.spaceId,
           );
       if (!mounted) return;
@@ -733,19 +729,20 @@ Future<bool> showFlashcardEditor(
                   children: [
                     OutlinedButton.icon(
                       onPressed: () async {
-                        final result = await FilePicker.platform.pickFiles(
+                        final picked = await FilePicker.pickFile(
                           type: FileType.image,
                         );
-                        final picked = result?.files.single.path;
                         if (picked == null) return;
-                        final file = File(picked);
+                        final pickedPath = picked.path;
+                        if (pickedPath == null) return;
+                        final file = File(pickedPath);
                         if (await file.length() > maxCardImageBytes) return;
                         final dir = Directory(
                           '${(await getApplicationDocumentsDirectory()).path}/lekas_card_images',
                         );
                         await dir.create(recursive: true);
                         final id = const Uuid().v4();
-                        final safe = sanitizeFileName(result!.files.single.name);
+                        final safe = sanitizeFileName(picked.name);
                         await file.copy('${dir.path}/${id}_$safe');
                         imagePath = 'cards/${id}_$safe';
                         setDialogState(() {});

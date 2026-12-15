@@ -173,7 +173,7 @@ class _SpacesScreenState extends ConsumerState<SpacesScreen> {
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.watch(spaceRepositoryProvider);
     final school =
-        ref.watch(levelProvider).valueOrNull == 'school';
+        ref.watch(levelProvider).value == 'school';
     final selecting = _selection.isNotEmpty;
 
     final addLabel = _addLabel(l10n, school: school);

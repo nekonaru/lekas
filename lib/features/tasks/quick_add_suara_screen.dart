@@ -40,7 +40,7 @@ class _QuickAddSuaraScreenState extends ConsumerState<QuickAddSuaraScreen> {
     }
 
     final language =
-        ref.read(localeProvider).valueOrNull?.languageCode ?? 'id';
+        ref.read(localeProvider).value?.languageCode ?? 'id';
     _voiceBase = _controller.text.trim();
     final started = await _voice.start(
       localeId: language == 'id' ? 'id_ID' : 'en_US',

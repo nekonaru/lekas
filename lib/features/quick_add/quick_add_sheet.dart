@@ -190,7 +190,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     // The active language decides which dictionary leads (design section
     // 8.5); until the setting is loaded the parser falls back to Indonesian.
     final language =
-        ref.read(localeProvider).valueOrNull?.languageCode ?? 'id';
+        ref.read(localeProvider).value?.languageCode ?? 'id';
     final parsed = parser.parse(text, locale: language);
     // Design section 7.16: while the typed title resembles an old one,
     // offer that task's subtasks and estimate. Nothing is offered once
@@ -226,7 +226,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     }
 
     final language =
-        ref.read(localeProvider).valueOrNull?.languageCode ?? 'id';
+        ref.read(localeProvider).value?.languageCode ?? 'id';
     _voiceSegment = '';
     final started = await _voice.start(
       localeId: language == 'id' ? 'id_ID' : 'en_US',
