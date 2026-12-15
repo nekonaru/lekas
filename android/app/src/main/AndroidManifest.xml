@@ -159,10 +159,6 @@
         <receiver
             android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
             android:exported="false"/>
-        <service
-            android:name="es.antonborri.home_widget.HomeWidgetBackgroundService"
-            android:exported="true"
-            android:permission="android.permission.BIND_JOB_SERVICE"/>
 
         <!-- Only protected system broadcasts: the quickboot actions of some
              old launchers are not protected, so any app could send them. -->

@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:android_file_picker/android_file_picker.dart';
 import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:uuid/uuid.dart';
@@ -576,10 +578,25 @@ class BackupService {
   /// Picks the folder used for automatic backups. On Android the SAF tree
   /// picker is used, because a raw path from the directory picker cannot be
   /// written to under scoped storage; other platforms fall back to a path.
+  /// The fallback asks for a lifetime read+write grant so a picked folder
+  /// stays writable after the process restarts, and maps picker failures
+  /// to null like the primary path does.
   Future<String?> pickBackupFolder() async {
     final tree = await FilesChannel().pickTree();
     if (tree != null && tree.isNotEmpty) return tree;
-    final uri = await FilePicker.pickDirectory();
+    final Uri? uri;
+    try {
+      uri = await FilePicker.pickDirectory(
+        androidOptions: const FilePickerAndroidOptions(
+          safOptions: AndroidSAFOptions(
+            grant: AndroidSAFGrant.lifetime,
+            accessMode: AndroidSAFAccessMode.readWrite,
+          ),
+        ),
+      );
+    } on PlatformException {
+      return null;
+    }
     if (uri == null) return null;
     return uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
   }

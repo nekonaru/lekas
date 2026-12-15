@@ -732,8 +732,9 @@ Future<bool> showFlashcardEditor(
                         final picked = await FilePicker.pickFile(
                           type: FileType.image,
                         );
-                        final pickedPath = picked?.path;
-                        if (pickedPath == null || picked == null) return;
+                        if (picked == null) return;
+                        final pickedPath = picked.path;
+                        if (pickedPath == null) return;
                         final file = File(pickedPath);
                         if (await file.length() > maxCardImageBytes) return;
                         final dir = Directory(
