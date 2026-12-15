@@ -110,7 +110,7 @@ class _ShareIntakeScreenState extends ConsumerState<ShareIntakeScreen> {
     // The active language decides which dictionary leads (design section
     // 8.5); until the setting is loaded the parser falls back to Indonesian.
     final language =
-        ref.read(localeProvider).valueOrNull?.languageCode ?? 'id';
+        ref.read(localeProvider).value?.languageCode ?? 'id';
     final spaces = await repository.getSpaces();
     // One aliases read for every space instead of one per space.
     final aliases = await repository.getAllAliases();

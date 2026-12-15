@@ -1472,11 +1472,12 @@ class ReminderService {
       _snooze(payload.taskId);
     } else if (action == ReminderPayload.actionFocus) {
       // The morning summary button of design section 5.24.
-      _ref.read(pendingNotificationRouteProvider.notifier).state = kRouteFocus;
+      _ref.read(pendingNotificationRouteProvider.notifier).set(kRouteFocus);
     } else if (action == ReminderPayload.actionAttend) {
       // The button of the prompt that follows a class (design 5.19).
-      _ref.read(pendingNotificationRouteProvider.notifier).state =
-          '$kRouteAttendancePrefix${payload.taskId}';
+      _ref.read(pendingNotificationRouteProvider.notifier).set(
+          '$kRouteAttendancePrefix${payload.taskId}',
+        );
     } else if (action == ReminderPayload.actionContinue) {
       // Carries yesterday's unfinished focus into today (design 5.24).
       final db = _ref.read(appDatabaseProvider);

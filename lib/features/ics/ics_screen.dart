@@ -107,17 +107,15 @@ class _IcsScreenState extends ConsumerState<IcsScreen> {
   Future<void> _import() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final result = await FilePicker.platform.pickFiles(
+    final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['ics', 'ical'],
-      withData: true,
     );
-    final bytes = result?.files.singleOrNull?.bytes;
-    if (bytes == null) return;
+    if (picked == null) return;
 
     final String content;
     try {
-      content = utf8.decode(bytes);
+      content = utf8.decode(await picked.readAsBytes());
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.icsImportInvalid)));
       return;

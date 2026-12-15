@@ -579,7 +579,9 @@ class BackupService {
   Future<String?> pickBackupFolder() async {
     final tree = await FilesChannel().pickTree();
     if (tree != null && tree.isNotEmpty) return tree;
-    return FilePicker.platform.getDirectoryPath();
+    final uri = await FilePicker.pickDirectory();
+    if (uri == null) return null;
+    return uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
   }
 
   /// Writes a copy of [source] into [folder], which is either a real path or

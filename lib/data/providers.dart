@@ -114,7 +114,17 @@ final attendanceRepositoryProvider = Provider<AttendanceRepository>((ref) {
 /// The screen a notification action should open once the app is up, for
 /// example the focus picker behind the morning summary button (design
 /// section 5.24). Cleared as soon as the route has been pushed.
-final pendingNotificationRouteProvider = StateProvider<String?>((ref) => null);
+final class PendingNotificationRouteNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? value) => state = value;
+}
+
+final pendingNotificationRouteProvider =
+    NotifierProvider<PendingNotificationRouteNotifier, String?>(
+      PendingNotificationRouteNotifier.new,
+    );
 
 final classSlotRepositoryProvider = Provider<ClassSlotRepository>((ref) {
   return ClassSlotRepository(ref.read(appDatabaseProvider));

@@ -29,12 +29,12 @@ class _ImportMergeScreenState extends ConsumerState<ImportMergeScreen> {
             trailing: const Icon(Icons.file_upload),
             onTap: () async {
               final messenger = ScaffoldMessenger.of(context);
-              final result = await FilePicker.platform.pickFiles(
+              final picked = await FilePicker.pickFile(
                 type: FileType.any,
                 allowedExtensions: ['json'],
               );
-              if (result != null && result.files.single.path != null) {
-                final file = File(result.files.single.path!);
+              if (picked != null && picked.path != null) {
+                final file = File(picked.path!);
                 try {
                   final stats = await backup.importFromJson(file, mode: 'merge');
                   final merged = int.tryParse('${stats['tasks']}') ?? 0;

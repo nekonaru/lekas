@@ -121,11 +121,11 @@ class _AttachmentScreenState extends ConsumerState<AttachmentScreen> {
         onPressed: () async {
           final messenger = ScaffoldMessenger.of(context);
           final repo = ref.read(attachmentRepositoryProvider);
-          final result = await FilePicker.platform.pickFiles(
+          final picked = await FilePicker.pickFile(
             type: FileType.any,
           );
-          if (result != null && result.files.single.path != null) {
-            final file = File(result.files.single.path!);
+          if (picked != null && picked.path != null) {
+            final file = File(picked.path!);
             final size = await file.length();
             // Keeps a huge file from being copied into the app directory
             // without the user ever seeing why the app grew.
@@ -146,7 +146,7 @@ class _AttachmentScreenState extends ConsumerState<AttachmentScreen> {
             final dir = Directory(
                 '${(await getApplicationDocumentsDirectory()).path}/lekas_attachments');
             await dir.create(recursive: true);
-            final safeName = result.files.single.name
+            final safeName = picked.name
                 .replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
             final stored = await file.copy('${dir.path}/${id}_$safeName');
             await repo.insertAttachment(Attachment(
@@ -154,7 +154,7 @@ class _AttachmentScreenState extends ConsumerState<AttachmentScreen> {
               taskId: widget.taskId,
               kind: 'file',
               pathOrUrl: stored.path,
-              mime: result.files.single.extension,
+              mime: picked.extension,
               sizeBytes: size,
               createdAt: DateTime.now().millisecondsSinceEpoch,
             ));

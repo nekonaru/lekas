@@ -25,7 +25,7 @@ class SemesterScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final level = ref.watch(levelProvider).valueOrNull ?? 'college';
+    final level = ref.watch(levelProvider).value ?? 'college';
     final semesterRepo = ref.watch(semesterRepositoryProvider);
     final spaceRepo = ref.watch(spaceRepositoryProvider);
     final taskRepo = ref.watch(taskRepositoryProvider);

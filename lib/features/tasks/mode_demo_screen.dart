@@ -21,7 +21,7 @@ class _ModeDemoScreenState extends ConsumerState<ModeDemoScreen> {
   Future<void> _createSampleData() async {
     final l10n = AppLocalizations.of(context)!;
     final isSchool =
-        ref.read(levelProvider).valueOrNull == 'school';
+        ref.read(levelProvider).value == 'school';
     final spaceRepo = ref.read(spaceRepositoryProvider);
     final taskRepo = ref.read(taskRepositoryProvider);
     final now = DateTime.now();
@@ -134,7 +134,7 @@ class _ModeDemoScreenState extends ConsumerState<ModeDemoScreen> {
           ListTile(
             title: Text(l10n.trySampleData),
             subtitle: Text(
-              ref.watch(levelProvider).valueOrNull == 'school'
+              ref.watch(levelProvider).value == 'school'
                   ? l10n.schoolSampleDataSubtitle
                   : l10n.trySampleDataSubtitle,
             ),

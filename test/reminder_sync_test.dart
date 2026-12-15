@@ -81,7 +81,10 @@ void main() {
           allTasksProvider.overrideWith((ref) => writes.stream),
         ],
       );
-      container.read(reminderSyncProvider);
+      // Riverpod 3 pauses providers nobody listens to, and a bare read no
+      // longer activates their subscriptions; listen like the root
+      // widget in main.dart does.
+      container.listen(reminderSyncProvider, (_, _) {});
     });
 
     tearDown(() async {
@@ -136,7 +139,7 @@ void main() {
         own.dispose();
         await ownWrites.close();
       });
-      own.read(reminderSyncProvider);
+      own.listen(reminderSyncProvider, (_, _) {});
 
       ownWrites.add([_task('t1', deadline: 1000)]);
       await settle();
