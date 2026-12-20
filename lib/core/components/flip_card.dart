@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
@@ -61,9 +63,9 @@ class _FlipCardState extends State<FlipCard>
         animation: _controller,
         builder: (context, _) {
           final angle = reduced
-              ? (_showBack ? 3.14159 : 0.0)
-              : _controller.value * 3.14159;
-          final showingBack = angle > 3.14159 / 2;
+              ? (_showBack ? math.pi : 0.0)
+              : _controller.value * math.pi;
+          final showingBack = angle > math.pi / 2;
           return Transform(
             alignment: Alignment.center,
             transform: Matrix4.identity()
@@ -85,7 +87,7 @@ class _FlipCardState extends State<FlipCard>
                   child: showingBack
                       ? Transform(
                           alignment: Alignment.center,
-                          transform: Matrix4.rotationY(3.14159),
+                          transform: Matrix4.rotationY(math.pi),
                           child: widget.back,
                         )
                       : widget.front,

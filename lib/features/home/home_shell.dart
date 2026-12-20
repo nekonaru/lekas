@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/components/motion.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../quick_add/quick_add_sheet.dart';
@@ -273,7 +274,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
       appBar: AppBar(
         actions: const [CommandPaletteButton()],
         title: AnimatedSwitcher(
-          duration: AppMotion.fast,
+          duration: motionDuration(context, AppMotion.fast),
           switchInCurve: AppMotion.ease,
           switchOutCurve: AppMotion.ease,
           transitionBuilder: (child, animation) =>
@@ -481,7 +482,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
 
   Widget _tabContent() {
     return AnimatedSwitcher(
-      duration: AppMotion.normal,
+      duration: motionDuration(context, AppMotion.normal),
       switchInCurve: AppMotion.ease,
       switchOutCurve: AppMotion.ease,
       transitionBuilder: (child, animation) {

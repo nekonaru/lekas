@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lekas/core/components/animated_progress.dart';
+import 'package:lekas/core/components/empty_state.dart';
 import 'package:lekas/core/components/flip_card.dart';
 import 'package:lekas/core/components/motion.dart';
 import 'package:lekas/core/components/skeleton.dart';
@@ -61,6 +62,60 @@ void main() {
     await tester.tap(find.byType(FlipCard));
     await tester.pump();
     expect(find.text('back'), findsOneWidget);
+  });
+
+  testWidgets('motionDuration drops to zero only when reduced',
+      (tester) async {
+    late Duration normal;
+    late Duration reduced;
+    await tester.pumpWidget(host(Builder(builder: (context) {
+      normal = motionDuration(context, AppMotionSpec.normal);
+      return const SizedBox();
+    })));
+    await tester.pumpWidget(host(
+      Builder(builder: (context) {
+        reduced = motionDuration(context, AppMotionSpec.normal);
+        return const SizedBox();
+      }),
+      reduce: true,
+    ));
+    expect(normal, AppMotionSpec.normal);
+    expect(reduced, Duration.zero);
+  });
+
+  testWidgets('EmptyState shows its final frame directly when reduced',
+      (tester) async {
+    await tester.pumpWidget(
+      host(const EmptyState(message: 'kosong', icon: Icons.inbox)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('kosong'), findsOneWidget);
+
+    // A fresh key forces a brand new element born under reduced motion,
+    // so the no-ticker-at-all path and its dispose are covered too.
+    await tester.pumpWidget(host(
+      const EmptyState(
+        key: ValueKey('reduced'),
+        message: 'kosong',
+        icon: Icons.inbox,
+      ),
+      reduce: true,
+    ));
+    expect(find.text('kosong'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(EmptyState),
+        matching: find.byType(FadeTransition),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(EmptyState),
+        matching: find.byType(ScaleTransition),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('SkeletonList settles and is static when reduced',

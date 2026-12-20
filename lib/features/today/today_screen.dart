@@ -910,11 +910,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                 return IgnorePointer(
                   ignoring: !visible,
                   child: AnimatedSlide(
-                    duration: AppMotion.normal,
+                    duration: motionDuration(context, AppMotion.normal),
                     curve: AppMotion.ease,
                     offset: visible ? Offset.zero : const Offset(0, 1.4),
                     child: AnimatedScale(
-                      duration: AppMotion.fast,
+                      duration: motionDuration(context, AppMotion.fast),
                       scale: visible ? 1 : 0.6,
                       child: FloatingActionButton.extended(
                         onPressed: () {
@@ -980,14 +980,21 @@ class _EmptyToday extends StatefulWidget {
 
 class _EmptyTodayState extends State<_EmptyToday>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _entrance = AnimationController(
-    vsync: this,
-    duration: AppMotion.normal,
-  )..forward();
+  // Created only when motion is allowed, so a reduced-motion user never
+  // pays for a ticker, not even one started and disposed immediately.
+  AnimationController? _entrance;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    _entrance ??= AnimationController(vsync: this, duration: AppMotion.normal)
+      ..forward();
+  }
 
   @override
   void dispose() {
-    _entrance.dispose();
+    _entrance?.dispose();
     super.dispose();
   }
 
@@ -995,40 +1002,43 @@ class _EmptyTodayState extends State<_EmptyToday>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    final curve = CurvedAnimation(parent: _entrance, curve: AppMotion.ease);
-    return Center(
-      child: FadeTransition(
-        opacity: curve,
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.92, end: 1).animate(curve),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.check_circle_outline,
-                  size: 48,
-                  color: colors.onPrimaryContainer,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Text(
-                  l10n.emptyToday,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            ],
+    final content = Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 96,
+            height: 96,
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.check_circle_outline,
+              size: 48,
+              color: colors.onPrimaryContainer,
+            ),
           ),
-        ),
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Text(
+              l10n.emptyToday,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+    // The OS's reduced motion setting shows the final frame directly.
+    if (MediaQuery.disableAnimationsOf(context)) return content;
+    final curve = CurvedAnimation(parent: _entrance!, curve: AppMotion.ease);
+    return FadeTransition(
+      opacity: curve,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.92, end: 1).animate(curve),
+        child: content,
       ),
     );
   }

@@ -196,7 +196,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     required VoidCallback onPressed,
   }) {
     return AnimatedSwitcher(
-      duration: AppMotion.fast,
+      duration: motionDuration(context, AppMotion.fast),
       transitionBuilder: (child, animation) =>
           FadeTransition(opacity: animation, child: child),
       child: selected

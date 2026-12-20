@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/components/flip_card.dart';
+import '../../core/components/motion.dart';
+import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../domain/card_types.dart';
@@ -211,7 +213,7 @@ class _FlashcardReviewScreenState
       );
     }
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
+      duration: motionDuration(context, AppMotion.normal),
       child: Text(
         flipped ? card.back : card.front,
         key: ValueKey(flipped),
