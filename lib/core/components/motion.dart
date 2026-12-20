@@ -15,6 +15,12 @@ import '../theme.dart';
 /// each time they scrolled back into view.
 const int kMaxAnimatedRows = 10;
 
+/// The duration an animation should use: [duration] normally, zero when the
+/// OS asks for reduced motion. A zero duration keeps the state change but
+/// drops the travel, so callers never need their own MediaQuery check.
+Duration motionDuration(BuildContext context, Duration duration) =>
+    MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+
 class FadeSlideIn extends StatelessWidget {
   const FadeSlideIn({
     super.key,

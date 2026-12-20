@@ -33,32 +33,33 @@ class ProgressRing extends StatelessWidget {
       label: 'Progress',
       readOnly: true,
       child: SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          SizedBox.expand(
-            child: CircularProgressIndicator(
-              value: progress,
-              strokeWidth: strokeWidth,
-              color: color ?? colors.primary,
-              backgroundColor: colors.primaryContainer.withValues(alpha: 0.45),
-              strokeCap: StrokeCap.round,
-            ),
-          ),
-          if (center != null)
-            FittedBox(
-              child: Text(
-                center!,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: colors.onSurface,
-                    ),
+        width: size,
+        height: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            SizedBox.expand(
+              child: CircularProgressIndicator(
+                value: progress,
+                strokeWidth: strokeWidth,
+                color: color ?? colors.primary,
+                backgroundColor:
+                    colors.primaryContainer.withValues(alpha: 0.45),
+                strokeCap: StrokeCap.round,
               ),
             ),
-        ],
-      ),
+            if (center != null)
+              FittedBox(
+                child: Text(
+                  center!,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: colors.onSurface,
+                      ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

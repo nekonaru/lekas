@@ -4,6 +4,7 @@ import '../../data/models.dart';
 import '../../domain/urgency.dart';
 import '../../core/date_util.dart';
 import '../theme.dart';
+import 'motion.dart';
 import '../../l10n/app_localizations.dart';
 
 enum TodaySection {
@@ -211,7 +212,7 @@ class TaskCard extends StatelessWidget {
         // The selection check crossfades in over the priority dot instead of
         // popping, so entering multi select reads as one motion.
         leading: AnimatedSwitcher(
-          duration: AppMotion.fast,
+          duration: motionDuration(context, AppMotion.fast),
           switchInCurve: Curves.easeOutBack,
           transitionBuilder: (child, animation) => ScaleTransition(
             scale: animation,
