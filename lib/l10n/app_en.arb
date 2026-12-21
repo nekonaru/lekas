@@ -809,6 +809,7 @@
   "heatmapTitle": "90 days of completing tasks",
   "heatmapLess": "Less",
   "heatmapMore": "More",
+  "heatmapSummary": "Activity in the last 12 weeks: {count}",
   "exportCsv": "Share CSV",
   "focusPerSubject": "Focus per subject",
   "thisWeekVsLastWeek": "This week vs last week",

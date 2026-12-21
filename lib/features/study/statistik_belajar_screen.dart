@@ -491,6 +491,7 @@ class _StatistikBelajarScreenState
                 title: l10n.heatmapTitle,
                 lessLabel: l10n.heatmapLess,
                 moreLabel: l10n.heatmapMore,
+                summaryLabel: l10n.heatmapSummary,
               ),
               const SizedBox(height: 18),
               Text(

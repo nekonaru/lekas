@@ -14,6 +14,7 @@ class ActivityHeatmap extends StatelessWidget {
     required this.title,
     required this.lessLabel,
     required this.moreLabel,
+    required this.summaryLabel,
   });
 
   /// Number of events per day key (`YYYY-MM-DD`).
@@ -27,10 +28,20 @@ class ActivityHeatmap extends StatelessWidget {
   final String lessLabel;
   final String moreLabel;
 
+  /// Builds the spoken summary of the grid from the total event count.
+  /// The shades are colour only, so this is what a screen reader hears.
+  final String Function(int total) summaryLabel;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final start = DateUtil.heatmapStart(endDay);
+    // Count only the days the grid actually draws, so the spoken total
+    // never describes activity outside the 12 weeks on screen.
+    final total = [
+      for (var i = 0; i < 12 * 7; i++)
+        counts[dayKeyOf(start.add(Duration(days: i)))] ?? 0,
+    ].fold<int>(0, (sum, count) => sum + count);
 
     Color cellColor(int count) {
       if (count <= 0) return colors.surfaceContainerHighest;
@@ -60,29 +71,34 @@ class ActivityHeatmap extends StatelessWidget {
           ),
           child: Column(
             children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  children: [
-                    for (var week = 0; week < 12; week++)
-                      Column(
-                        children: [
-                          for (var day = 0; day < 7; day++)
-                            Container(
-                              width: 15,
-                              height: 15,
-                              margin: const EdgeInsets.all(1.5),
-                              decoration: BoxDecoration(
-                                color: cellColor(counts[dayKeyOf(
-                                      start.add(Duration(days: week * 7 + day)),
-                                    )] ??
-                                    0),
-                                borderRadius: BorderRadius.circular(4),
+              Semantics(
+                label: summaryLabel(total),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    children: [
+                      for (var week = 0; week < 12; week++)
+                        Column(
+                          children: [
+                            for (var day = 0; day < 7; day++)
+                              Container(
+                                width: 15,
+                                height: 15,
+                                margin: const EdgeInsets.all(1.5),
+                                decoration: BoxDecoration(
+                                  color: cellColor(counts[dayKeyOf(
+                                        start.add(
+                                          Duration(days: week * 7 + day),
+                                        ),
+                                      )] ??
+                                      0),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
                               ),
-                            ),
-                        ],
-                      ),
-                  ],
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 10),

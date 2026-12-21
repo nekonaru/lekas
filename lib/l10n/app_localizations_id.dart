@@ -2415,6 +2415,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get heatmapMore => 'Banyak';
 
   @override
+  String heatmapSummary(int count) {
+    return 'Aktivitas 12 minggu terakhir: $count';
+  }
+
+  @override
   String get exportCsv => 'Bagikan CSV';
 
   @override

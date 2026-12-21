@@ -478,6 +478,7 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
                 title: l10n.habitHistoryTitle,
                 lessLabel: l10n.heatmapLess,
                 moreLabel: l10n.heatmapMore,
+                summaryLabel: l10n.heatmapSummary,
               ),
               const SizedBox(height: 18),
               // The weekly promise in one line.
