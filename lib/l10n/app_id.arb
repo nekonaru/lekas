@@ -809,6 +809,8 @@
   "heatmapTitle": "90 hari menyelesaikan tugas",
   "heatmapLess": "Sedikit",
   "heatmapMore": "Banyak",
+  "heatmapSummary": "Aktivitas 12 minggu terakhir: {count}",
+  "@heatmapSummary": { "placeholders": { "count": { "type": "int" } } },
   "exportCsv": "Bagikan CSV",
   "focusPerSubject": "Fokus per mata pelajaran",
   "thisWeekVsLastWeek": "Minggu ini vs minggu lalu",

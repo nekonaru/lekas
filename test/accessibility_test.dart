@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lekas/core/components/activity_heatmap.dart';
+import 'package:lekas/core/date_util.dart';
 import 'package:lekas/core/theme.dart';
+import 'package:lekas/domain/habits.dart';
 import 'package:lekas/l10n/app_localizations.dart';
 
 /// Accessibility checks for the shared theme: icon buttons keep a 48dp tap
@@ -57,6 +60,37 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('the activity heatmap speaks its summary', (tester) async {
+    final semantics = SemanticsBinding.instance.ensureSemantics();
+    final endDay = DateTime(2026, 12, 3);
+    final start = DateUtil.heatmapStart(endDay);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ActivityHeatmap(
+            counts: {
+              // Inside the drawn grid: counted.
+              dayKeyOf(start): 2,
+              dayKeyOf(start.add(const Duration(days: 5))): 3,
+              // One day before the grid: must not inflate the total.
+              dayKeyOf(start.subtract(const Duration(days: 1))): 7,
+            },
+            endDay: endDay,
+            title: 'History',
+            lessLabel: 'Less',
+            moreLabel: 'More',
+            summaryLabel: (total) => 'Activity total $total',
+          ),
+        ),
+      ),
+    );
+    // The shades are colour only, so the summary is the whole story for
+    // a screen reader: it must carry the drawn total, not a placeholder
+    // and not activity the grid does not show.
+    expect(find.bySemanticsLabel('Activity total 5'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('localizations resolve in Indonesian by default', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -71,5 +105,7 @@ void main() {
     )!;
     expect(l10n.localeName, 'id');
     expect(l10n.monday, isNotEmpty);
+    // The heatmap summary placeholder is wired in both locales.
+    expect(l10n.heatmapSummary(5), contains('5'));
   });
 }

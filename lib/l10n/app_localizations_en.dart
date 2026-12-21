@@ -2413,6 +2413,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get heatmapMore => 'More';
 
   @override
+  String heatmapSummary(int count) {
+    return 'Activity in the last 12 weeks: $count';
+  }
+
+  @override
   String get exportCsv => 'Share CSV';
 
   @override

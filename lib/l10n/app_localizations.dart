@@ -4430,6 +4430,12 @@ abstract class AppLocalizations {
   /// **'Banyak'**
   String get heatmapMore;
 
+  /// No description provided for @heatmapSummary.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktivitas 12 minggu terakhir: {count}'**
+  String heatmapSummary(int count);
+
   /// No description provided for @exportCsv.
   ///
   /// In id, this message translates to:
