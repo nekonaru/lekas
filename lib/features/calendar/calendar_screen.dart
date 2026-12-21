@@ -12,6 +12,7 @@ import '../../domain/layout.dart';
 import '../../l10n/app_localizations.dart';
 import '../spaces/space_detail_screen.dart';
 import '../tasks/task_detail_screen.dart';
+import '../../core/design_tokens.dart';
 import 'day_tasks_screen.dart';
 
 class CalendarScreen extends ConsumerStatefulWidget {
@@ -277,7 +278,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                             width: 6,
                                             height: 6,
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFFEC4899),
+                                              color: AppColors.accentPink,
                                               shape: BoxShape.circle,
                                             ),
                                           ),

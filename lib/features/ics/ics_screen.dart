@@ -15,6 +15,7 @@ import '../../data/providers.dart';
 import '../../domain/ics.dart';
 import '../../domain/ics_rrule.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/design_tokens.dart';
 
 /// The .ics bridge: export classes and deadlines as a calendar file any
 /// calendar app can read, and import a .ics file back as inbox tasks.
@@ -278,7 +279,7 @@ class _IcsScreenState extends ConsumerState<IcsScreen> {
           ],
           NavActionTile(
             icon: Icons.ios_share_outlined,
-            tint: const Color(0xFF6366F1),
+            tint: AppColors.accentIndigo,
             title: l10n.icsExportTitle,
             subtitle: l10n.icsExportBody,
             onTap: _busy ? null : _export,
@@ -286,7 +287,7 @@ class _IcsScreenState extends ConsumerState<IcsScreen> {
           const SizedBox(height: 12),
           NavActionTile(
             icon: Icons.file_download_outlined,
-            tint: const Color(0xFF10B981),
+            tint: AppColors.accentEmerald,
             title: l10n.icsImportTitle,
             subtitle: l10n.icsImportBody,
             onTap: _busy ? null : _import,

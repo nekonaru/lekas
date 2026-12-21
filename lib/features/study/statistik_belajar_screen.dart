@@ -14,6 +14,7 @@ import '../../domain/mastery.dart';
 import '../../domain/retention.dart';
 import '../../domain/study_stats.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/design_tokens.dart';
 
 /// The study statistics: focus minutes today and this week, the day
 /// streak of completed tasks, and a 14-day bar chart built from focus
@@ -741,9 +742,9 @@ class _DeltaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final (chipColor, chipText) = delta > 0
-        ? (const Color(0xFF10B981), '+$delta')
+        ? (AppColors.accentEmerald, '+$delta')
         : delta < 0
-            ? (const Color(0xFFEF4444), '$delta')
+            ? (AppColors.accentRed, '$delta')
             : (colors.onSurfaceVariant, '±0');
     return ListTile(
       dense: true,

@@ -13,6 +13,7 @@ import '../../data/providers.dart';
 import '../../domain/habits.dart';
 import '../../l10n/app_localizations.dart';
 import '../../reminders/reminder_service.dart';
+import '../../core/design_tokens.dart';
 
 /// Habit tracker: a list of habits with a 7-day check grid and a streak.
 /// Deliberately small: one tap checks today, one tap unchecks it, and the
@@ -782,13 +783,13 @@ class _DayCell extends StatelessWidget {
                   color: checked
                       ? color
                       : skipped
-                          ? const Color(0xFFF59E0B).withValues(alpha: 0.22)
+                          ? AppColors.accentAmber.withValues(alpha: 0.22)
                           : Colors.transparent,
                   border: Border.all(
                     color: checked
                         ? color
                         : skipped
-                            ? const Color(0xFFF59E0B)
+                            ? AppColors.accentAmber
                             : (isToday ? colors.primary : colors.outlineVariant),
                     width: isToday ? 2 : 1.4,
                   ),
@@ -798,7 +799,7 @@ class _DayCell extends StatelessWidget {
                     ? const Icon(Icons.check, size: 18, color: Colors.white)
                     : skipped
                         ? const Icon(Icons.local_cafe_outlined,
-                            size: 17, color: Color(0xFFF59E0B))
+                            size: 17, color: AppColors.accentAmber)
                         : Text(
                             '${date.day}',
                             style: TextStyle(

@@ -36,6 +36,26 @@ void main() {
       expect(AppComponent.iconTapTarget, 48);
       expect(AppComponent.maxImageBytes, 5 * 1024 * 1024);
     });
+
+    test('the course ramp is the named accent palette in order', () {
+      expect(AppColors.courseRamp, [
+        AppColors.accentIndigo,
+        AppColors.accentPink,
+        AppColors.accentRed,
+        AppColors.accentAmber,
+        AppColors.accentEmerald,
+        AppColors.accentBlue,
+        AppColors.accentViolet,
+        AppColors.accentCyan,
+        AppColors.accentLime,
+        AppColors.accentOrange,
+        AppColors.accentRose,
+        AppColors.accentSlate,
+      ]);
+      expect(AppColors.courseRamp.toSet().length, 12);
+      expect(AppColors.brandSeed, AppColors.accentIndigo);
+      expect(AppColors.brandViolet, AppColors.accentViolet);
+    });
   });
 
   group('WCAG AA contrast', () {

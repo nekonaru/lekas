@@ -9,6 +9,7 @@ import '../../core/date_util.dart';
 import '../../core/components/undo_snackbar.dart';
 import '../../domain/schedule_conflicts.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/design_tokens.dart';
 
 /// Minutes since midnight of a TimeOfDay (used by the schedule form).
 int timeOfDayMinutes(TimeOfDay time) => time.hour * 60 + time.minute;
@@ -51,11 +52,11 @@ class _ClassScheduleScreenState extends ConsumerState<ClassScheduleScreen> {
   Color _kindColor(String kind) {
     switch (kind) {
       case 'lab':
-        return const Color(0xFF10B981);
+        return AppColors.accentEmerald;
       case 'lecture':
-        return const Color(0xFF6366F1);
+        return AppColors.accentIndigo;
       default:
-        return const Color(0xFF8B5CF6);
+        return AppColors.accentViolet;
     }
   }
 

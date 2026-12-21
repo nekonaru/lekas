@@ -17,6 +17,7 @@ import '../../data/providers.dart';
 import '../../domain/csv.dart';
 import '../../domain/markdown_export.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/design_tokens.dart';
 
 class _ImportRow {
   const _ImportRow({
@@ -429,7 +430,7 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
           ],
           NavActionTile(
             icon: Icons.ios_share_outlined,
-            tint: const Color(0xFF6366F1),
+            tint: AppColors.accentIndigo,
             title: l10n.csvExportTitle,
             subtitle: l10n.csvExportBody,
             onTap: _busy ? null : _export,
@@ -437,7 +438,7 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
           const SizedBox(height: 12),
           NavActionTile(
             icon: Icons.file_download_outlined,
-            tint: const Color(0xFF10B981),
+            tint: AppColors.accentEmerald,
             title: l10n.csvImportTitle,
             subtitle: l10n.csvImportBody,
             onTap: _busy ? null : _import,
@@ -445,7 +446,7 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
           const SizedBox(height: 12),
           NavActionTile(
             icon: Icons.article_outlined,
-            tint: const Color(0xFF8B5CF6),
+            tint: AppColors.accentViolet,
             title: l10n.markdownImportTitle,
             subtitle: l10n.markdownImportBody,
             onTap: _busy ? null : _importMarkdown,

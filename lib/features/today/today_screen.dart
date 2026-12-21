@@ -26,6 +26,7 @@ import '../tasks/task_form_sheet.dart';
 import '../tasks/search_filter_screen.dart';
 import '../inbox/inbox_screen.dart';
 import '../study/flashcards_screen.dart';
+import '../../core/design_tokens.dart';
 
 /// One row of the Today list, so the body can be a lazy ListView.builder:
 /// the warning card, a section title, or a single task.
@@ -390,7 +391,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
       color: colors.surfaceContainerHigh,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ListTile(
-        leading: Icon(icon, color: const Color(0xFFF59E0B)),
+        leading: Icon(icon, color: AppColors.accentAmber),
         title: Text(
           l10n.warningTitle,
           style: TextStyle(

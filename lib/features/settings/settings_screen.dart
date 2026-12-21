@@ -22,6 +22,7 @@ import '../tasks/tugas_berulang_screen.dart';
 import '../tasks/tasks_screen.dart';
 import '../tasks/exam_screen.dart';
 import '../tasks/fokus_hari_ini_screen.dart';
+import '../../core/design_tokens.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -631,21 +632,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _groupCard(colors, [
             _tintedTile(
               Icons.language,
-              Color(0xFF3B82F6),
+              AppColors.accentBlue,
               l10n.language,
               subtitle: language == 'id' ? l10n.indonesian : l10n.english,
               onTap: _pickLanguage,
             ),
             _tintedTile(
               Icons.school_outlined,
-              Color(0xFF10B981),
+              AppColors.accentEmerald,
               l10n.levelLabel,
               subtitle: _level == 'school' ? l10n.school : l10n.college,
               onTap: _pickLevel,
             ),
             _tintedTile(
               Icons.dark_mode_outlined,
-              Color(0xFF8B5CF6),
+              AppColors.accentViolet,
               l10n.darkMode,
               subtitle: themeMode == ThemeMode.system
                   ? l10n.themeModeSystem
@@ -656,7 +657,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _tintedTile(
               Icons.color_lens_outlined,
-              Color(0xFFEC4899),
+              AppColors.accentPink,
               l10n.accentColor,
               subtitle: _accent == null
                   ? l10n.colorDefault
@@ -675,7 +676,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _tintedTile(
               Icons.text_fields,
-              Color(0xFF06B6D4),
+              AppColors.accentCyan,
               l10n.fontSize,
               subtitle: _fontScale == 0.85
                   ? l10n.fontSmall
@@ -688,7 +689,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _tintedTile(
               Icons.contrast,
-              Color(0xFF6B7280),
+              AppColors.accentSlate,
               l10n.amoledMode,
               subtitle: _amoled ? l10n.amoledOn : l10n.amoledOff,
               onTap: _toggleAmoled,
@@ -709,21 +710,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _groupCard(colors, [
             _tintedTile(
               Icons.notifications_active_outlined,
-              Color(0xFFF97316),
+              AppColors.accentOrange,
               l10n.reminderIntensity,
               subtitle: _intensityLabel(l10n, _intensity),
               onTap: _pickIntensity,
             ),
             _tintedTile(
               Icons.price_check_outlined,
-              Color(0xFFEF4444),
+              AppColors.accentRed,
               l10n.notificationBudget,
               subtitle: l10n.budgetPerDay(_budget),
               onTap: _pickBudget,
             ),
             _toggleTile(
               Icons.alarm,
-              Color(0xFFEF4444),
+              AppColors.accentRed,
               l10n.overdueTaskReminderTitle,
               l10n.overdueReminderToggle,
               _overdueDigest,
@@ -735,7 +736,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _toggleTile(
               Icons.wb_sunny_outlined,
-              Color(0xFFF59E0B),
+              AppColors.accentAmber,
               l10n.morningSummaryNotificationTitle,
               l10n.summaryMorningToggle,
               _morningSummary,
@@ -747,7 +748,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _toggleTile(
               Icons.nights_stay_outlined,
-              Color(0xFF6366F1),
+              AppColors.accentIndigo,
               l10n.eveningSummaryTitle,
               l10n.summaryEveningToggle,
               _eveningSummary,
@@ -759,7 +760,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _toggleTile(
               Icons.calendar_month_outlined,
-              Color(0xFF10B981),
+              AppColors.accentEmerald,
               l10n.weeklySummaryTitle,
               l10n.summaryWeeklyToggle,
               _weeklySummary,
@@ -776,35 +777,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _groupCard(colors, [
             _tintedTile(
               Icons.file_download_outlined,
-              Color(0xFF6366F1),
+              AppColors.accentIndigo,
               l10n.exportBackup,
               trailing: _chevron,
               onTap: () => _push(const BackupScreen()),
             ),
             _tintedTile(
               Icons.file_upload_outlined,
-              Color(0xFF8B5CF6),
+              AppColors.accentViolet,
               l10n.importBackup,
               trailing: _chevron,
               onTap: () => _push(const BackupScreen()),
             ),
             _tintedTile(
               Icons.notifications_active_outlined,
-              Color(0xFF06B6D4),
+              AppColors.accentCyan,
               l10n.checkReminder,
               trailing: _chevron,
               onTap: () => _push(const DiagnosticScreen()),
             ),
             _tintedTile(
               Icons.monitor_heart_outlined,
-              Color(0xFF10B981),
+              AppColors.accentEmerald,
               l10n.healthTitle,
               trailing: _chevron,
               onTap: () => _push(const SystemHealthScreen()),
             ),
             _tintedTile(
               Icons.lock_outline,
-              Color(0xFF6366F1),
+              AppColors.accentIndigo,
               l10n.appLockTitle,
               trailing: _chevron,
               onTap: () => _push(const AppLockScreen()),
@@ -816,28 +817,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _groupCard(colors, [
             _tintedTile(
               Icons.repeat,
-              Color(0xFF10B981),
+              AppColors.accentEmerald,
               l10n.simpleRecurringTasksTitle,
               trailing: _chevron,
               onTap: () => _push(const TugasBerulangScreen()),
             ),
             _tintedTile(
               Icons.copy_all_outlined,
-              Color(0xFFF59E0B),
+              AppColors.accentAmber,
               l10n.duplicateDetectionTitle,
               trailing: _chevron,
               onTap: () => _push(const DuplicateDetectionScreen()),
             ),
             _tintedTile(
               Icons.merge_type,
-              Color(0xFF06B6D4),
+              AppColors.accentCyan,
               l10n.mergeImportTitle,
               trailing: _chevron,
               onTap: () => _push(const ImportMergeScreen()),
             ),
             _tintedTile(
               Icons.share_outlined,
-              Color(0xFFEC4899),
+              AppColors.accentPink,
               l10n.exportImagePdfTitle,
               trailing: _chevron,
               onTap: () => _push(const ExportGambarPDFScreen()),
@@ -849,21 +850,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _groupCard(colors, [
             _tintedTile(
               Icons.list_alt,
-              Color(0xFF6366F1),
+              AppColors.accentIndigo,
               l10n.taskListTitle,
               trailing: _chevron,
               onTap: () => _push(const TasksScreen()),
             ),
             _tintedTile(
               Icons.timer_outlined,
-              Color(0xFFEF4444),
+              AppColors.accentRed,
               l10n.widgetExamCountdown,
               trailing: _chevron,
               onTap: _openExamCountdown,
             ),
             _tintedTile(
               Icons.star_outline,
-              Color(0xFFF59E0B),
+              AppColors.accentAmber,
               l10n.widgetTodayFocus,
               trailing: _chevron,
               onTap: () => _push(const FokusHariIniScreen()),
@@ -875,21 +876,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _groupCard(colors, [
             _tintedTile(
               Icons.calendar_month_outlined,
-              Color(0xFF10B981),
+              AppColors.accentEmerald,
               l10n.semesterTitle,
               trailing: _chevron,
               onTap: () => _push(const SemesterScreen()),
             ),
             _tintedTile(
               Icons.notifications_outlined,
-              Color(0xFF8B5CF6),
+              AppColors.accentViolet,
               l10n.iconShortcutsTitle,
               trailing: _chevron,
               onTap: () => _push(const PintasanIkonScreen()),
             ),
             _tintedTile(
               Icons.play_circle_outline,
-              Color(0xFFEC4899),
+              AppColors.accentPink,
               l10n.demoModeTitle,
               trailing: _chevron,
               onTap: () => _push(const ModeDemoScreen()),
@@ -924,7 +925,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _sponsorRow(
               icon: Icons.card_giftcard,
-              color: const Color(0xFF10B981),
+              color: AppColors.accentEmerald,
               title: 'BagiBagi',
               subtitle: 'bagibagi.co/Nekonaru',
               onTap: () => openUpdateUrl('https://bagibagi.co/Nekonaru'),
@@ -960,14 +961,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _tintedTile(
               Icons.description_outlined,
-              Color(0xFF06B6D4),
+              AppColors.accentCyan,
               l10n.licenseTitle,
               subtitle: 'MIT',
               onTap: _showLicense,
             ),
             _toggleTile(
               Icons.system_update_alt,
-              Color(0xFF6366F1),
+              AppColors.accentIndigo,
               l10n.autoUpdateCheckTitle,
               l10n.autoUpdateCheckSubtitle,
               _autoUpdateCheck,
@@ -975,7 +976,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             _tintedTile(
               Icons.verified_outlined,
-              Color(0xFF10B981),
+              AppColors.accentEmerald,
               l10n.appVersionLabel,
               subtitle: 'v$appVersion · ${l10n.tapToCheckUpdates}',
               trailing: _checkingUpdate
@@ -1215,14 +1216,14 @@ class _AccentPickerDialogState extends State<_AccentPickerDialog> {
                 label: Text(l10n.presetSunset),
                 onPressed: () => Navigator.pop(
                   context,
-                  const AccentPick(color: Color(0xFFF97316), mode: null),
+                  const AccentPick(color: AppColors.accentOrange, mode: null),
                 ),
               ),
               ActionChip(
                 label: Text(l10n.presetForest),
                 onPressed: () => Navigator.pop(
                   context,
-                  const AccentPick(color: Color(0xFF10B981), mode: null),
+                  const AccentPick(color: AppColors.accentEmerald, mode: null),
                 ),
               ),
             ],

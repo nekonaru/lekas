@@ -10,6 +10,7 @@ import '../../data/providers.dart';
 import '../../domain/daily_review.dart';
 import '../../domain/habits.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/design_tokens.dart';
 
 /// A calm end-of-day sheet: what was finished, what is still late, how long
 /// you focused and which habits you checked. Everything comes from data the
@@ -171,7 +172,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                       icon: Icons.warning_amber_outlined,
                       value: '${review.overdueTasks}',
                       label: l10n.dailyReviewOverdue(review.overdueTasks),
-                      tint: const Color(0xFFF59E0B),
+                      tint: AppColors.accentAmber,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -192,7 +193,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
                         review.habitsChecked,
                         review.habitsTotal,
                       ),
-                      tint: const Color(0xFF10B981),
+                      tint: AppColors.accentEmerald,
                     ),
                   ),
                 ],

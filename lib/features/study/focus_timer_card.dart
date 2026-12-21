@@ -10,6 +10,7 @@ import '../../data/providers.dart';
 import '../../domain/focus.dart';
 import '../../l10n/app_localizations.dart';
 import '../../reminders/reminder_service.dart';
+import '../../core/design_tokens.dart';
 
 /// The Pomodoro-style focus timer that finally records focus sessions
 /// (the table has existed since schema 1, but nothing wrote to it).
@@ -455,7 +456,7 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
     final colors = Theme.of(context).colorScheme;
     final canInteract = widget.focusTaskId != null;
     final progress = 1 - (_remainingSeconds / _durationSeconds);
-    final accent = _onBreak ? const Color(0xFFF59E0B) : colors.primary;
+    final accent = _onBreak ? AppColors.accentAmber : colors.primary;
 
     return Padding(
       padding: const EdgeInsets.only(top: 16),
