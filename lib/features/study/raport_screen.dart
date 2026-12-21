@@ -11,6 +11,7 @@ import '../../domain/attendance.dart';
 import '../../domain/gpa.dart';
 import '../../domain/grades.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/design_tokens.dart';
 import 'buku_nilai_screen.dart';
 
 /// The report card (SMA only): every subject of the active semester with
@@ -441,7 +442,7 @@ class _SubjectRow extends StatelessWidget {
     final average = row.average;
     final passed = average != null && average >= kkm;
     final statusColor =
-        passed ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+        passed ? AppColors.accentEmerald : AppColors.accentRed;
 
     return Material(
       color: colors.surfaceContainerLow,

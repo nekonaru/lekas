@@ -14,9 +14,15 @@ void main() {
     await tester.pumpAndSettle();
 
     final image = tester.widget<Image>(find.byType(Image));
-    expect(image.image, isA<AssetImage>());
+    // A bounded decode wraps the asset provider in a ResizeImage whose
+    // width follows the drawn size at this pixel ratio, so a large source
+    // asset never costs its full bitmap in memory.
+    expect(image.image, isA<ResizeImage>());
+    final resize = image.image as ResizeImage;
+    expect(resize.width, (44 * tester.view.devicePixelRatio).round());
+    expect(resize.imageProvider, isA<AssetImage>());
     expect(
-      (image.image as AssetImage).assetName,
+      (resize.imageProvider as AssetImage).assetName,
       'assets/branding/logo.png',
     );
 

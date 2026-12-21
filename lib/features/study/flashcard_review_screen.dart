@@ -12,6 +12,7 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../domain/card_types.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/design_tokens.dart';
 
 /// The review session: due cards one at a time, tap to flip, then grade.
 /// Again (1) rebooks the card for tomorrow, Hard (3) keeps it on a short
@@ -183,7 +184,7 @@ class _FlashcardReviewScreenState
           else if (steps.length >= 2)
             Text(
               '${steps.first} → ${steps.last}',
-              style: style?.copyWith(color: const Color(0xFF10B981)),
+              style: style?.copyWith(color: AppColors.accentEmerald),
               textAlign: TextAlign.center,
             ),
         ],
@@ -207,7 +208,7 @@ class _FlashcardReviewScreenState
       return Text(
         flipped ? card.front.replaceFirst('____', card.back) : card.front,
         style: flipped
-            ? style?.copyWith(color: const Color(0xFF10B981))
+            ? style?.copyWith(color: AppColors.accentEmerald)
             : style,
         textAlign: TextAlign.center,
       );
@@ -457,7 +458,7 @@ class _FlashcardReviewScreenState
                   Expanded(
                     child: _GradeButton(
                       label: l10n.gradeForgot,
-                      color: const Color(0xFFEF4444),
+                      color: AppColors.accentRed,
                       enabled: _flipped || _typedChecked,
                       onTap: () => _grade(1),
                     ),
@@ -466,7 +467,7 @@ class _FlashcardReviewScreenState
                   Expanded(
                     child: _GradeButton(
                       label: l10n.gradeHard,
-                      color: const Color(0xFFF59E0B),
+                      color: AppColors.accentAmber,
                       enabled: _flipped || _typedChecked,
                       onTap: () => _grade(3),
                     ),
@@ -475,7 +476,7 @@ class _FlashcardReviewScreenState
                   Expanded(
                     child: _GradeButton(
                       label: l10n.gradeEasy,
-                      color: const Color(0xFF10B981),
+                      color: AppColors.accentEmerald,
                       enabled: _flipped || _typedChecked,
                       onTap: () => _grade(5),
                     ),

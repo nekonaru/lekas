@@ -27,6 +27,7 @@ import 'features/tasks/task_detail_screen.dart';
 import 'features/tasks/attendance_screen.dart';
 import 'lock/unlock_screen.dart';
 import 'reminders/reminder_service.dart';
+import 'core/design_tokens.dart';
 
 /// Used by the share intake flow to push a screen before the first frame.
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -510,7 +511,7 @@ class _LockCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const ColoredBox(
-      color: Color(0xFF6366F1),
+      color: AppColors.accentIndigo,
       child: Center(
         child: CircularProgressIndicator(color: Colors.white),
       ),

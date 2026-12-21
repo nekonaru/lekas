@@ -18,11 +18,27 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
+  // Categorical accents: file types, section icons, tags and priority
+  // dots. Defined once here so screens never repeat a raw hex for the
+  // same hue, and [courseRamp] reuses them in order.
+  static const Color accentIndigo = Color(0xFF6366F1);
+  static const Color accentPink = Color(0xFFEC4899);
+  static const Color accentRed = Color(0xFFEF4444);
+  static const Color accentAmber = Color(0xFFF59E0B);
+  static const Color accentEmerald = Color(0xFF10B981);
+  static const Color accentBlue = Color(0xFF3B82F6);
+  static const Color accentViolet = Color(0xFF8B5CF6);
+  static const Color accentCyan = Color(0xFF06B6D4);
+  static const Color accentLime = Color(0xFF84CC16);
+  static const Color accentOrange = Color(0xFFF97316);
+  static const Color accentRose = Color(0xFFE11D48);
+  static const Color accentSlate = Color(0xFF6B7280);
+
   // Brand. The seed is the launcher colour; indigo and violet form the
   // gradient used by every hero band.
-  static const Color brandSeed = Color(0xFF6366F1);
+  static const Color brandSeed = accentIndigo;
   static const Color brandIndigo = Color(0xFF4F46E5);
-  static const Color brandViolet = Color(0xFF8B5CF6);
+  static const Color brandViolet = accentViolet;
   static const Color brandLavender = Color(0xFFA5B4FC);
 
   // Light neutral ramp, indigo cast rather than pure grey.
@@ -57,18 +73,18 @@ class AppColors {
   /// The twelve course colours, kept in one ordered ramp so a new course
   /// gets a predictable next colour.
   static const List<Color> courseRamp = [
-    Color(0xFF6366F1),
-    Color(0xFFEC4899),
-    Color(0xFFEF4444),
-    Color(0xFFF59E0B),
-    Color(0xFF10B981),
-    Color(0xFF3B82F6),
-    Color(0xFF8B5CF6),
-    Color(0xFF06B6D4),
-    Color(0xFF84CC16),
-    Color(0xFFF97316),
-    Color(0xFFE11D48),
-    Color(0xFF6B7280),
+    accentIndigo,
+    accentPink,
+    accentRed,
+    accentAmber,
+    accentEmerald,
+    accentBlue,
+    accentViolet,
+    accentCyan,
+    accentLime,
+    accentOrange,
+    accentRose,
+    accentSlate,
   ];
 }
 

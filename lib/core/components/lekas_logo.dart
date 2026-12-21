@@ -26,6 +26,12 @@ class LekasLogo extends StatelessWidget {
           width: size,
           height: size,
           fit: BoxFit.cover,
+          // Decode only what [size] needs at this device's pixel ratio
+          // instead of the full asset bitmap. A missing MediaQuery (a
+          // splash outside MaterialApp) falls back to 1x, not a crash.
+          cacheWidth:
+              (size * (MediaQuery.maybeOf(context)?.devicePixelRatio ?? 1.0))
+                  .round(),
           errorBuilder: (context, error, stack) => ColoredBox(
             color: Theme.of(context).colorScheme.primaryContainer,
             child: Icon(

@@ -15,6 +15,7 @@ import '../../data/providers.dart';
 import '../../domain/grades.dart';
 import '../../domain/habits.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/design_tokens.dart';
 
 /// The school grade book (SMA only, reached from the subject page). One
 /// row per score event, newest first, with the live weighted average and
@@ -538,10 +539,10 @@ class _ScoreBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = value >= kkm
-        ? (const Color(0xFF10B981), Colors.white)
+        ? (AppColors.accentEmerald, Colors.white)
         : value >= kkm - 10
-            ? (const Color(0xFFF59E0B), Colors.white)
-            : (const Color(0xFFEF4444), Colors.white);
+            ? (AppColors.accentAmber, Colors.white)
+            : (AppColors.accentRed, Colors.white);
     return Container(
       width: 44,
       height: 44,

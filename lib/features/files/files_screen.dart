@@ -8,6 +8,7 @@ import '../../core/file_rules.dart';
 import '../../core/files_channel.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/design_tokens.dart';
 
 /// The per course file manager: a real folder tree on the phone, created
 /// in the app the user picks once. Modules, notes, problem sets and even
@@ -287,20 +288,20 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
       case FileIconKind.pdf:
         return const Color(0xFFDC2626);
       case FileIconKind.archive:
-        return const Color(0xFFF59E0B);
+        return AppColors.accentAmber;
       case FileIconKind.image:
-        return const Color(0xFF10B981);
+        return AppColors.accentEmerald;
       case FileIconKind.document:
       case FileIconKind.text:
-        return const Color(0xFF3B82F6);
+        return AppColors.accentBlue;
       case FileIconKind.spreadsheet:
         return const Color(0xFF059669);
       case FileIconKind.presentation:
-        return const Color(0xFFEC4899);
+        return AppColors.accentPink;
       case FileIconKind.audio:
-        return const Color(0xFF8B5CF6);
+        return AppColors.accentViolet;
       case FileIconKind.video:
-        return const Color(0xFFF97316);
+        return AppColors.accentOrange;
       case FileIconKind.generic:
         return Theme.of(context).colorScheme.onSurfaceVariant;
     }
@@ -338,7 +339,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     final kind = fileIconKind(entry.name);
     return ListTile(
       leading: entry.isDirectory
-          ? const Icon(Icons.folder_rounded, color: Color(0xFFF59E0B))
+          ? const Icon(Icons.folder_rounded, color: AppColors.accentAmber)
           : Icon(_iconFor(kind), color: _iconColor(context, kind)),
       title: Text(entry.name),
       subtitle: entry.isDirectory

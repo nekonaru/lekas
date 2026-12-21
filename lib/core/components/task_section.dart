@@ -6,6 +6,7 @@ import '../../core/date_util.dart';
 import '../theme.dart';
 import 'motion.dart';
 import '../../l10n/app_localizations.dart';
+import '../design_tokens.dart';
 
 enum TodaySection {
   pinned,
@@ -376,11 +377,11 @@ class TaskCard extends StatelessWidget {
       case 0:
         dot = const Color(0xFF16A34A);
       case 1:
-        dot = const Color(0xFFF97316);
+        dot = AppColors.accentOrange;
       case 2:
         dot = const Color(0xFFDC2626);
       default:
-        dot = const Color(0xFF6B7280);
+        dot = AppColors.accentSlate;
     }
     return Container(
       width: 22,
