@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../design_tokens.dart';
 
 /// The bar shown at the bottom of a list while rows are selected: how many
 /// are picked on the left, the shared action icons on the right. It lives
@@ -23,19 +24,35 @@ class SelectionBottomBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     return Material(
-      color: colors.surfaceContainerHigh,
+      color: colors.surface,
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 60,
+        child: Container(
+          height: 64,
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: colors.outlineVariant.withValues(alpha: 0.5),
+              ),
+            ),
+          ),
           child: Row(
             children: [
               const SizedBox(width: 16),
-              Text(
-                l10n.selectedCount(count),
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  l10n.selectedCount(count),
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: colors.onPrimaryContainer,
+                      ),
+                ),
               ),
               const Spacer(),
               child,

@@ -104,6 +104,36 @@ abstract class AppLocalizations {
   /// **'Hari Ini'**
   String get todayTitle;
 
+  /// No description provided for @greetingMorning.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat pagi'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat siang'**
+  String get greetingAfternoon;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat sore'**
+  String get greetingEvening;
+
+  /// No description provided for @greetingNight.
+  ///
+  /// In id, this message translates to:
+  /// **'Selamat malam'**
+  String get greetingNight;
+
+  /// No description provided for @todayDoneOf.
+  ///
+  /// In id, this message translates to:
+  /// **'{done} dari {total} selesai'**
+  String todayDoneOf(int done, int total);
+
   /// No description provided for @tasksCount.
   ///
   /// In id, this message translates to:

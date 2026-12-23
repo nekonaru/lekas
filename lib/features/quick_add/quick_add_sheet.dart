@@ -8,6 +8,8 @@ import 'package:uuid/uuid.dart';
 import '../../data/models.dart';
 import '../../data/parsed_task_extras.dart';
 import '../../data/providers.dart';
+import '../../core/theme.dart';
+import '../../core/design_tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../../parser/parser_service.dart';
 import '../../reminders/reminder_service.dart';
@@ -722,6 +724,31 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The sheet opens with its own small header: the bolt in the
+          // brand gradient, then the name of the action. The field below
+          // stays the only input, so the header never competes with it.
+          Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  gradient: AppTheme.brandGradient,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.bolt, color: Colors.white, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                l10n.quickAddMenuLabel,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
           TextField(
             controller: _controller,
             autofocus: true,
@@ -813,9 +840,40 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            child: FilledButton(
-              onPressed: canSave ? _save : null,
-              child: Text(l10n.addTask),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: canSave ? AppTheme.brandGradient : null,
+                color: canSave
+                    ? null
+                    : Theme.of(context).colorScheme.surfaceContainerHigh,
+                borderRadius: AppRadius.mediumGeometry,
+                boxShadow: canSave
+                    ? AppShadows.floating(Theme.of(context).brightness)
+                    : null,
+              ),
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  disabledBackgroundColor: Colors.transparent,
+                  foregroundColor: Colors.white,
+                  disabledForegroundColor:
+                      Theme.of(context).colorScheme.onSurfaceVariant,
+                  shadowColor: Colors.transparent,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppRadius.mediumGeometry,
+                  ),
+                ),
+                onPressed: canSave ? _save : null,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.add_rounded, size: 20),
+                    const SizedBox(width: 8),
+                    Text(l10n.addTask),
+                  ],
+                ),
+              ),
             ),
           ),
         ],

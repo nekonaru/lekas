@@ -11,6 +11,7 @@ import '../../domain/start_date.dart';
 import '../../domain/focus.dart';
 import '../../domain/urgency.dart';
 import '../../core/components/task_section.dart';
+import '../../core/components/empty_state.dart';
 import '../../core/components/bulk_action_bar.dart';
 import '../../core/components/bulk_actions.dart';
 import '../../core/components/selection_bottom_bar.dart';
@@ -72,6 +73,10 @@ class _CapacityEntry extends _Entry {
 
 class _CoachEntry extends _Entry {
   const _CoachEntry();
+}
+
+class _HeroEntry extends _Entry {
+  const _HeroEntry();
 }
 
 class TodayScreen extends ConsumerStatefulWidget {
@@ -222,10 +227,128 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     if (mounted) _loadCapacity();
   }
 
+  /// The opening band of Today: a time aware greeting, the full date and
+  /// the size of the open workload on the aurora gradient. It is the first
+  /// thing a student sees, so it carries the brand warmth while the list
+  /// below stays quiet.
+  Widget _hero(
+    AppLocalizations l10n,
+    List<Task> tasks,
+    Map<TodaySection, List<Task>> sections,
+  ) {
+    final now = DateTime.now();
+    final locale = Localizations.localeOf(context).languageCode;
+    final greeting = now.hour < 11
+        ? l10n.greetingMorning
+        : now.hour < 15
+            ? l10n.greetingAfternoon
+            : now.hour < 19
+                ? l10n.greetingEvening
+                : l10n.greetingNight;
+    final open = tasks.where((task) => task.status != 'done').length;
+    final overdue = sections[TodaySection.overdue]?.length ?? 0;
+    final dueToday = sections[TodaySection.today]?.length ?? 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          gradient: AppGradients.aurora,
+          borderRadius: AppRadius.heroGeometry,
+          boxShadow: AppShadows.floating(Theme.of(context).brightness),
+        ),
+        child: Stack(
+          children: [
+            // A bolt watermark: brand texture without a second image.
+            Positioned(
+              right: -22,
+              top: -26,
+              child: Icon(
+                Icons.bolt,
+                size: 112,
+                color: Colors.white.withValues(alpha: 0.10),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    greeting,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white.withValues(alpha: 0.85),
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    DateUtil.formatFullDate(now, locale),
+                    style: const TextStyle(
+                      fontSize: 19.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      _heroPill(Icons.bolt, l10n.tasksCount(open)),
+                      if (dueToday > 0)
+                        _heroPill(
+                          Icons.today,
+                          '${sectionTitle(TodaySection.today, l10n)} · $dueToday',
+                        ),
+                      if (overdue > 0)
+                        _heroPill(
+                          Icons.warning_amber_rounded,
+                          '${sectionTitle(TodaySection.overdue, l10n)} · $overdue',
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// One translucent capsule of the hero band.
+  Widget _heroPill(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: Colors.white),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// A thin bar showing how much of today's budget the open tasks use, or
   /// null when no open task carries an estimate.
-  Widget? _capacityBar(List<Task> tasks, DateTime now) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget? _capacityBar(List<Task> tasks, DateTime now) {    final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     final state = capacityState(
       capacity: _capacityMinutes,
@@ -453,28 +576,36 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
   Widget _coachCard(AppLocalizations l10n) {
     final colors = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: Card(
         color: colors.tertiaryContainer,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+          child: Row(
             children: [
-              Text(
-                l10n.coachToday,
-                style: TextStyle(color: colors.onTertiaryContainer),
+              Icon(
+                Icons.swipe_rounded,
+                size: 20,
+                color: colors.onTertiaryContainer,
               ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: _dismissCoach,
-                  child: Text(
-                    l10n.gotIt,
-                    style: TextStyle(
-                      color: colors.onTertiaryContainer,
-                      fontWeight: FontWeight.w700,
-                    ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.coachToday,
+                  style: TextStyle(
+                    color: colors.onTertiaryContainer,
+                    fontSize: 12.5,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: _dismissCoach,
+                child: Text(
+                  l10n.gotIt,
+                  style: TextStyle(
+                    color: colors.onTertiaryContainer,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -777,19 +908,22 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
           if (allTasks.isEmpty) {
             final warning = _warningCard(l10n, allTasks, now);
             final study = _dueCards > 0 && !_dismissedStudy;
-            if (warning == null) {
-              return study
-                  ? ListView(children: [_studyBanner(l10n)])
-                  : const _EmptyToday();
-            }
             return ListView(
               children: [
-                warning,
-                if (study) _studyBanner(l10n),
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Center(child: Text(l10n.emptyToday)),
+                FadeSlideIn(
+                  index: 0,
+                  offset: 14,
+                  child: _hero(l10n, allTasks, sections),
                 ),
+                ?warning,
+                if (study) _studyBanner(l10n),
+                if (warning == null && !study)
+                  const SizedBox(height: 320, child: _EmptyToday())
+                else
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Center(child: Text(l10n.emptyToday)),
+                  ),
               ],
             );
           }
@@ -806,6 +940,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
           );
           final capacity = _capacityBar(allTasks, now);
           final entries = <_Entry>[
+            const _HeroEntry(),
             if (!_coachSeen) const _CoachEntry(),
             if (warning != null) _WarningEntry(warning),
             if (capacity != null) _CapacityEntry(capacity),
@@ -848,6 +983,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
               itemBuilder: (context, index) {
                 final entry = entries[index];
                 return switch (entry) {
+                  _HeroEntry() => KeyedSubtree(
+                    key: const ValueKey('today-hero'),
+                    child: FadeSlideIn(
+                      index: 0,
+                      offset: 14,
+                      child: _hero(l10n, allTasks, sections),
+                    ),
+                  ),
                   _WarningEntry(:final warning) => KeyedSubtree(
                     key: const ValueKey('today-warning'),
                     child: warning,
@@ -917,16 +1060,29 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                     child: AnimatedScale(
                       duration: motionDuration(context, AppMotion.fast),
                       scale: visible ? 1 : 0.6,
-                      child: FloatingActionButton.extended(
-                        onPressed: () {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            builder: (_) => const TaskFormSheet(),
-                          );
-                        },
-                        icon: const Icon(Icons.add),
-                        label: Text(l10n.addTask),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.brandGradient,
+                          borderRadius: AppRadius.mediumGeometry,
+                          boxShadow: AppShadows.floating(
+                            Theme.of(context).brightness,
+                          ),
+                        ),
+                        child: FloatingActionButton.extended(
+                          backgroundColor: Colors.transparent,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          highlightElevation: 0,
+                          onPressed: () {
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              builder: (_) => const TaskFormSheet(),
+                            );
+                          },
+                          icon: const Icon(Icons.add),
+                          label: Text(l10n.addTask),
+                        ),
                       ),
                     ),
                   ),
@@ -970,77 +1126,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
   }
 }
 
-/// The empty Today screen: a tinted check and the message, fading and
-/// scaling in once. The animation is finite, so tests can settle on it.
-class _EmptyToday extends StatefulWidget {
+/// The empty Today screen: the shared empty state, so Today reads the same
+/// as every other empty list in the app.
+class _EmptyToday extends StatelessWidget {
   const _EmptyToday();
-
-  @override
-  State<_EmptyToday> createState() => _EmptyTodayState();
-}
-
-class _EmptyTodayState extends State<_EmptyToday>
-    with SingleTickerProviderStateMixin {
-  // Created only when motion is allowed, so a reduced-motion user never
-  // pays for a ticker, not even one started and disposed immediately.
-  AnimationController? _entrance;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) return;
-    _entrance ??= AnimationController(vsync: this, duration: AppMotion.normal)
-      ..forward();
-  }
-
-  @override
-  void dispose() {
-    _entrance?.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    final content = Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.check_circle_outline,
-              size: 48,
-              color: colors.onPrimaryContainer,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Text(
-              l10n.emptyToday,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-        ],
-      ),
-    );
-    // The OS's reduced motion setting shows the final frame directly.
-    if (MediaQuery.disableAnimationsOf(context)) return content;
-    final curve = CurvedAnimation(parent: _entrance!, curve: AppMotion.ease);
-    return FadeTransition(
-      opacity: curve,
-      child: ScaleTransition(
-        scale: Tween<double>(begin: 0.92, end: 1).animate(curve),
-        child: content,
-      ),
+    return EmptyState(
+      message: l10n.emptyToday,
+      icon: Icons.task_alt_rounded,
     );
   }
 }

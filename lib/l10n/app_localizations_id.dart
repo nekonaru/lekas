@@ -13,6 +13,23 @@ class AppLocalizationsId extends AppLocalizations {
   String get todayTitle => 'Hari Ini';
 
   @override
+  String get greetingMorning => 'Selamat pagi';
+
+  @override
+  String get greetingAfternoon => 'Selamat siang';
+
+  @override
+  String get greetingEvening => 'Selamat sore';
+
+  @override
+  String get greetingNight => 'Selamat malam';
+
+  @override
+  String todayDoneOf(int done, int total) {
+    return '$done dari $total selesai';
+  }
+
+  @override
   String tasksCount(int count) {
     return '$count tugas';
   }

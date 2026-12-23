@@ -34,14 +34,22 @@ class UndoSnackbar {
     VoidCallback onUndo,
   ) {
     messenger.removeCurrentSnackBar();
+    final colors = Theme.of(messenger.context).colorScheme;
     messenger.showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Row(
+          children: [
+            Icon(
+              Icons.check_circle_rounded,
+              size: 18,
+              color: colors.inversePrimary,
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(message)),
+          ],
+        ),
         duration: const Duration(seconds: 5),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
         action: SnackBarAction(
           label: undoLabel,
           onPressed: onUndo,

@@ -2,6 +2,19 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.6.0
+
+Rilis tampilan: bahasa desain baru di seluruh aplikasi, header Hari Ini baru, dan gerak yang lebih halus.
+
+### Peningkatan
+
+- **Bahasa desain baru.** Palet aurora yang lebih hangat, permukaan lebih membulat, skala tipografi lebih tegas, dan bayangan lembut kini dipakai di semua layar, mode terang maupun gelap.
+- **Hari Ini dibuka dengan hero.** Sapaan sesuai waktu, tanggal lengkap, dan jumlah tugas terbuka dalam satu pita gradien di atas daftar.
+- **Kartu lebih cepat dibaca.** Baris tugas membawa penanda prioritas berwarna, kapsul urgensi berwarna, dan subjudul merah saat terlambat.
+- **Shell lebih halus.** Pergantian tab berupa fade dan settle, navigation bar duduk di atas lembar membulat, dan drawer dibuka dengan pita merek aurora.
+- **Tambah cepat.** Sheet punya header sendiri dan tombol simpan gradien selebar layar.
+- **Intro lebih hidup.** Pembukaan aplikasi memakai gradien aurora dengan garis progres yang terisi.
+
 ## v6.5.1
 
 Rilis penyempurnaan: dua audit independen atas kode terbaru, dan semua temuan yang terkonfirmasi diperbaiki.

@@ -1,15 +1,19 @@
-/// Design tokens v5. Three layers, one source of truth.
+/// Design tokens v6: three layers, one source of truth.
 ///
-/// Layer 1 [AppColors], [AppTypeScale], [AppRadius], [AppElevation] and
-/// [AppMotionSpec] are primitives: raw values with no meaning attached.
-/// Layer 2 [AppSemantic] maps those primitives to roles such as surface,
-/// onSurface or a status colour. Layer 3 [AppComponent] holds the few
-/// component level values that must stay identical across screens.
+/// Layer 1 [AppColors], [AppTypeScale], [AppRadius], [AppElevation],
+/// [AppMotionSpec] and [AppShadows] are primitives: raw values with no
+/// meaning attached. Layer 2 [AppSemantic] maps those primitives to roles
+/// such as surface, onSurface or a status colour. Layer 3 [AppComponent]
+/// holds the few component level values that must stay identical across
+/// screens.
+///
+/// v6 keeps every v5 symbol, so old call sites keep compiling, and adds the
+/// expressive pieces of the refresh: the aurora gradient family, the soft
+/// shadow pair and a spring motion curve.
 ///
 /// Screens should read semantic or component tokens, never a raw hex colour
 /// or a one off radius. `AppMotion`, `AppSpacing` and `AppTheme` in
-/// `theme.dart` stay as the public entry points and delegate here, so older
-/// call sites keep compiling while new code uses one vocabulary.
+/// `theme.dart` stay as the public entry points and delegate here.
 library;
 
 import 'package:flutter/material.dart';
@@ -34,30 +38,35 @@ class AppColors {
   static const Color accentRose = Color(0xFFE11D48);
   static const Color accentSlate = Color(0xFF6B7280);
 
-  // Brand. The seed is the launcher colour; indigo and violet form the
-  // gradient used by every hero band.
+  // Brand. The seed is the launcher colour; indigo, violet and the warm
+  // coral accent form the aurora family used by hero bands and highlights.
   static const Color brandSeed = accentIndigo;
   static const Color brandIndigo = Color(0xFF4F46E5);
   static const Color brandViolet = accentViolet;
   static const Color brandLavender = Color(0xFFA5B4FC);
+  static const Color brandCoral = Color(0xFFFB6F5E);
+  static const Color brandPeach = Color(0xFFFFB86B);
 
-  // Light neutral ramp, indigo cast rather than pure grey.
+  // Light neutral ramp, cool cloud with an indigo cast rather than pure
+  // grey. Surfaces climb from the white card to the pressed tint.
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceLow = Color(0xFFF5F4FF);
-  static const Color lightSurfaceMid = Color(0xFFEEEDFB);
-  static const Color lightSurfaceHigh = Color(0xFFE7E6F8);
-  static const Color lightSurfaceHighest = Color(0xFFE2E1F4);
-  static const Color lightOutline = Color(0xFFC7C5D9);
-  static const Color lightOnSurface = Color(0xFF111827);
+  static const Color lightSurfaceLow = Color(0xFFF7F6FC);
+  static const Color lightSurfaceMid = Color(0xFFF1EFFA);
+  static const Color lightSurfaceHigh = Color(0xFFE9E6F6);
+  static const Color lightSurfaceHighest = Color(0xFFE2DEF2);
+  static const Color lightOutline = Color(0xFFC9C5DC);
+  static const Color lightOnSurface = Color(0xFF14132A);
+  static const Color lightOnSurfaceVariant = Color(0xFF545270);
 
-  // Dark neutral ramp, slate rather than grey.
-  static const Color darkSurface = Color(0xFF12131F);
-  static const Color darkSurfaceLow = Color(0xFF1A1B2E);
-  static const Color darkSurfaceMid = Color(0xFF1F2036);
-  static const Color darkSurfaceHigh = Color(0xFF2A2B44);
-  static const Color darkSurfaceHighest = Color(0xFF353651);
-  static const Color darkOutline = Color(0xFF3F4059);
-  static const Color darkOnSurface = Color(0xFFE2E1F4);
+  // Dark neutral ramp, midnight ink rather than grey.
+  static const Color darkSurface = Color(0xFF0C0D17);
+  static const Color darkSurfaceLow = Color(0xFF141522);
+  static const Color darkSurfaceMid = Color(0xFF1A1B2C);
+  static const Color darkSurfaceHigh = Color(0xFF23243A);
+  static const Color darkSurfaceHighest = Color(0xFF2E2F49);
+  static const Color darkOutline = Color(0xFF3E3F5C);
+  static const Color darkOnSurface = Color(0xFFE7E5F4);
+  static const Color darkOnSurfaceVariant = Color(0xFFB4B1CC);
 
   // Status hues. Each has a light and dark variant so the same meaning
   // keeps its contrast on both themes.
@@ -88,34 +97,79 @@ class AppColors {
   ];
 }
 
-/// Layer 1: type scale. Three roles and one compact label size.
+/// Layer 1: the gradient family. Indigo to violet is the brand; aurora adds
+/// the warm end for heroes, and glow is the faint wash behind empty states.
+class AppGradients {
+  AppGradients._();
+
+  static const LinearGradient brand = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [AppColors.brandIndigo, AppColors.brandViolet],
+  );
+
+  static const LinearGradient aurora = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      AppColors.brandIndigo,
+      AppColors.brandViolet,
+      AppColors.brandCoral,
+    ],
+  );
+
+  static const LinearGradient sunrise = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [AppColors.brandCoral, AppColors.brandPeach],
+  );
+
+  static LinearGradient glow(Brightness brightness) => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: brightness == Brightness.light
+            ? [
+                AppColors.brandIndigo.withValues(alpha: 0.16),
+                AppColors.brandCoral.withValues(alpha: 0.10),
+              ]
+            : [
+                AppColors.brandLavender.withValues(alpha: 0.20),
+                AppColors.brandCoral.withValues(alpha: 0.12),
+              ],
+      );
+}
+
+/// Layer 1: type scale. Four roles and three compact sizes.
 class AppTypeScale {
   AppTypeScale._();
 
-  static const double display = 34;
-  static const double headline = 24;
+  static const double display = 36;
+  static const double headline = 26;
   static const double title = 20;
   static const double subtitle = 16;
   static const double body = 14;
   static const double caption = 12;
   static const double label = 11;
+  static const double micro = 10;
 
   static const FontWeight regular = FontWeight.w400;
   static const FontWeight medium = FontWeight.w500;
   static const FontWeight semibold = FontWeight.w600;
   static const FontWeight bold = FontWeight.w700;
   static const FontWeight heavy = FontWeight.w800;
+  static const FontWeight black = FontWeight.w900;
 }
 
-/// Layer 1: radius scale, in logical pixels.
+/// Layer 1: radius scale, in logical pixels. v6 leans rounder: cards and
+/// sheets read as soft pebbles instead of boxes.
 class AppRadius {
   AppRadius._();
 
-  static const double small = 12;
-  static const double medium = 16;
-  static const double large = 20;
-  static const double hero = 24;
-  static const double card = 18;
+  static const double small = 14;
+  static const double medium = 18;
+  static const double large = 24;
+  static const double hero = 30;
+  static const double card = 20;
   static const double pill = 999;
 
   /// Geometry forms, for `borderRadius:` arguments.
@@ -166,9 +220,50 @@ class AppMotionSpec {
 
   static const Curve ease = Curves.easeOutCubic;
 
+  /// A gentle overshoot for presses and badges: enough to feel alive,
+  /// never enough to look bouncy.
+  static const Curve spring = Cubic(0.22, 1.18, 0.36, 1);
+
+  /// For elements that travel a longer distance (sheets, hero bands).
+  static const Curve emphasized = Curves.easeOutQuart;
+
   /// Duration used by the page transition. Kept short so navigation tests
   /// settle with their fixed pumps.
   static const Duration page = Duration(milliseconds: 220);
+}
+
+/// Layer 1: the soft shadow pair. Light surfaces get a wide ambient tint,
+/// dark surfaces almost none, since tone does the lifting there.
+class AppShadows {
+  AppShadows._();
+
+  static List<BoxShadow> soft(Brightness brightness) => brightness ==
+          Brightness.light
+      ? [
+          BoxShadow(
+            color: AppColors.brandIndigo.withValues(alpha: 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ]
+      : const [];
+
+  static List<BoxShadow> floating(Brightness brightness) => brightness ==
+          Brightness.light
+      ? [
+          BoxShadow(
+            color: AppColors.brandIndigo.withValues(alpha: 0.16),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
+          ),
+        ]
+      : [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.5),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ];
 }
 
 /// Layer 2: semantic roles. These are the values screens should read.
@@ -193,7 +288,13 @@ class AppComponent {
   static const double listRowPadding = 10;
   static const double cardMarginHorizontal = 16;
   static const double cardMarginVertical = 4;
-  static const double sheetTopRadius = 24;
+  static const double sheetTopRadius = 28;
   static const double dragFeedbackElevation = 4;
   static const int maxImageBytes = 5 * 1024 * 1024;
+
+  /// Height of the floating bottom navigation container.
+  static const double navBarHeight = 72;
+
+  /// Inner padding of a task card.
+  static const EdgeInsets taskCardPadding = EdgeInsets.fromLTRB(13, 10, 10, 10);
 }

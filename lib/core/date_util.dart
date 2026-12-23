@@ -6,6 +6,7 @@ class DateUtil {
   /// locale keeps one instance.
   static final Map<String, DateFormat> _dateFormats = {};
   static final Map<String, DateFormat> _timeFormats = {};
+  static final Map<String, DateFormat> _fullDateFormats = {};
 
   static DateFormat _dateFormatFor(String locale) =>
       _dateFormats.putIfAbsent(locale, () => DateFormat.yMMMEd(locale));
@@ -13,8 +14,18 @@ class DateUtil {
   static DateFormat _timeFormatFor(String locale) =>
       _timeFormats.putIfAbsent(locale, () => DateFormat.Hm(locale));
 
+  static DateFormat _fullDateFormatFor(String locale) => _fullDateFormats
+      .putIfAbsent(locale, () => DateFormat('EEEE, d MMMM', locale));
+
   static String formatDate(DateTime dateTime, String locale) {
     return _dateFormatFor(locale).format(dateTime);
+  }
+
+  /// Weekday and day of month, for the Today header: "Wednesday, 24
+  /// December". Kept separate from [formatDate] so the header never shows a
+  /// year it does not need.
+  static String formatFullDate(DateTime dateTime, String locale) {
+    return _fullDateFormatFor(locale).format(dateTime);
   }
 
   static String formatTime(DateTime dateTime, String locale) {

@@ -28,6 +28,7 @@ class ProgressRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final progress = value.clamp(0.0, 1.0);
+    final ring = color ?? colors.primary;
     return Semantics(
       value: '${(progress * 100).round()}%',
       label: 'Progress',
@@ -38,13 +39,26 @@ class ProgressRing extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
+            // A faint halo behind the ring lifts it off the surface.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      ring.withValues(alpha: 0.14),
+                      ring.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             SizedBox.expand(
               child: CircularProgressIndicator(
                 value: progress,
                 strokeWidth: strokeWidth,
-                color: color ?? colors.primary,
-                backgroundColor:
-                    colors.primaryContainer.withValues(alpha: 0.45),
+                color: ring,
+                backgroundColor: colors.surfaceContainerHigh,
                 strokeCap: StrokeCap.round,
               ),
             ),
@@ -55,6 +69,7 @@ class ProgressRing extends StatelessWidget {
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: colors.onSurface,
+                        letterSpacing: -0.2,
                       ),
                 ),
               ),

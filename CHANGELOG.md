@@ -2,6 +2,19 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.6.0
+
+The look and feel release: a fresh design language across the app, a new Today header and smoother motion.
+
+### Improvements
+
+- **New design language.** A warmer aurora palette, rounder surfaces, a sharper type ramp and soft shadows now run through every screen in light and dark mode.
+- **Today opens with a hero.** A time aware greeting, the full date and the open workload sit on one gradient band above the list.
+- **Cards that read faster.** Task rows carry a tinted priority mark, a colour coded urgency capsule and an overdue subtitle in red.
+- **Smoother shell.** The tab switch is a fade and settle, the navigation bar rests on a rounded sheet, and the drawer opens with the aurora brand band.
+- **Quick Add.** The sheet has its own header and a full width gradient save button.
+- **Livelier intro.** The launch reveal paints the aurora gradient with a filling progress hairline.
+
 ## v6.5.1
 
 The perfection pass: two independent audits of the newest code, and every confirmed finding fixed.
