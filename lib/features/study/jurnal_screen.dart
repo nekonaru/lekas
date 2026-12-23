@@ -204,7 +204,6 @@ class _JurnalScreenState extends ConsumerState<JurnalScreen> {
             decoration: InputDecoration(
               labelText: l10n.journalNote,
               hintText: l10n.journalNoteHint,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),

@@ -421,7 +421,6 @@ class _SearchFilterScreenState extends ConsumerState<SearchFilterScreen> {
               onChanged: _onQueryChanged,
               decoration: InputDecoration(
                 labelText: l10n.searchTitleOrNotesLabel,
-                border: const OutlineInputBorder(),
                 prefixIcon: const Icon(Icons.search),
               ),
             ),

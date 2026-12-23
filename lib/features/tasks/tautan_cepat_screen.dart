@@ -44,7 +44,6 @@ class _TautanCepatScreenState extends ConsumerState<TautanCepatScreen> {
               autofocus: true,
               decoration: InputDecoration(
                 labelText: l10n.linkTitleLabel,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -52,7 +51,6 @@ class _TautanCepatScreenState extends ConsumerState<TautanCepatScreen> {
               controller: _urlController,
               decoration: InputDecoration(
                 labelText: 'https://',
-                border: const OutlineInputBorder(),
                 prefixText: 'https://',
               ),
             ),

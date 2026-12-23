@@ -549,44 +549,13 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
     VoidCallback onTap, {
     String? badge,
   }) {
-    final colors = Theme.of(context).colorScheme;
     return ListTile(
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              colors.primary.withValues(alpha: 0.16),
-              colors.secondary.withValues(alpha: 0.09),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(icon, size: 20, color: colors.primary),
-      ),
+      leading: _DrawerGlyph(icon),
       title: Text(
         label,
         style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
       ),
-      trailing: badge == null
-          ? null
-          : Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                badge,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: colors.onPrimaryContainer,
-                    ),
-              ),
-            ),
+      trailing: badge == null ? null : _DrawerBadge(badge),
       onTap: onTap,
     );
   }
@@ -681,38 +650,14 @@ class _FlashcardsTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
     return StreamBuilder<int>(
       stream: ref.watch(flashcardRepositoryProvider).watchDueCount(),
       builder: (context, snapshot) {
         final due = snapshot.data ?? 0;
         return ListTile(
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(Icons.style_outlined, size: 20, color: colors.primary),
-          ),
+          leading: const _DrawerGlyph(Icons.style_outlined),
           title: Text(AppLocalizations.of(context)!.flashcardsTitle),
-          trailing: due == 0
-              ? null
-              : Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    '$due',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: colors.onPrimaryContainer,
-                        ),
-                  ),
-                ),
+          trailing: due == 0 ? null : _DrawerBadge('$due'),
           onTap: onTap,
         );
       },
@@ -728,38 +673,14 @@ class _TrashTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
     return StreamBuilder<int>(
       stream: ref.watch(taskRepositoryProvider).watchTrashCount(),
       builder: (context, snapshot) {
         final count = snapshot.data ?? 0;
         return ListTile(
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(Icons.delete_outline, size: 20, color: colors.primary),
-          ),
+          leading: const _DrawerGlyph(Icons.delete_outline),
           title: Text(AppLocalizations.of(context)!.trashTitle),
-          trailing: count == 0
-              ? null
-              : Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    '$count',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: colors.onPrimaryContainer,
-                        ),
-                  ),
-                ),
+          trailing: count == 0 ? null : _DrawerBadge('$count'),
           onTap: onTap,
         );
       },
@@ -793,6 +714,62 @@ class _BottomNavSurface extends StatelessWidget {
         ),
       ),
       child: ClipRRect(borderRadius: rounded, child: child),
+    );
+  }
+}
+
+/// The leading glyph of a drawer row: a soft indigo to violet squircle,
+/// shared so every row, including the live badge ones, stays identical.
+class _DrawerGlyph extends StatelessWidget {
+  const _DrawerGlyph(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colors.primary.withValues(alpha: 0.16),
+            colors.secondary.withValues(alpha: 0.09),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, size: 20, color: colors.primary),
+    );
+  }
+}
+
+/// The count bubble of a drawer row.
+class _DrawerBadge extends StatelessWidget {
+  const _DrawerBadge(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: colors.onPrimaryContainer,
+            ),
+      ),
     );
   }
 }

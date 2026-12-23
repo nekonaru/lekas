@@ -166,7 +166,6 @@ class _PinSetupDialogState extends State<_PinSetupDialog> {
             maxLength: 6,
             decoration: InputDecoration(
               labelText: l10n.pinLabel,
-              border: const OutlineInputBorder(),
               counter: const SizedBox.shrink(),
             ),
           ),
@@ -178,7 +177,6 @@ class _PinSetupDialogState extends State<_PinSetupDialog> {
             maxLength: 6,
             decoration: InputDecoration(
               labelText: l10n.pinConfirmLabel,
-              border: const OutlineInputBorder(),
               errorText: _error,
               counter: const SizedBox.shrink(),
             ),
@@ -230,7 +228,6 @@ class _PinEntryDialogState extends State<_PinEntryDialog> {
         maxLength: 6,
         decoration: InputDecoration(
           labelText: l10n.pinLabel,
-          border: const OutlineInputBorder(),
           counter: const SizedBox.shrink(),
         ),
         onSubmitted: (value) => Navigator.pop(context, value),

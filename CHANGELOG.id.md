@@ -2,6 +2,19 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.9.0
+
+Penyempurnaan akhir: kontras di permukaan gradien, satu komponen baris drawer, dan semua kolom input mengikuti tema v6.
+
+### Peningkatan
+
+- **Permukaan gradien.** Pill kecil di pita gradien memakai kaca gelap, jadi teksnya tetap memenuhi kontras AA di ujung hangat.
+- **Satu baris drawer.** Glyph dan bubble angka di drawer menjadi widget bersama, sehingga semua baris, termasuk badge langsung, selalu identik.
+- **Bar kapasitas.** Anggaran harian di Hari Ini menjadi kartu bergaris tepi dengan meter membulat dan angka tabular.
+- **Seksi Pengaturan.** Header seksi dan kartu grup mengikuti pita dan garis rambut yang sama dengan Hari Ini.
+- **Input.** Semua kolom teks melepas border kotak lama dan mengikuti tema input v6 yang terisi dan membulat, 57 kolom di 27 file.
+- **Kontras intro.** Tagline splash lebih terang dan lebih tebal.
+
 ## v6.8.0
 
 Penyempurnaan tahap ketiga: tab Kategori, Semester, dan Kalender, plus satu tombol aksi gradien bersama.

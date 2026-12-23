@@ -187,7 +187,6 @@ class _RaportScreenState extends ConsumerState<RaportScreen> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             labelText: l10n.gpaTargetLabel,
-            border: const OutlineInputBorder(),
           ),
         ),
         actions: [
@@ -463,7 +462,7 @@ class _SubjectRow extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         subtitle: Text(
-          '${average == null ? l10n.noScoresYet : l10n.scoresCount(row.count)} · '
+          '${average == null ? l10n.noScoresYet : l10n.scoresCount(row.count)} Â· '
           '${l10n.raportAttendance(row.attendance.attended, row.attendance.planned)}',
           style: const TextStyle(fontSize: 12),
           maxLines: 1,

@@ -182,7 +182,6 @@ class _BatchEditScreenState extends ConsumerState<BatchEditScreen> {
                 initialValue: _spaceId,
                 decoration: InputDecoration(
                   labelText: l10n.batchMoveToCategory,
-                  border: const OutlineInputBorder(),
                 ),
                 items: [
                   DropdownMenuItem<String?>(
@@ -204,7 +203,6 @@ class _BatchEditScreenState extends ConsumerState<BatchEditScreen> {
             initialValue: _priority,
             decoration: InputDecoration(
               labelText: l10n.batchSetPriority,
-              border: const OutlineInputBorder(),
             ),
             items: [
               DropdownMenuItem<int?>(
@@ -222,7 +220,6 @@ class _BatchEditScreenState extends ConsumerState<BatchEditScreen> {
             initialValue: _done,
             decoration: InputDecoration(
               labelText: l10n.batchSetStatus,
-              border: const OutlineInputBorder(),
             ),
             items: [
               DropdownMenuItem<bool?>(
@@ -240,7 +237,6 @@ class _BatchEditScreenState extends ConsumerState<BatchEditScreen> {
             decoration: InputDecoration(
               labelText: l10n.batchAddTags,
               hintText: 'urgent, revisi',
-              border: const OutlineInputBorder(),
             ),
           ),
         ],

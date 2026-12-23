@@ -2,6 +2,19 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.9.0
+
+The finishing pass: contrast on gradient surfaces, one drawer row component, and every text field on the v6 input theme.
+
+### Improvements
+
+- **Gradient surfaces.** The small pills on gradient bands use dark glass, so their text keeps AA contrast on the warm end.
+- **One drawer row.** The glyph and the count bubble of the drawer are shared widgets, so every row, live badges included, stays identical.
+- **Capacity bar.** Today's daily budget is a bordered card with a rounded meter and a tabular counter.
+- **Settings sections.** Section headers and grouped cards follow the same band and hairline as Today.
+- **Inputs.** Every text field drops its old square outline and follows the filled, rounded v6 input theme, 57 fields across 27 files.
+- **Intro contrast.** The splash tagline is brighter and heavier.
+
 ## v6.8.0
 
 The third design pass: the Categories, Semester and Calendar tabs, plus one shared gradient action button.

@@ -511,7 +511,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     final suggestion = _suggestion;
     if (suggestion == null) return const [];
     final title = suggestion.title.length > 28
-        ? '${suggestion.title.substring(0, 28)}…'
+        ? '${suggestion.title.substring(0, 28)}â€¦'
         : suggestion.title;
     return [
       InputChip(
@@ -758,7 +758,6 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             decoration: InputDecoration(
               hintText: l10n.quickAddHint,
               helperText: _listening ? l10n.voiceListening : null,
-              border: const OutlineInputBorder(),
               suffixIcon: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

@@ -144,9 +144,9 @@ class _IntroSplashState extends State<IntroSplash>
                       child: Text(
                         l10n?.splashTagline ?? '',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
+                          color: Colors.white.withValues(alpha: 0.95),
                           fontSize: 15,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 0.2,
                         ),
                       ),

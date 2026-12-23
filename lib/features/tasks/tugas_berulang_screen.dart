@@ -26,7 +26,6 @@ class _TugasBerulangScreenState extends ConsumerState<TugasBerulangScreen> {
           autofocus: true,
           decoration: InputDecoration(
             labelText: l10n.taskTitle,
-            border: const OutlineInputBorder(),
           ),
         ),
         actions: [
@@ -85,7 +84,6 @@ class _TugasBerulangScreenState extends ConsumerState<TugasBerulangScreen> {
                   autofocus: true,
                   decoration: InputDecoration(
                     labelText: l10n.taskTitle,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),

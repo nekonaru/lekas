@@ -77,7 +77,6 @@ class _WeightComponentScreenState extends ConsumerState<WeightComponentScreen> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: l10n.weightPercentFieldLabel,
-                      border: const OutlineInputBorder(),
                       isDense: true,
                     ),
                   ),

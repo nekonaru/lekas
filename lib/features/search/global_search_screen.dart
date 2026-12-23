@@ -154,7 +154,6 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                               });
                             },
                           ),
-                    border: const OutlineInputBorder(),
                   ),
                   onChanged: _onQueryChanged,
                 ),

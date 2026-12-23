@@ -345,7 +345,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
       subtitle: entry.isDirectory
           ? Text(l10n.folderLabel)
           : Text(
-              '${formatFileSize(entry.sizeBytes)} · '
+              '${formatFileSize(entry.sizeBytes)} Â· '
               '${DateUtil.formatDateTime(DateTime.fromMillisecondsSinceEpoch(entry.modifiedMs), locale)}',
             ),
       trailing: PopupMenuButton<String>(
@@ -452,7 +452,6 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
             labelText: l10n.folderNameLabel,
-            border: const OutlineInputBorder(),
           ),
         ),
         actions: [
@@ -510,7 +509,6 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
             labelText: entry.isDirectory
                 ? l10n.folderNameLabel
                 : l10n.renameFile,
-            border: const OutlineInputBorder(),
           ),
         ),
         actions: [
