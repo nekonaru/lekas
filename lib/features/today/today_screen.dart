@@ -12,6 +12,7 @@ import '../../domain/focus.dart';
 import '../../domain/urgency.dart';
 import '../../core/components/task_section.dart';
 import '../../core/components/empty_state.dart';
+import '../../core/components/gradient_fab.dart';
 import '../../core/components/bulk_action_bar.dart';
 import '../../core/components/bulk_actions.dart';
 import '../../core/components/selection_bottom_bar.dart';
@@ -1072,29 +1073,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                     child: AnimatedScale(
                       duration: motionDuration(context, AppMotion.fast),
                       scale: visible ? 1 : 0.6,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: AppTheme.brandGradient,
-                          borderRadius: AppRadius.mediumGeometry,
-                          boxShadow: AppShadows.floating(
-                            Theme.of(context).brightness,
-                          ),
-                        ),
-                        child: FloatingActionButton.extended(
-                          backgroundColor: Colors.transparent,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          highlightElevation: 0,
-                          onPressed: () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              builder: (_) => const TaskFormSheet(),
-                            );
-                          },
-                          icon: const Icon(Icons.add),
-                          label: Text(l10n.addTask),
-                        ),
+                      child: GradientFabExtended(
+                        onPressed: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            builder: (_) => const TaskFormSheet(),
+                          );
+                        },
+                        icon: const Icon(Icons.add),
+                        label: Text(l10n.addTask),
                       ),
                     ),
                   ),

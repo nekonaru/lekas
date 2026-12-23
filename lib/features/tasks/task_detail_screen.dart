@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/components/undo_snackbar.dart';
+import '../../core/components/gradient_fab.dart';
 import '../../core/date_util.dart';
 import '../../core/design_tokens.dart';
-import '../../core/theme.dart';
 import '../../data/providers.dart';
 import '../../data/models.dart';
 import '../../domain/focus.dart';
@@ -390,35 +390,24 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   ),
                 ],
               ),
-              floatingActionButton: Container(
-                decoration: BoxDecoration(
-                  gradient: AppTheme.brandGradient,
-                  borderRadius: AppRadius.mediumGeometry,
-                  boxShadow: AppShadows.floating(Theme.of(context).brightness),
-                ),
-                child: FloatingActionButton(
-                  backgroundColor: Colors.transparent,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  highlightElevation: 0,
-                  onPressed: () async {
-                    // markDone always writes status "done", so the restore
-                    // icon has to ask for the reopen explicitly. The write is
-                    // awaited before leaving, so a failure never looks saved.
-                    if (task.status == 'done') {
-                      await repo.reopenTask(widget.taskId);
-                    } else {
-                      await repo.markDone(widget.taskId,
-                          completedAt: DateTime.now().millisecondsSinceEpoch);
-                    }
-                    if (context.mounted) Navigator.pop(context);
-                  },
-                  tooltip: task.status == 'done'
-                      ? l10n.reopenTooltip
-                      : l10n.markDoneTooltip,
-                  child: Icon(
-                    task.status == 'done' ? Icons.restore : Icons.check,
-                  ),
+              floatingActionButton: GradientFab(
+                tooltip: task.status == 'done'
+                    ? l10n.reopenTooltip
+                    : l10n.markDoneTooltip,
+                onPressed: () async {
+                  // markDone always writes status "done", so the restore
+                  // icon has to ask for the reopen explicitly. The write is
+                  // awaited before leaving, so a failure never looks saved.
+                  if (task.status == 'done') {
+                    await repo.reopenTask(widget.taskId);
+                  } else {
+                    await repo.markDone(widget.taskId,
+                        completedAt: DateTime.now().millisecondsSinceEpoch);
+                  }
+                  if (context.mounted) Navigator.pop(context);
+                },
+                child: Icon(
+                  task.status == 'done' ? Icons.restore : Icons.check,
                 ),
               ),
             );

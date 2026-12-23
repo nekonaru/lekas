@@ -2,7 +2,7 @@ name: lekas
 description: "Track student tasks and deadlines offline-first (Flutter, Android), capture them from chat in 5 seconds, fully offline."
 publish_to: 'none'
 
-version: 6.7.0+60
+version: 6.8.0+61
 
 environment:
   sdk: ^3.13.0

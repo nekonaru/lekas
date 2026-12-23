@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/components/bulk_action_bar.dart';
 import '../../core/components/empty_state.dart';
+import '../../core/components/gradient_fab.dart';
 import '../../core/components/selection_bottom_bar.dart';
 import '../../core/components/skeleton.dart';
 import '../../core/components/undo_snackbar.dart';
@@ -61,6 +62,45 @@ class _SpacesScreenState extends ConsumerState<SpacesScreen> {
   /// Open task counts per space, computed from the tasks stream once per
   /// emission; the rows render from the table, never from a spinner.
   final Map<String, int> _openCounts = {};
+
+  /// The identity tile of a space: its own colour, a soft gradient and the
+  /// first letter. One shape everywhere a space is listed.
+  Widget _spaceAvatar(Space space) {
+    final color = Color(space.color);
+    return Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [color, Color.lerp(color, Colors.black, 0.28)!],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.32),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Text(
+        space.name.isNotEmpty ? space.name[0] : '?',
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w800,
+          fontSize: 17,
+        ),
+      ),
+    );
+  }
+
+  Widget _spaceTitle(Space space) => Text(
+        space.name,
+        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+      );
 
   bool _inScope(Space space) {
     switch (widget.view) {
@@ -289,7 +329,7 @@ class _SpacesScreenState extends ConsumerState<SpacesScreen> {
           : null,
       floatingActionButton: selecting || _showingArchive
           ? null
-          : FloatingActionButton.extended(
+          : GradientFabExtended(
               onPressed: () async {
                 await showSpaceFormDialog(
                   context,
@@ -324,14 +364,8 @@ class _SpacesScreenState extends ConsumerState<SpacesScreen> {
           final space = spaces[index];
           return ListTile(
             key: ValueKey('space:${space.id}'),
-            leading: CircleAvatar(
-              backgroundColor: Color(space.color),
-              child: Text(
-                space.name.isNotEmpty ? space.name[0] : '?',
-                style: const TextStyle(color: Colors.white),
-              ),
-            ),
-            title: Text(space.name),
+            leading: _spaceAvatar(space),
+            title: _spaceTitle(space),
             subtitle: Text(_subtitleOf(space)),
             trailing: const Icon(Icons.drag_handle),
           );
@@ -351,14 +385,8 @@ class _SpacesScreenState extends ConsumerState<SpacesScreen> {
                   Icons.check_circle,
                   color: Theme.of(context).colorScheme.primary,
                 )
-              : CircleAvatar(
-                  backgroundColor: Color(space.color),
-                  child: Text(
-                    space.name.isNotEmpty ? space.name[0] : '?',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                ),
-          title: Text(space.name),
+              : _spaceAvatar(space),
+          title: _spaceTitle(space),
           subtitle: Text(_subtitleOf(space)),
           trailing: selecting
               ? null
@@ -392,14 +420,8 @@ class _SpacesScreenState extends ConsumerState<SpacesScreen> {
         final space = spaces[index];
         return ListTile(
           key: ValueKey('space:${space.id}'),
-          leading: CircleAvatar(
-            backgroundColor: Color(space.color),
-            child: Text(
-              space.name.isNotEmpty ? space.name[0] : '?',
-              style: const TextStyle(color: Colors.white),
-            ),
-          ),
-          title: Text(space.name),
+          leading: _spaceAvatar(space),
+          title: _spaceTitle(space),
           subtitle: Text(_subtitleOf(space)),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,

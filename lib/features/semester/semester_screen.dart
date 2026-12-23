@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme.dart';
+import '../../core/design_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
@@ -313,8 +313,9 @@ class _ActiveSemesterHero extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Container(
       decoration: BoxDecoration(
-        gradient: AppTheme.brandGradient,
-        borderRadius: BorderRadius.circular(24),
+        gradient: AppGradients.aurora,
+        borderRadius: AppRadius.heroGeometry,
+        boxShadow: AppShadows.floating(Theme.of(context).brightness),
       ),
       padding: const EdgeInsets.fromLTRB(20, 16, 12, 20),
       child: Column(

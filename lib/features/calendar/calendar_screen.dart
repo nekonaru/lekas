@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../data/providers.dart';
 import '../../data/models.dart';
 import '../../core/components/undo_snackbar.dart';
+import '../../core/components/gradient_fab.dart';
 import '../../core/date_util.dart';
 import '../../domain/layout.dart';
 import '../../l10n/app_localizations.dart';
@@ -234,11 +235,17 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                 key: ValueKey('day-${date.toIso8601String()}'),
                                 margin: const EdgeInsets.all(4),
                                 decoration: BoxDecoration(
+                                  // Today is the one filled cell; the
+                                  // selection is an outline, so both states
+                                  // can show at once without fighting.
                                   color: isToday
-                                      ? scheme.primaryContainer.withValues(alpha: 0.7)
-                                      : null,
+                                      ? scheme.primary
+                                      : isSelected
+                                          ? scheme.primaryContainer
+                                              .withValues(alpha: 0.45)
+                                          : null,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: isSelected
+                                  border: isSelected && !isToday
                                       ? Border.all(
                                           color: scheme.primary,
                                           width: 1.6,
@@ -251,12 +258,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                     Text(
                                       '$day',
                                       style: TextStyle(
-                                        fontWeight: isToday
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: isSelected
-                                            ? scheme.primary
-                                            : null,
+                                        fontWeight: isToday || isSelected
+                                            ? FontWeight.w800
+                                            : FontWeight.w500,
+                                        color: isToday
+                                            ? scheme.onPrimary
+                                            : isSelected
+                                                ? scheme.primary
+                                                : scheme.onSurface,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -269,7 +278,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                             height: 6,
                                             margin: const EdgeInsets.only(right: 2),
                                             decoration: BoxDecoration(
-                                              color: scheme.primary,
+                                              color: isToday
+                                                  ? scheme.onPrimary
+                                                  : scheme.primary,
                                               shape: BoxShape.circle,
                                             ),
                                           ),
@@ -310,7 +321,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: GradientFab(
+        tooltip: l10n.todayTitle,
         onPressed: () => setState(() {
           final now = DateTime.now();
           _focusedMonth = DateTime(now.year, now.month);

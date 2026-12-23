@@ -9,7 +9,7 @@ Terakhir diperbarui: 24 Desember 2026
 
 ## Status
 
-- Versi: **v6.7.0+60**
+- Versi: **v6.8.0+61**
 - Skema database: **17** (33 tabel, indeks sekunder, indeks FTS5 untuk pencarian tugas)
 - `flutter analyze`: bersih
 - `flutter test`: **799 tes lulus**
