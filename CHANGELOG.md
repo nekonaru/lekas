@@ -2,6 +2,17 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.8.0
+
+The third design pass: the Categories, Semester and Calendar tabs, plus one shared gradient action button.
+
+### Improvements
+
+- **Category rows.** Each category shows its own gradient identity tile with the initial, and a bolder name.
+- **Semester hero.** The active semester band uses the aurora gradient with the hero radius and a floating shadow.
+- **Calendar.** Today is a filled cell, the selection an outline, and the jump-to-today action carries the brand gradient.
+- **One action button.** Every primary floating action in the app now comes from one gradient component, so Today, Categories, Calendar and Task Detail match.
+
 ## v6.7.0
 
 The polish pass: onboarding, task detail, the lock gate and the command palette join the v6 design language.

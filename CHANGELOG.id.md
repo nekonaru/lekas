@@ -2,6 +2,17 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.8.0
+
+Penyempurnaan tahap ketiga: tab Kategori, Semester, dan Kalender, plus satu tombol aksi gradien bersama.
+
+### Peningkatan
+
+- **Baris kategori.** Setiap kategori tampil dengan tile identitas bergradien berisi inisial, dan nama yang lebih tegas.
+- **Hero semester.** Pita semester aktif memakai gradien aurora dengan radius hero dan bayangan melayang.
+- **Kalender.** Hari ini adalah sel terisi, pilihan berupa garis luar, dan aksi lompat ke hari ini memakai gradien merek.
+- **Satu tombol aksi.** Semua aksi mengambang utama kini berasal dari satu komponen gradien, jadi Hari Ini, Kategori, Kalender, dan Detail Tugas seragam.
+
 ## v6.7.0
 
 Penyempurnaan: onboarding, detail tugas, gerbang kunci, dan command palette ikut masuk bahasa desain v6.
