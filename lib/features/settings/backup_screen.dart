@@ -69,7 +69,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   obscureText: true,
                   decoration: InputDecoration(
                     labelText: l10n.encryptedPasswordLabel,
-                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setDialogState(() {}),
                 ),
@@ -80,7 +79,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                     obscureText: true,
                     decoration: InputDecoration(
                       labelText: l10n.encryptedPasswordConfirm,
-                      border: const OutlineInputBorder(),
                     ),
                     onChanged: (_) => setDialogState(() {}),
                   ),

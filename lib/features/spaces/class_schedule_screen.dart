@@ -117,10 +117,10 @@ class _ClassScheduleScreenState extends ConsumerState<ClassScheduleScreen> {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final summary =
-        '${_weekdayName(l10n, slot.weekday)} · '
+        '${_weekdayName(l10n, slot.weekday)} Â· '
         '${DateUtil.formatTime(DateTime(2026, 1, 1, slot.startMin ~/ 60, slot.startMin % 60), locale)}-'
         '${DateUtil.formatTime(DateTime(2026, 1, 1, slot.endMin ~/ 60, slot.endMin % 60), locale)}'
-        '${slot.room == null || slot.room!.isEmpty ? '' : ' · ${slot.room}'}';
+        '${slot.room == null || slot.room!.isEmpty ? '' : ' Â· ${slot.room}'}';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -636,7 +636,6 @@ class _SlotFormDialogState extends State<_SlotFormDialog> {
               controller: _roomController,
               decoration: InputDecoration(
                 labelText: l10n.roomLabel,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 14),

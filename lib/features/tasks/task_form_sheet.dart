@@ -104,7 +104,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 labelText: l10n.taskTitle,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -113,7 +112,6 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 labelText: l10n.taskNotes,
-                border: const OutlineInputBorder(),
               ),
               maxLines: 2,
             ),

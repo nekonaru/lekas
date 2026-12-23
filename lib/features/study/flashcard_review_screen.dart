@@ -183,7 +183,7 @@ class _FlashcardReviewScreenState
               )
           else if (steps.length >= 2)
             Text(
-              '${steps.first} → ${steps.last}',
+              '${steps.first} â†’ ${steps.last}',
               style: style?.copyWith(color: AppColors.accentEmerald),
               textAlign: TextAlign.center,
             ),
@@ -199,7 +199,7 @@ class _FlashcardReviewScreenState
         children: [
           for (final pair in pairs)
             Chip(
-              label: Text(flipped ? '${pair.prompt} → ${pair.answer}' : pair.prompt),
+              label: Text(flipped ? '${pair.prompt} â†’ ${pair.answer}' : pair.prompt),
             ),
         ],
       );
@@ -393,7 +393,6 @@ class _FlashcardReviewScreenState
                   onSubmitted: (_) => _checkTyped(card),
                   decoration: InputDecoration(
                     hintText: l10n.typedAnswerHint,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 8),

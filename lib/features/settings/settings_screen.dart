@@ -391,7 +391,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Text(l10n.aboutBody),
               const SizedBox(height: 14),
               Text(
-                'v$appVersion · MIT License',
+                'v$appVersion Â· MIT License',
                 style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
                       color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
                     ),
@@ -540,7 +540,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               decoration: InputDecoration(
                 hintText: l10n.searchSettingsHint,
                 prefixIcon: const Icon(Icons.search),
-                border: const OutlineInputBorder(),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
@@ -922,7 +921,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Icons.verified_outlined,
               AppColors.accentEmerald,
               l10n.appVersionLabel,
-              subtitle: 'v$appVersion · ${l10n.tapToCheckUpdates}',
+              subtitle: 'v$appVersion Â· ${l10n.tapToCheckUpdates}',
               trailing: _checkingUpdate
                   ? const SizedBox(
                       width: 22,
@@ -942,22 +941,46 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   static const _chevron = Icon(Icons.chevron_right);
 
-  /// One section header: a small caps label with a tinted glyph to match
-  /// the drawer, so the settings reads as the same family of menus.
+  /// One section header: a tinted glyph in a small squircle, the label, and
+  /// a hairline that fades out, the same band Today uses.
   Widget _settingsSection(String label, IconData icon) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
       child: Row(
         children: [
-          Icon(icon, size: 15, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 8),
+          Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, size: 15, color: colors.primary),
+          ),
+          const SizedBox(width: 10),
           Text(
             label.toUpperCase(),
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.3,
-              color: Theme.of(context).colorScheme.primary,
+              color: colors.primary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Container(
+              height: 1,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    colors.outlineVariant.withValues(alpha: 0.6),
+                    colors.outlineVariant.withValues(alpha: 0),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
@@ -1026,7 +1049,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
       child: Material(
         color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.cardGeometry,
+          side: BorderSide(
+            color: colors.outlineVariant.withValues(alpha: 0.5),
+          ),
+        ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [

@@ -63,7 +63,6 @@ Future<void> showSpaceFormDialog(
                 controller: nameController,
                 decoration: InputDecoration(
                   labelText: l10n.spaceName,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               if (!isCategory) ...[
@@ -72,7 +71,6 @@ Future<void> showSpaceFormDialog(
                   controller: codeController,
                   decoration: InputDecoration(
                     labelText: l10n.spaceCode,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
               ],
@@ -184,7 +182,6 @@ Future<void> showSpaceFormDialog(
                         controller: targetController,
                         decoration: InputDecoration(
                           labelText: l10n.targetGradeFieldLabel,
-                          border: const OutlineInputBorder(),
                         ),
                       ),
                     ),
@@ -196,7 +193,6 @@ Future<void> showSpaceFormDialog(
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: l10n.finalGradeValue,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
               ],

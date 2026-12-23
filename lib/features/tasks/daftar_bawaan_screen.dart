@@ -49,7 +49,6 @@ class _DaftarBawaanScreenState extends ConsumerState<DaftarBawaanScreen> {
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
             labelText: l10n.bringItemLabel,
-            border: const OutlineInputBorder(),
           ),
         ),
         actions: [

@@ -25,7 +25,7 @@ class BrandHeader extends StatelessWidget {
             )
           : BorderRadius.zero,
       child: Container(
-        decoration: const BoxDecoration(gradient: AppGradients.aurora),
+        decoration: const BoxDecoration(gradient: AppGradients.brand),
         child: Stack(
           children: [
             Positioned(
@@ -83,10 +83,10 @@ class BrandHeader extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
+                        color: Colors.black.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.3),
+                          color: Colors.white.withValues(alpha: 0.20),
                         ),
                       ),
                       child: Text(

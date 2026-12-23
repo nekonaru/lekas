@@ -185,7 +185,6 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
                 autofocus: true,
                 decoration: InputDecoration(
                   labelText: l10n.habitName,
-                  border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setDialogState(() {}),
                 onSubmitted: (_) {
@@ -283,7 +282,6 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
                   autofocus: true,
                   decoration: InputDecoration(
                     labelText: l10n.habitName,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -315,7 +313,6 @@ class _KebiasaanScreenState extends ConsumerState<KebiasaanScreen> {
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: l10n.habitWeeklyTargetLabel,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
               ],
@@ -695,7 +692,7 @@ class _HabitCard extends StatelessWidget {
                     _scheduleLabel(l10n, habit),
                     if (habit.weeklyTarget != null)
                       l10n.habitWeeklyTarget(habit.weeklyTarget!),
-                  ].join(' · '),
+                  ].join(' Â· '),
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

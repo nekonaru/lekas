@@ -78,7 +78,6 @@ class _BukuNilaiScreenState extends ConsumerState<BukuNilaiScreen> {
               autofocus: true,
               decoration: InputDecoration(
                 labelText: l10n.kkmLabel,
-                border: const OutlineInputBorder(),
                 errorText: valid || controller.text.isEmpty
                     ? null
                     : l10n.kkmInvalid,
@@ -197,7 +196,6 @@ class _BukuNilaiScreenState extends ConsumerState<BukuNilaiScreen> {
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: l10n.projectionTargetLabel,
-                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setDialogState(() {}),
                 ),
@@ -295,7 +293,7 @@ class _BukuNilaiScreenState extends ConsumerState<BukuNilaiScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${l10n.gradeBookTitle} · ${widget.spaceName}'),
+        title: Text('${l10n.gradeBookTitle} Â· ${widget.spaceName}'),
         actions: [
           IconButton(
             tooltip: l10n.projectionTitle,
@@ -492,7 +490,7 @@ class _BukuNilaiScreenState extends ConsumerState<BukuNilaiScreen> {
                                         ? dateFormat.format(
                                             DateTime.fromMillisecondsSinceEpoch(
                                                 score.takenAt))
-                                        : '${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(score.takenAt))} · ${score.note}',
+                                        : '${dateFormat.format(DateTime.fromMillisecondsSinceEpoch(score.takenAt))} Â· ${score.note}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -618,7 +616,6 @@ class _ScoreEditorDialogState extends ConsumerState<_ScoreEditorDialog> {
               autofocus: true,
               decoration: InputDecoration(
                 labelText: l10n.scoreLabel,
-                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -628,7 +625,6 @@ class _ScoreEditorDialogState extends ConsumerState<_ScoreEditorDialog> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: l10n.scoreValue,
-                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -639,7 +635,6 @@ class _ScoreEditorDialogState extends ConsumerState<_ScoreEditorDialog> {
               child: InputDecorator(
                 decoration: InputDecoration(
                   labelText: l10n.takenAtLabel,
-                  border: const OutlineInputBorder(),
                   suffixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
                 ),
                 child: Text(dateFormat.format(_takenAt)),
@@ -650,7 +645,6 @@ class _ScoreEditorDialogState extends ConsumerState<_ScoreEditorDialog> {
               controller: _noteController,
               decoration: InputDecoration(
                 labelText: l10n.scoreNote,
-                border: const OutlineInputBorder(),
               ),
             ),
           ],

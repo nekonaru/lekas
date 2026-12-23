@@ -562,7 +562,7 @@ class _CourseRow extends StatelessWidget {
       title: Text(space.name),
       subtitle: Text(
         code != null && code.isNotEmpty
-            ? '$code · ${l10n.openTasksCount(openTasks)}'
+            ? '$code Â· ${l10n.openTasksCount(openTasks)}'
             : l10n.openTasksCount(openTasks),
       ),
       trailing: PopupMenuButton<String>(
@@ -625,7 +625,7 @@ class _OtherSemesterRow extends StatelessWidget {
       leading: const Icon(Icons.school_outlined),
       title: Text(semester.name),
       subtitle: Text(
-        '${level == 'school' ? l10n.subjectCount(stats.courses) : l10n.courseCount(stats.courses)} · '
+        '${level == 'school' ? l10n.subjectCount(stats.courses) : l10n.courseCount(stats.courses)} Â· '
         '${l10n.tasksDoneOf(stats.doneTasks, stats.totalTasks)}',
       ),
       trailing: Row(
@@ -731,7 +731,6 @@ Future<void> _createSemester(BuildContext context, WidgetRef ref) async {
         textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(
           labelText: l10n.semesterPeriodExample,
-          border: const OutlineInputBorder(),
         ),
       ),
       actions: [
@@ -800,7 +799,6 @@ Future<void> _promoteSemester(
                 controller: controller,
                 decoration: InputDecoration(
                   labelText: l10n.semesterPeriodExample,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               if (courses.isNotEmpty) ...[
@@ -896,7 +894,6 @@ Future<void> _renameSemester(
         textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(
           labelText: l10n.semesterPeriodExample,
-          border: const OutlineInputBorder(),
         ),
       ),
       actions: [

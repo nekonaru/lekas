@@ -56,7 +56,6 @@ class _StatistikBelajarScreenState
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: l10n.weeklyTaskGoalLabel,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -65,7 +64,6 @@ class _StatistikBelajarScreenState
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: l10n.weeklyFocusGoalLabel,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -746,7 +744,7 @@ class _DeltaRow extends StatelessWidget {
         ? (AppColors.accentEmerald, '+$delta')
         : delta < 0
             ? (AppColors.accentRed, '$delta')
-            : (colors.onSurfaceVariant, '±0');
+            : (colors.onSurfaceVariant, 'Â±0');
     return ListTile(
       dense: true,
       visualDensity: VisualDensity.compact,

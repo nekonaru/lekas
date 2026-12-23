@@ -156,7 +156,6 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                   controller: noteController,
                   decoration: InputDecoration(
                     labelText: l10n.attendanceNoteLabel,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
               ],
@@ -219,7 +218,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.deleteAttendanceRecord),
         content: Text(
-          '${l10n.deleteAttendanceRecordBody}\n${_statusLabel(l10n, record.status)} · $date',
+          '${l10n.deleteAttendanceRecordBody}\n${_statusLabel(l10n, record.status)} Â· $date',
         ),
         actions: [
           TextButton(
@@ -367,7 +366,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                     ),
                     if (record.note != null && record.note!.isNotEmpty)
                       record.note!,
-                  ].join(' · '),
+                  ].join(' Â· '),
                 ),
                 trailing: PopupMenuButton<String>(
                   icon: const Icon(Icons.more_vert),

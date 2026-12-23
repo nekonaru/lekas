@@ -177,7 +177,6 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: l10n.workMinutes,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -186,7 +185,6 @@ class _FocusTimerCardState extends ConsumerState<FocusTimerCard>
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: l10n.breakMinutes,
-                border: const OutlineInputBorder(),
               ),
             ),
           ],

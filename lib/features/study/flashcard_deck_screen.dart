@@ -620,7 +620,6 @@ Future<bool> showFlashcardEditor(
                   initialValue: kind,
                   decoration: InputDecoration(
                     labelText: l10n.cardTypeLabel,
-                    border: const OutlineInputBorder(),
                   ),
                   items: [
                     DropdownMenuItem(
@@ -661,7 +660,6 @@ Future<bool> showFlashcardEditor(
                   autofocus: true,
                   decoration: InputDecoration(
                     labelText: l10n.flashcardFront,
-                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setDialogState(() {}),
                 ),
@@ -699,7 +697,6 @@ Future<bool> showFlashcardEditor(
                     maxLines: 4,
                     decoration: InputDecoration(
                       labelText: l10n.optionsLabel,
-                      border: const OutlineInputBorder(),
                     ),
                     onChanged: (_) => setDialogState(() {}),
                   ),
@@ -711,7 +708,6 @@ Future<bool> showFlashcardEditor(
                   maxLines: 5,
                   decoration: InputDecoration(
                     labelText: l10n.flashcardBack,
-                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setDialogState(() {}),
                 ),
@@ -721,7 +717,6 @@ Future<bool> showFlashcardEditor(
                   decoration: InputDecoration(
                     labelText: l10n.cardTagsLabel,
                     hintText: l10n.cardTagsHint,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -859,7 +854,6 @@ Future<({String front, String back})?> _clozeDialog(
                 maxLines: 4,
                 decoration: InputDecoration(
                   labelText: l10n.clozeSentenceLabel,
-                  border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setDialogState(() {}),
               ),
@@ -868,7 +862,6 @@ Future<({String front, String back})?> _clozeDialog(
                 controller: hidden,
                 decoration: InputDecoration(
                   labelText: l10n.clozeHiddenWordLabel,
-                  border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setDialogState(() {}),
               ),

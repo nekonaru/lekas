@@ -204,7 +204,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
             labelText: l10n.dailyCapacityMinutes,
-            border: const OutlineInputBorder(),
           ),
         ),
         actions: [
@@ -302,12 +301,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                       if (dueToday > 0)
                         _heroPill(
                           Icons.today,
-                          '${sectionTitle(TodaySection.today, l10n)} · $dueToday',
+                          '${sectionTitle(TodaySection.today, l10n)} Â· $dueToday',
                         ),
                       if (overdue > 0)
                         _heroPill(
                           Icons.warning_amber_rounded,
-                          '${sectionTitle(TodaySection.overdue, l10n)} · $overdue',
+                          '${sectionTitle(TodaySection.overdue, l10n)} Â· $overdue',
                         ),
                     ],
                   ),
@@ -320,14 +319,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     );
   }
 
-  /// One translucent capsule of the hero band.
+  /// One translucent capsule of the hero band. The glass is dark, not
+  /// white: white text on a white wash over the gradient would drop below
+  /// the AA contrast threshold on the warm end.
   Widget _heroPill(IconData icon, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.16),
+        color: Colors.black.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -360,55 +361,74 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
       ],
     );
     if (state.planned == 0) return null;
+    final accent = state.over ? colors.error : colors.primary;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: _editCapacity,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.speed_outlined,
-                    size: 16,
-                    color: state.over ? colors.error : colors.primary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      state.over
-                          ? l10n.dailyCapacityOver(-state.remaining)
-                          : l10n.dailyCapacityRemaining(state.remaining),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: state.over ? colors.error : null,
+      child: Material(
+        color: colors.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.mediumGeometry,
+          side: BorderSide(
+            color: colors.outlineVariant.withValues(alpha: 0.5),
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _editCapacity,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.speed_rounded, size: 16, color: accent),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        state.over
+                            ? l10n.dailyCapacityOver(-state.remaining)
+                            : l10n.dailyCapacityRemaining(state.remaining),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: state.over ? colors.error : null,
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    '${state.planned}/${state.capacity}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: colors.onSurfaceVariant,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.10),
+                        borderRadius:
+                            BorderRadius.circular(AppRadius.pill),
+                      ),
+                      child: Text(
+                        '${state.planned}/${state.capacity}',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: accent,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: state.ratio,
-                  minHeight: 5,
-                  color: state.over ? colors.error : null,
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  child: LinearProgressIndicator(
+                    value: state.ratio,
+                    minHeight: 6,
+                    color: state.over ? colors.error : null,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

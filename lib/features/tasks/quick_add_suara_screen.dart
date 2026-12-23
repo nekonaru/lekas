@@ -136,7 +136,6 @@ class _QuickAddSuaraScreenState extends ConsumerState<QuickAddSuaraScreen> {
                   maxLines: 8,
                   decoration: InputDecoration(
                     hintText: l10n.quickAddHint,
-                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
