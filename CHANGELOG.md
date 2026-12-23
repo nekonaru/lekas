@@ -2,6 +2,18 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.7.0
+
+The polish pass: onboarding, task detail, the lock gate and the command palette join the v6 design language.
+
+### Improvements
+
+- **Onboarding.** The first run opens on an aurora brand card with the mark and name, choice buttons that answer with a spring, and a gradient start button.
+- **Task detail.** The header is a tinted identity panel with colour coded badges and fact rows, and the done button carries the brand gradient.
+- **One brand header.** The drawer and Settings now share a single header component, so the two surfaces stay identical.
+- **Command palette.** Results sit in tinted squircles beside a search field that matches the sheets around it.
+- **Lock gate.** The unlock screen is a gradient backdrop with a solid card, so every label keeps its contrast, and the cover before it matches the brand.
+
 ## v6.6.0
 
 The look and feel release: a fresh design language across the app, a new Today header and smoother motion.

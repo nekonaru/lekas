@@ -510,8 +510,8 @@ class _LockCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: AppColors.accentIndigo,
+    return const DecoratedBox(
+      decoration: BoxDecoration(gradient: AppGradients.aurora),
       child: Center(
         child: CircularProgressIndicator(color: Colors.white),
       ),

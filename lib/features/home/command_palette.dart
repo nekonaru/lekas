@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/design_tokens.dart';
 import '../../core/shell_intents.dart';
 import '../../l10n/app_localizations.dart';
 import '../calendar/week_planner_screen.dart';
@@ -135,14 +136,30 @@ class _CommandPaletteState extends State<_CommandPalette> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: TextField(
                 controller: _controller,
                 autofocus: true,
+                textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: l10n.commandPaletteHint,
-                  prefixIcon: const Icon(Icons.search),
-                  border: const OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.search, color: colors.primary),
+                  filled: true,
+                  fillColor: colors.surfaceContainerHigh.withValues(alpha: 0.6),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  border: OutlineInputBorder(
+                    borderRadius: AppRadius.mediumGeometry,
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.mediumGeometry,
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.mediumGeometry,
+                    borderSide: BorderSide(color: colors.primary, width: 1.6),
+                  ),
                 ),
                 onChanged: (value) => setState(() => _query = value),
               ),
@@ -156,12 +173,35 @@ class _CommandPaletteState extends State<_CommandPalette> {
                       ),
                     )
                   : ListView.builder(
+                      padding: const EdgeInsets.only(bottom: 12),
                       itemCount: shown.length,
                       itemBuilder: (context, index) {
                         final entry = shown[index];
                         return ListTile(
-                          leading: Icon(entry.icon, color: colors.primary),
-                          title: Text(entry.label),
+                          leading: Container(
+                            width: 38,
+                            height: 38,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: colors.primary.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              entry.icon,
+                              size: 20,
+                              color: colors.primary,
+                            ),
+                          ),
+                          title: Text(
+                            entry.label,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          trailing: Icon(
+                            Icons.north_east_rounded,
+                            size: 16,
+                            color: colors.onSurfaceVariant
+                                .withValues(alpha: 0.5),
+                          ),
                           onTap: () {
                             // The root navigator outlives the sheet.
                             final navigator =

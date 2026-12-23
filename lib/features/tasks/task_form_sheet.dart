@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/date_util.dart';
+import '../../core/design_tokens.dart';
+import '../../core/theme.dart';
 import '../../data/providers.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -66,10 +68,35 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.task == null ? l10n.addTask : l10n.editTask,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    )),
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.brandGradient,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    widget.task == null
+                        ? Icons.add_task_rounded
+                        : Icons.edit_note_rounded,
+                    color: Colors.white,
+                    size: 21,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    widget.task == null ? l10n.addTask : l10n.editTask,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
+                        ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: _titleController,
@@ -280,9 +307,30 @@ class _TaskFormSheetState extends ConsumerState<TaskFormSheet> {
                   child: Text(l10n.cancel),
                 ),
                 const Spacer(),
-                FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: Text(l10n.save),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.brandGradient,
+                    borderRadius: AppRadius.mediumGeometry,
+                    boxShadow: AppShadows.floating(
+                      Theme.of(context).brightness,
+                    ),
+                  ),
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      disabledBackgroundColor: Colors.transparent,
+                      foregroundColor: Colors.white,
+                      disabledForegroundColor:
+                          Colors.white.withValues(alpha: 0.7),
+                      shadowColor: Colors.transparent,
+                      minimumSize: const Size(124, 46),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.mediumGeometry,
+                      ),
+                    ),
+                    onPressed: _saving ? null : _save,
+                    child: Text(l10n.save),
+                  ),
                 ),
               ],
             ),
