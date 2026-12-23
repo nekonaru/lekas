@@ -1,6 +1,12 @@
 {
   "@@locale": "id",
   "todayTitle": "Hari Ini",
+  "greetingMorning": "Selamat pagi",
+  "greetingAfternoon": "Selamat siang",
+  "greetingEvening": "Selamat sore",
+  "greetingNight": "Selamat malam",
+  "todayDoneOf": "{done} dari {total} selesai",
+  "@todayDoneOf": { "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } } },
   "tasksCount": "{count} tugas",
   "@tasksCount": { "placeholders": { "count": { "type": "int" } } },
   "inboxTitle": "Inbox",

@@ -3,16 +3,16 @@
 Status pembangunan terkini. Sejarah rilis lengkap ada di `CHANGELOG.md` dan
 `CHANGELOG.id.md`; arsitektur di `ARCHITECTURE.md`.
 
-Terakhir diperbarui: 12 Desember 2026
+Terakhir diperbarui: 24 Desember 2026
 
 ---
 
 ## Status
 
-- Versi: **v6.5.1+58**
+- Versi: **v6.6.0+59**
 - Skema database: **17** (33 tabel, indeks sekunder, indeks FTS5 untuk pencarian tugas)
 - `flutter analyze`: bersih
-- `flutter test`: **795 tes lulus**
+- `flutter test`: **799 tes lulus**
 - CI: Build APK (analyze, test, lalu build) pada setiap push ke main dan pull request, Release pada tag `v*`
 
 ---

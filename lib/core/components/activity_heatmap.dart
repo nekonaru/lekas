@@ -45,8 +45,8 @@ class ActivityHeatmap extends StatelessWidget {
 
     Color cellColor(int count) {
       if (count <= 0) return colors.surfaceContainerHighest;
-      if (count == 1) return colors.primaryContainer;
-      if (count <= 3) return colors.primary.withValues(alpha: 0.55);
+      if (count == 1) return colors.primary.withValues(alpha: 0.30);
+      if (count <= 3) return colors.primary.withValues(alpha: 0.60);
       return colors.primary;
     }
 

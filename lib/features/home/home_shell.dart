@@ -38,6 +38,7 @@ import '../spaces/spaces_screen.dart';
 import '../today/today_screen.dart';
 import '../../core/shell_intents.dart';
 import '../../core/theme.dart';
+import '../../core/design_tokens.dart';
 import '../../domain/layout.dart';
 import '../../core/constants.dart';
 import '../../core/components/lekas_logo.dart';
@@ -273,13 +274,45 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
       key: _scaffoldKey,
       appBar: AppBar(
         actions: const [CommandPaletteButton()],
+        toolbarHeight: 68,
         title: AnimatedSwitcher(
           duration: motionDuration(context, AppMotion.fast),
           switchInCurve: AppMotion.ease,
           switchOutCurve: AppMotion.ease,
-          transitionBuilder: (child, animation) =>
-              FadeTransition(opacity: animation, child: child),
-          child: Text(labels[_i], key: ValueKey(labels[_i])),
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.3),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: Row(
+            key: ValueKey(labels[_i]),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // The tab name gets a small gradient marker: the one bit of
+              // brand colour in an otherwise quiet header.
+              Container(
+                width: 6,
+                height: 26,
+                decoration: BoxDecoration(
+                  gradient: AppTheme.brandGradient,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  labels[_i],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       // A flat, low elevation drawer: the brand band up top, the sections
@@ -455,16 +488,18 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
           : _tabContent(),
       bottomNavigationBar: wide
           ? null
-          : NavigationBar(
-              selectedIndex: _i,
-              onDestinationSelected: _selectTab,
-              destinations: labels.asMap().entries.map((e) {
-                return NavigationDestination(
-                  icon: Icon(_icons(e.key)),
-                  selectedIcon: Icon(_selectedIcons(e.key)),
-                  label: e.value,
-                );
-              }).toList(),
+          : _BottomNavSurface(
+              child: NavigationBar(
+                selectedIndex: _i,
+                onDestinationSelected: _selectTab,
+                destinations: labels.asMap().entries.map((e) {
+                  return NavigationDestination(
+                    icon: Icon(_icons(e.key)),
+                    selectedIcon: Icon(_selectedIcons(e.key)),
+                    label: e.value,
+                  );
+                }).toList(),
+              ),
             ),
       ),
     );
@@ -488,10 +523,15 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
       transitionBuilder: (child, animation) {
         final curved =
             CurvedAnimation(parent: animation, curve: AppMotion.ease);
+        // A fade with a short upward settle reads closer to a native tab
+        // switch than a zoom, and never makes text look like it breathes.
         return FadeTransition(
           opacity: curved,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.015),
+              end: Offset.zero,
+            ).animate(curved),
             child: child,
           ),
         );
@@ -500,65 +540,108 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
     );
   }
 
-  /// The brand band: the indigo to violet gradient behind the logo,
-  /// so the drawer opens with the same mark as the launcher, plus the
-  /// tagline and the running version.
+  /// The brand band: the aurora gradient behind the logo, so the drawer
+  /// opens with the same mark as the launcher, plus the tagline and the
+  /// running version. Rounded at the bottom so it reads as a card laid on
+  /// the drawer, not a strip cut off by it.
   Widget _drawerHeader(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Container(
-      decoration: BoxDecoration(gradient: AppTheme.brandGradient),
-      child: SafeArea(
-        top: true,
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-          child: Row(
-            children: [
-              const LekasLogo(size: 48),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(
+        bottom: Radius.circular(AppRadius.hero),
+      ),
+      child: Container(
+        decoration: const BoxDecoration(gradient: AppGradients.aurora),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -30,
+              top: -40,
+              child: _glowCircle(120, 0.14),
+            ),
+            Positioned(
+              left: -24,
+              bottom: -52,
+              child: _glowCircle(104, 0.10),
+            ),
+            SafeArea(
+              top: true,
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
+                child: Row(
                   children: [
-                    Text(
-                      'Lekas',
-                      style: text.titleLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: const LekasLogo(size: 46),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Lekas',
+                            style: text.headlineSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            AppLocalizations.of(context)!.splashTagline,
+                            style: text.bodySmall?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      AppLocalizations.of(context)!.splashTagline,
-                      style: text.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        fontWeight: FontWeight.w600,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        borderRadius:
+                            BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Text(
+                        'v$appVersion',
+                        style: text.labelSmall?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Text(
-                  'v$appVersion',
-                  style: text.labelSmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  /// A translucent disc that gives the header its depth without an image.
+  Widget _glowCircle(double size, double opacity) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: opacity),
       ),
     );
   }
@@ -578,12 +661,22 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: colors.primary.withValues(alpha: 0.10),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              colors.primary.withValues(alpha: 0.16),
+              colors.secondary.withValues(alpha: 0.09),
+            ],
+          ),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(icon, size: 20, color: colors.primary),
       ),
-      title: Text(label),
+      title: Text(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+      ),
       trailing: badge == null
           ? null
           : Container(
@@ -776,6 +869,36 @@ class _TrashTile extends ConsumerWidget {
           onTap: onTap,
         );
       },
+    );
+  }
+}
+
+/// The docked navigation surface of v6: rounded top corners and a hairline
+/// edge around the theme's navigation bar, so the bar reads as a sheet
+/// resting on the content instead of a plain strip. The bar itself stays a
+/// real [NavigationBar], keeping its semantics and its safe area handling.
+class _BottomNavSurface extends StatelessWidget {
+  const _BottomNavSurface({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    const rounded = BorderRadius.vertical(
+      top: Radius.circular(AppRadius.large),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: rounded,
+        border: Border(
+          top: BorderSide(
+            color: colors.outlineVariant.withValues(alpha: 0.5),
+          ),
+        ),
+      ),
+      child: ClipRRect(borderRadius: rounded, child: child),
     );
   }
 }

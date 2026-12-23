@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/components/lekas_logo.dart';
+import '../../core/design_tokens.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
 
 /// The cold start opener: a brief brand reveal (logo scales in, the word
 /// and tagline fade up, then the whole cover cross fades into the app).
@@ -76,32 +78,27 @@ class _IntroSplashState extends State<IntroSplash>
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) => Opacity(
         opacity: 1 - _exit.value,
         // The whole cover fades as one, revealing the app underneath.
         child: Container(
-          decoration: BoxDecoration(
-            gradient: AppTheme.brandGradient,
-          ),
+          decoration: const BoxDecoration(gradient: AppGradients.aurora),
           child: Stack(
             children: [
-              // A soft halo behind the mark, for depth.
-              Center(
-                child: Container(
-                  width: 260,
-                  height: 260,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        Colors.white.withValues(alpha: 0.22),
-                        Colors.white.withValues(alpha: 0.0),
-                      ],
-                    ),
-                  ),
-                ),
+              // Two soft halos behind the mark: warm low, cool high, so the
+              // flat gradient gains depth without an image.
+              Positioned(
+                top: -80,
+                left: -60,
+                child: _halo(300, 0.16),
+              ),
+              Positioned(
+                bottom: -100,
+                right: -70,
+                child: _halo(320, 0.12),
               ),
               Center(
                 child: Column(
@@ -111,10 +108,22 @@ class _IntroSplashState extends State<IntroSplash>
                       scale: 0.62 + 0.38 * _logo.value,
                       child: Opacity(
                         opacity: _logo.value,
-                        child: const LekasLogo(size: 108),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.white.withValues(alpha: 0.28),
+                                blurRadius: 44,
+                                spreadRadius: 2,
+                              ),
+                            ],
+                          ),
+                          child: const LekasLogo(size: 108),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 24),
                     Transform.translate(
                       offset: Offset(0, 14 * (1 - _word.value)),
                       child: Opacity(
@@ -123,8 +132,8 @@ class _IntroSplashState extends State<IntroSplash>
                           'Lekas',
                           style: text.displaySmall?.copyWith(
                             color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -1.2,
                           ),
                         ),
                       ),
@@ -133,7 +142,7 @@ class _IntroSplashState extends State<IntroSplash>
                     Opacity(
                       opacity: _tagline.value,
                       child: Text(
-                        'Tugas, beres.',
+                        l10n?.splashTagline ?? '',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.85),
                           fontSize: 15,
@@ -145,8 +154,43 @@ class _IntroSplashState extends State<IntroSplash>
                   ],
                 ),
               ),
+              // A hairline that fills with the reveal, so the short wait
+              // has a visible shape instead of an unexplained pause.
+              Positioned(
+                left: 56,
+                right: 56,
+                bottom: 64,
+                child: Opacity(
+                  opacity: _exit.value > 0 ? 1 - _exit.value : 1,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: _controller.value,
+                      minHeight: 3,
+                      backgroundColor: Colors.white.withValues(alpha: 0.18),
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _halo(double size, double opacity) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [
+            Colors.white.withValues(alpha: opacity),
+            Colors.white.withValues(alpha: 0),
+          ],
         ),
       ),
     );

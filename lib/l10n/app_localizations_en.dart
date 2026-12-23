@@ -13,6 +13,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayTitle => 'Today';
 
   @override
+  String get greetingMorning => 'Good morning';
+
+  @override
+  String get greetingAfternoon => 'Good afternoon';
+
+  @override
+  String get greetingEvening => 'Good evening';
+
+  @override
+  String get greetingNight => 'Good night';
+
+  @override
+  String todayDoneOf(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
   String tasksCount(int count) {
     return '$count tasks';
   }

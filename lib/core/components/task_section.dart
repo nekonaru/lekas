@@ -81,31 +81,29 @@ class TaskSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
+    final tint = _sectionTint(section, colors);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Row(
         children: [
-          // The glyph sits in its own tinted disc, so a section reads the
-          // same as a row at a glance.
+          // The glyph sits in its own tinted squircle, so a section reads
+          // the same as a row at a glance.
           Container(
-            width: 32,
-            height: 32,
+            width: 30,
+            height: 30,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              shape: BoxShape.circle,
+              color: tint.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(
-              sectionIcon(section),
-              size: 18,
-              color: colors.onPrimaryContainer,
-            ),
+            child: Icon(sectionIcon(section), size: 17, color: tint),
           ),
           const SizedBox(width: 10),
           Text(
             sectionTitle(section, l10n),
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.1,
                 ),
           ),
           if (count != null) ...[
@@ -113,22 +111,64 @@ class TaskSectionHeader extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
               decoration: BoxDecoration(
-                color: colors.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(999),
+                color: tint.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
               child: Text(
                 '$count',
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: colors.onSurfaceVariant,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  color: tint,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
           ],
+          const SizedBox(width: 12),
+          // A hairline closes the row so the group reads as a band, not a
+          // floating title.
+          Expanded(
+            child: Container(
+              height: 1,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    colors.outlineVariant.withValues(alpha: 0.6),
+                    colors.outlineVariant.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  /// One hue per group, so the list has colour landmarks without every row
+  /// shouting: overdue is the error red, focus the warm amber, and so on.
+  Color _sectionTint(TodaySection section, ColorScheme colors) {
+    switch (section) {
+      case TodaySection.pinned:
+        return AppColors.accentPink;
+      case TodaySection.focus:
+        return AppColors.accentAmber;
+      case TodaySection.overdue:
+        return colors.error;
+      case TodaySection.doing:
+        return AppColors.accentEmerald;
+      case TodaySection.today:
+        return colors.primary;
+      case TodaySection.thisWeek:
+        return AppColors.accentBlue;
+      case TodaySection.upcoming:
+        return AppColors.accentCyan;
+      case TodaySection.waiting:
+        return AppColors.accentSlate;
+      case TodaySection.someday:
+        return colors.onSurfaceVariant;
+    }
   }
 }
 
@@ -190,6 +230,7 @@ class TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final score = this.score ??
         urgencyScore(
           now: now,
@@ -200,69 +241,121 @@ class TaskCard extends StatelessWidget {
           weightPercent: task.weightPercent,
           estimateMinutes: task.estimateMinutes,
         );
-    final card = Card(
-      // Selected rows get a primary edge so multi select reads at a glance;
-      // unselected rows keep the flat outline from the card theme.
-      shape: selected
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: colors.primary, width: 1.5),
-            )
-          : null,
-      child: ListTile(
-        // The selection check crossfades in over the priority dot instead of
-        // popping, so entering multi select reads as one motion.
-        leading: AnimatedSwitcher(
-          duration: motionDuration(context, AppMotion.fast),
-          switchInCurve: Curves.easeOutBack,
-          transitionBuilder: (child, animation) => ScaleTransition(
-            scale: animation,
-            child: FadeTransition(opacity: animation, child: child),
-          ),
-          child: selected
-              ? Icon(
-                  Icons.check_circle,
-                  key: const ValueKey('selected'),
-                  color: colors.primary,
-                )
-              : KeyedSubtree(
-                  key: ValueKey('priority-${task.priority}'),
-                  child: _priorityIcon(task.priority),
-                ),
-        ),
-        selected: selected,
-        title: enableHero
-            ? Hero(
-                tag: 'task-title:${task.id}',
-                child: Text(task.title),
-              )
-            : Text(task.title),
-        subtitle: Text(_subtitleText(l10n)),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // The urgency score as a quiet pill: it groups the number away
-            // from the chevron without adding a new widget per row.
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(999),
+    final accent = _scoreColor(colors, score);
+    final overdue = task.deadline != null &&
+        DateTime.fromMillisecondsSinceEpoch(task.deadline!).isBefore(now);
+    final titleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          fontSize: 14.5,
+          letterSpacing: -0.1,
+        );
+    final title = Text(
+      task.title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: titleStyle,
+    );
+
+    final card = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppComponent.cardMarginHorizontal,
+        vertical: 3,
+      ),
+      child: PressScale(
+        child: Semantics(
+          selected: selected,
+          child: Material(
+            // Selected rows lift onto the primary tint; unselected rows keep
+            // the calm low surface so a long list stays quiet.
+            color: selected
+                ? colors.primaryContainer.withValues(alpha: 0.45)
+                : colors.surfaceContainerLow,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppRadius.cardGeometry,
+              side: BorderSide(
+                color: selected
+                    ? colors.primary
+                    : colors.outlineVariant
+                        .withValues(alpha: dark ? 0.45 : 0.7),
+                width: selected ? 1.5 : 1,
               ),
-              child: Text(
-                score.toStringAsFixed(0),
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: colors.onSurfaceVariant,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTaskTap != null ? () => onTaskTap!(task) : null,
+              onLongPress: onTaskLongPress != null
+                  ? () => onTaskLongPress!(task)
+                  : null,
+              child: Padding(
+                padding: AppComponent.taskCardPadding,
+                child: Row(
+                  children: [
+                    // The selection check crossfades in over the priority
+                    // mark instead of popping, so entering multi select
+                    // reads as one motion.
+                    AnimatedSwitcher(
+                      duration: motionDuration(context, AppMotion.fast),
+                      switchInCurve: Curves.easeOutBack,
+                      transitionBuilder: (child, animation) => ScaleTransition(
+                        scale: animation,
+                        child: FadeTransition(opacity: animation, child: child),
+                      ),
+                      child: selected
+                          ? Icon(
+                              Icons.check_circle,
+                              key: const ValueKey('selected'),
+                              color: colors.primary,
+                              size: 26,
+                            )
+                          : KeyedSubtree(
+                              key: ValueKey('priority-${task.priority}'),
+                              child: _priorityIcon(task.priority),
+                            ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          enableHero
+                              ? Hero(
+                                  tag: 'task-title:${task.id}',
+                                  child: title,
+                                )
+                              : title,
+                          const SizedBox(height: 3),
+                          Text(
+                            _subtitleText(l10n),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.3,
+                              fontWeight: overdue
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: overdue
+                                  ? colors.error
+                                  : colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _scoreBadge(score, accent),
+                    const SizedBox(width: 2),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: colors.onSurfaceVariant.withValues(alpha: 0.55),
+                    ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            const Icon(Icons.chevron_right),
-          ],
+          ),
         ),
-        onTap: onTaskTap != null ? () => onTaskTap!(task) : null,
       ),
     );
 
@@ -287,17 +380,39 @@ class TaskCard extends StatelessWidget {
           // The card snaps back and the list reloads with the new state.
           return false;
         },
-        child: onTaskLongPress == null
-            ? card
-            : GestureDetector(
-                onLongPress: () => onTaskLongPress!(task),
-                child: card,
-              ),
+        child: card,
       );
     }
     // Swipes that end without a dismiss animate the card back from an
     // offset; a RepaintBoundary keeps that motion off the rest of the list.
     return RepaintBoundary(child: row);
+  }
+
+  /// The urgency number as a tinted capsule: the list's one glanceable
+  /// signal, so it gets the colour ramp (calm indigo, warm amber, alarm red).
+  Widget _scoreBadge(double score, Color accent) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Text(
+        score.toStringAsFixed(0),
+        style: TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w800,
+          color: accent,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+
+  Color _scoreColor(ColorScheme colors, double score) {
+    if (score >= 70) return colors.error;
+    if (score >= 40) return AppColors.accentOrange;
+    return colors.primary;
   }
 
   /// The short reason why this card sits here, followed by the deadline
@@ -350,48 +465,61 @@ class TaskCard extends StatelessWidget {
     return parts.join(' · ');
   }
 
-  /// Colored strip revealed while a card is dragged (design section 5.5).
+  /// Coloured strip revealed while a card is dragged (design section 5.5).
   Widget _swipeBackground(BuildContext context, {required bool right}) {
     final colors = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 22),
       decoration: BoxDecoration(
-        color: right ? colors.primary : colors.tertiary,
-        borderRadius: BorderRadius.circular(14),
+        gradient: LinearGradient(
+          begin: right ? Alignment.centerLeft : Alignment.centerRight,
+          end: right ? Alignment.centerRight : Alignment.centerLeft,
+          colors: right
+              ? [colors.primary, AppColors.brandViolet]
+              : [colors.tertiary, AppColors.brandCoral],
+        ),
+        borderRadius: AppRadius.cardGeometry,
       ),
       alignment: right ? Alignment.centerLeft : Alignment.centerRight,
       child: Icon(
-        right ? Icons.check : Icons.snooze,
+        right ? Icons.check_rounded : Icons.snooze_rounded,
         color: right ? colors.onPrimary : colors.onTertiary,
       ),
     );
   }
 
   Widget _priorityIcon(int priority) {
-    // A small ringed dot: the ring keeps the color readable on the tinted
-    // card surface in both brightnesses. Still the same Icon glyph the
-    // list was built around, just framed.
+    // A small ringed dot on a tinted squircle: the hue stays readable on
+    // both card surfaces, and the shape matches the selection check it
+    // crossfades with.
     final Color dot;
     switch (priority) {
       case 0:
-        dot = const Color(0xFF16A34A);
+        dot = AppColors.accentEmerald;
       case 1:
         dot = AppColors.accentOrange;
       case 2:
-        dot = const Color(0xFFDC2626);
+        dot = AppColors.accentRed;
       default:
         dot = AppColors.accentSlate;
     }
     return Container(
-      width: 22,
-      height: 22,
+      width: 34,
+      height: 34,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: dot.withValues(alpha: 0.4), width: 1.5),
+        color: dot.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(11),
       ),
-      child: Icon(Icons.circle, size: 10, color: dot),
+      child: Container(
+        width: 11,
+        height: 11,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: dot, width: 2.4),
+        ),
+      ),
     );
   }
 }
