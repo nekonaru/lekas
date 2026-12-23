@@ -128,12 +128,6 @@ abstract class AppLocalizations {
   /// **'Selamat malam'**
   String get greetingNight;
 
-  /// No description provided for @todayDoneOf.
-  ///
-  /// In id, this message translates to:
-  /// **'{done} dari {total} selesai'**
-  String todayDoneOf(int done, int total);
-
   /// No description provided for @tasksCount.
   ///
   /// In id, this message translates to:

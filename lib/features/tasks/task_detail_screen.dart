@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/components/undo_snackbar.dart';
 import '../../core/date_util.dart';
+import '../../core/design_tokens.dart';
+import '../../core/theme.dart';
 import '../../data/providers.dart';
 import '../../data/models.dart';
 import '../../domain/focus.dart';
@@ -80,61 +82,93 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
               // content has to be able to scroll.
               body: ListView(
                 children: [
-                  Card(
-                    margin: const EdgeInsets.all(16),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
+                  // The identity panel: a tinted header that gathers the
+                  // title, the state badges and the two facts a student
+                  // checks first (deadline, estimate) before the tools.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Theme.of(context)
+                                .colorScheme
+                                .primaryContainer
+                                .withValues(alpha: 0.55),
+                            Theme.of(context)
+                                .colorScheme
+                                .secondaryContainer
+                                .withValues(alpha: 0.35),
+                          ],
+                        ),
+                        borderRadius: AppRadius.cardGeometry,
+                        border: Border.all(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .outlineVariant
+                              .withValues(alpha: 0.5),
+                        ),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Hero(
                             tag: 'task-title:${task.id}',
-                            child: Text(
-                              task.title,
-                              style:
-                                  Theme.of(context).textTheme.headlineSmall,
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: Text(
+                                task.title,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineSmall,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          if (task.notes != null && task.notes!.isNotEmpty)
-                            Text(task.notes!),
+                          if (task.notes != null && task.notes!.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              task.notes!,
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 12),
                           Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
+                            spacing: 6,
+                            runSpacing: 6,
                             children: [
                               _badge(task.type ?? '-'),
                               _badge(
                                 l10n.priorityBadgeLabel(_priorityLabel(task.priority)),
+                                tint: _priorityTint(task.priority),
                               ),
-                              _badge(_statusLabel(task.status)),
+                              _badge(_statusLabel(task.status), tint: _statusTint(task.status)),
                             ],
                           ),
                           if (task.deadline != null) ...[
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                const Icon(Icons.access_time, size: 16),
-                                const SizedBox(width: 8),
-                                Text(
-                                  l10n.deadlineAtLabel(
-                                    DateUtil.formatDateTime(
-                                      DateTime.fromMillisecondsSinceEpoch(task.deadline!),
-                                      locale,
-                                    ),
-                                  ),
+                            const SizedBox(height: 12),
+                            _factRow(
+                              Icons.access_time_rounded,
+                              l10n.deadlineAtLabel(
+                                DateUtil.formatDateTime(
+                                  DateTime.fromMillisecondsSinceEpoch(task.deadline!),
+                                  locale,
                                 ),
-                              ],
+                              ),
                             ),
                           ],
                           if (task.estimateMinutes != null) ...[
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                const Icon(Icons.timer, size: 16),
-                                const SizedBox(width: 8),
-                                Text(l10n.estimateMinutesLabel(task.estimateMinutes!)),
-                              ],
+                            const SizedBox(height: 6),
+                            _factRow(
+                              Icons.timer_outlined,
+                              l10n.estimateMinutesLabel(task.estimateMinutes!),
                             ),
                           ],
                           FutureBuilder<List<Tag>>(
@@ -143,7 +177,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                               final tags = tagSnapshot.data ?? const <Tag>[];
                               if (tags.isEmpty) return const SizedBox.shrink();
                               return Padding(
-                                padding: const EdgeInsets.only(top: 12),
+                                padding: const EdgeInsets.only(top: 10),
                                 child: Wrap(
                                   spacing: 8,
                                   runSpacing: 4,
@@ -356,22 +390,35 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   ),
                 ],
               ),
-              floatingActionButton: FloatingActionButton(
-                onPressed: () async {
-                  // markDone always writes status "done", so the restore
-                  // icon has to ask for the reopen explicitly. The write is
-                  // awaited before leaving, so a failure never looks saved.
-                  if (task.status == 'done') {
-                    await repo.reopenTask(widget.taskId);
-                  } else {
-                    await repo.markDone(widget.taskId,
-                        completedAt: DateTime.now().millisecondsSinceEpoch);
-                  }
-                  if (context.mounted) Navigator.pop(context);
-                },
-                tooltip: task.status == 'done' ? l10n.reopenTooltip : l10n.markDoneTooltip,
-                child: Icon(
-                  task.status == 'done' ? Icons.restore : Icons.check,
+              floatingActionButton: Container(
+                decoration: BoxDecoration(
+                  gradient: AppTheme.brandGradient,
+                  borderRadius: AppRadius.mediumGeometry,
+                  boxShadow: AppShadows.floating(Theme.of(context).brightness),
+                ),
+                child: FloatingActionButton(
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  highlightElevation: 0,
+                  onPressed: () async {
+                    // markDone always writes status "done", so the restore
+                    // icon has to ask for the reopen explicitly. The write is
+                    // awaited before leaving, so a failure never looks saved.
+                    if (task.status == 'done') {
+                      await repo.reopenTask(widget.taskId);
+                    } else {
+                      await repo.markDone(widget.taskId,
+                          completedAt: DateTime.now().millisecondsSinceEpoch);
+                    }
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                  tooltip: task.status == 'done'
+                      ? l10n.reopenTooltip
+                      : l10n.markDoneTooltip,
+                  child: Icon(
+                    task.status == 'done' ? Icons.restore : Icons.check,
+                  ),
                 ),
               ),
             );
@@ -381,15 +428,72 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     );
   }
 
-  Widget _badge(String text) {
+  Widget _badge(String text, {Color? tint}) {
+    final colors = Theme.of(context).colorScheme;
+    final accent = tint ?? colors.onSurfaceVariant;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        color: tint == null
+            ? colors.surfaceContainerHighest
+            : tint.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      child: Text(text, style: const TextStyle(fontSize: 12)),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: tint == null ? colors.onSurfaceVariant : accent,
+        ),
+      ),
     );
+  }
+
+  /// One icon and label line of the header panel.
+  Widget _factRow(IconData icon, String label) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: colors.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: colors.onSurface,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Color _priorityTint(int priority) {
+    switch (priority) {
+      case 0:
+        return const Color(0xFF10B981);
+      case 2:
+        return const Color(0xFFEF4444);
+      default:
+        return const Color(0xFFF59E0B);
+    }
+  }
+
+  Color _statusTint(String status) {
+    final colors = Theme.of(context).colorScheme;
+    switch (status) {
+      case 'done':
+        return const Color(0xFF10B981);
+      case 'doing':
+        return colors.primary;
+      case 'revision':
+        return const Color(0xFFF59E0B);
+      default:
+        return colors.onSurfaceVariant;
+    }
   }
 
   String _priorityLabel(int priority) {

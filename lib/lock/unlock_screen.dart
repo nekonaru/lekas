@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/biometric_channel.dart';
 import '../core/components/lekas_logo.dart';
-import '../core/theme.dart';
+import '../core/design_tokens.dart';
 import '../data/providers.dart';
 import '../l10n/app_localizations.dart';
 
@@ -79,74 +79,104 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 32),
-              Container(
-                decoration: BoxDecoration(
-                  gradient: AppTheme.brandGradient,
-                  borderRadius: BorderRadius.circular(24),
+      body: DecoratedBox(
+        decoration: const BoxDecoration(gradient: AppGradients.aurora),
+        child: SafeArea(
+          child: Center(
+            // Scrolls instead of overflowing: the gate must stay usable in
+            // landscape, split screen and at large font scales.
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: const LekasLogo(size: 72),
+                      ),
+                    ),
+                    const SizedBox(height: 30),
+                    // Everything that carries meaning lives on a solid card,
+                    // so no text ever sits directly on the gradient.
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: AppRadius.heroGeometry,
+                        boxShadow: AppShadows.floating(
+                          Theme.of(context).brightness,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.unlockTitle,
+                            style: text.headlineSmall,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            l10n.appLockMethod,
+                            style: text.bodyMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 20),
+                          TextField(
+                            controller: _controller,
+                            autofocus: true,
+                            obscureText: true,
+                            keyboardType: TextInputType.number,
+                            maxLength: 6,
+                            textAlign: TextAlign.center,
+                            decoration: InputDecoration(
+                              labelText: l10n.pinLabel,
+                              prefixIcon: Icon(
+                                Icons.lock_outline_rounded,
+                                color: _wrong ? colors.error : null,
+                              ),
+                              errorText: _wrong ? l10n.wrongPin : null,
+                              counter: const SizedBox.shrink(),
+                            ),
+                            onSubmitted: (_) => _tryPin(),
+                            onChanged: (_) {
+                              if (_wrong) setState(() => _wrong = false);
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: _busy ? null : _tryPin,
+                            child: Text(l10n.unlockLabel),
+                          ),
+                          if (_deviceUnlock) ...[
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: _busy ? null : _tryDeviceUnlock,
+                              icon: const Icon(Icons.fingerprint),
+                              label: Text(l10n.biometricUnlock),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 28),
-                child: const Center(child: LekasLogo(size: 72)),
               ),
-              const SizedBox(height: 24),
-              Text(
-                l10n.unlockTitle,
-                style: Theme.of(context).textTheme.headlineMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.appLockMethod,
-                style: Theme.of(context).textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              TextField(
-                controller: _controller,
-                autofocus: true,
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                textAlign: TextAlign.center,
-                decoration: InputDecoration(
-                  labelText: l10n.pinLabel,
-                  border: const OutlineInputBorder(),
-                  prefixIcon: Icon(
-                    Icons.lock,
-                    color: _wrong
-                        ? Theme.of(context).colorScheme.error
-                        : null,
-                  ),
-                  errorText: _wrong ? l10n.wrongPin : null,
-                  counter: const SizedBox.shrink(),
-                ),
-                onSubmitted: (_) => _tryPin(),
-                onChanged: (_) {
-                  if (_wrong) setState(() => _wrong = false);
-                },
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _busy ? null : _tryPin,
-                child: Text(l10n.unlockLabel),
-              ),
-              if (_deviceUnlock) ...[
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : _tryDeviceUnlock,
-                  icon: const Icon(Icons.fingerprint),
-                  label: Text(l10n.biometricUnlock),
-                ),
-              ],
-              const Spacer(),
-            ],
+            ),
           ),
         ),
       ),

@@ -2,6 +2,18 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.7.0
+
+Penyempurnaan: onboarding, detail tugas, gerbang kunci, dan command palette ikut masuk bahasa desain v6.
+
+### Peningkatan
+
+- **Onboarding.** Pertama kali dibuka, layar menyambut dengan kartu merek aurora berisi logo dan nama, tombol pilihan yang menjawab dengan spring, dan tombol mulai bergradien.
+- **Detail tugas.** Header menjadi panel identitas bertint dengan badge berwarna dan baris fakta, dan tombol selesai memakai gradien merek.
+- **Satu header merek.** Drawer dan Pengaturan kini memakai satu komponen header yang sama, sehingga kedua permukaan selalu identik.
+- **Command palette.** Hasil pencarian tampil dalam squircle bertint dengan kolom pencarian yang serasi dengan sheet lainnya.
+- **Gerbang kunci.** Layar buka kunci memakai latar gradien dengan kartu solid, jadi setiap label tetap terbaca, dan cover sebelumya mengikuti merek.
+
 ## v6.6.0
 
 Rilis tampilan: bahasa desain baru di seluruh aplikasi, header Hari Ini baru, dan gerak yang lebih halus.

@@ -512,9 +512,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       color: colors.surfaceContainerHigh,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ListTile(
-        leading: Icon(icon, color: AppColors.accentAmber),
+        leading: _bannerIcon(icon, AppColors.accentAmber),
         title: Text(
           l10n.warningTitle,
           style: TextStyle(
@@ -536,6 +535,21 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     );
   }
 
+  /// The leading squircle every banner shares: one glyph, one tint, so the
+  /// warning, the flashcard nudge and the energy tip read as one family.
+  Widget _bannerIcon(IconData icon, Color color) {
+    return Container(
+      width: 38,
+      height: 38,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, size: 20, color: color),
+    );
+  }
+
   List<Task> _picked(List<Task> tasks) =>
       tasks.where((task) => _selection.contains(task.id)).toList();
 
@@ -547,9 +561,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       color: colors.secondaryContainer.withValues(alpha: 0.6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ListTile(
-        leading: Icon(Icons.bolt_outlined, color: colors.onSecondaryContainer),
+        leading: _bannerIcon(Icons.bolt_outlined, colors.secondary),
         title: Text(
           l10n.energySuggestion,
           style: TextStyle(
@@ -621,9 +634,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       color: colors.primaryContainer.withValues(alpha: 0.7),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ListTile(
-        leading: Icon(Icons.style_outlined, color: colors.onPrimaryContainer),
+        leading: _bannerIcon(Icons.style_outlined, colors.primary),
         title: Text(
           l10n.dueCardsBanner(_dueCards),
           style: TextStyle(

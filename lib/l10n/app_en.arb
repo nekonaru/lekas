@@ -5,8 +5,6 @@
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
   "greetingNight": "Good night",
-  "todayDoneOf": "{done} of {total} done",
-  "@todayDoneOf": { "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } } },
   "tasksCount": "{count} tasks",
   "@tasksCount": { "placeholders": { "count": { "type": "int" } } },
   "inboxTitle": "Inbox",

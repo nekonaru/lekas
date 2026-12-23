@@ -25,11 +25,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get greetingNight => 'Selamat malam';
 
   @override
-  String todayDoneOf(int done, int total) {
-    return '$done dari $total selesai';
-  }
-
-  @override
   String tasksCount(int count) {
     return '$count tugas';
   }
