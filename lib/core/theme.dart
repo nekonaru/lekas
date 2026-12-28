@@ -54,7 +54,10 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
           begin: const Offset(0, 0.03),
           end: Offset.zero,
         ).animate(curved),
-        child: child,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.985, end: 1).animate(curved),
+          child: child,
+        ),
       ),
     );
   }
@@ -65,12 +68,12 @@ class AppTheme {
 
   static Color get accentColor => AppColors.brandSeed;
 
-  /// The brand gradient behind the logo bands: the same indigo to violet
-  /// the launcher icon uses, so the drawer and setup headers carry the
-  /// mark wherever the app opens.
+  /// The brand gradient behind the logo bands: the same deep teal the
+  /// launcher icon uses, so the drawer and setup headers carry the mark
+  /// wherever the app opens.
   static LinearGradient get brandGradient => AppGradients.brand;
 
-  /// The warmer three stop gradient of v6 hero surfaces.
+  /// The warmer three stop gradient of the hero surfaces.
   static LinearGradient get auroraGradient => AppGradients.aurora;
 
   static ThemeData lightTheme({Color? seed, bool contrast = false}) =>
@@ -88,10 +91,10 @@ class AppTheme {
     final scheme = base.colorScheme.copyWith(
       surface: Colors.black,
       surfaceContainerLowest: Colors.black,
-      surfaceContainerLow: const Color(0xFF0A0A12),
-      surfaceContainer: const Color(0xFF10101A),
-      surfaceContainerHigh: const Color(0xFF171724),
-      surfaceContainerHighest: const Color(0xFF1F1F2E),
+      surfaceContainerLow: const Color(0xFF0A100D),
+      surfaceContainer: const Color(0xFF111712),
+      surfaceContainerHigh: const Color(0xFF18211B),
+      surfaceContainerHighest: const Color(0xFF232E27),
     );
     return base.copyWith(
       colorScheme: scheme,
@@ -110,26 +113,64 @@ class AppTheme {
     );
   }
 
+  /// Builds the Sprint Paper scheme. With no seed the curated teal,
+  /// tangerine and paper ramp is used as is. With a seed (the accent the
+  /// user picked in Settings) the tonal roles come from that seed, while
+  /// the paper neutrals and the error ramp stay fixed, so a custom accent
+  /// recolours the app without ever breaking its surfaces.
   static ColorScheme _scheme(Brightness brightness, Color? seed) {
     final light = brightness == Brightness.light;
-    final base = ColorScheme.fromSeed(
-      seedColor: seed ?? AppColors.brandSeed,
-      brightness: brightness,
-    );
+    if (seed != null) {
+      final seeded = ColorScheme.fromSeed(
+        seedColor: seed,
+        brightness: brightness,
+      );
+      return seeded.copyWith(
+        error: light ? AppColors.error : AppColors.errorDark,
+        onError: light ? Colors.white : const Color(0xFF450A0A),
+        errorContainer: const Color(0xFFFEE2E2),
+        onErrorContainer: const Color(0xFF7F1D1D),
+        surface: light ? AppColors.lightSurface : AppColors.darkSurface,
+        onSurface: light ? AppColors.lightOnSurface : AppColors.darkOnSurface,
+        onSurfaceVariant: light
+            ? AppColors.lightOnSurfaceVariant
+            : AppColors.darkOnSurfaceVariant,
+        surfaceContainerLowest: light
+            ? AppColors.lightSurface
+            : AppColors.darkSurface,
+        surfaceContainerLow: light
+            ? AppColors.lightSurfaceLow
+            : AppColors.darkSurfaceLow,
+        surfaceContainer: light
+            ? AppColors.lightSurfaceMid
+            : AppColors.darkSurfaceMid,
+        surfaceContainerHigh: light
+            ? AppColors.lightSurfaceHigh
+            : AppColors.darkSurfaceHigh,
+        surfaceContainerHighest: light
+            ? AppColors.lightSurfaceHighest
+            : AppColors.darkSurfaceHighest,
+        outline: light ? const Color(0xFF8A7A63) : AppColors.darkOutline,
+        outlineVariant: light ? AppColors.lightOutline : AppColors.darkOutline,
+      );
+    }
     if (light) {
-      return base.copyWith(
-        primary: AppColors.brandIndigo,
+      return ColorScheme.fromSeed(
+        seedColor: AppColors.brandSeed,
+        brightness: brightness,
+      ).copyWith(
+        primary: AppColors.brandTeal,
         onPrimary: Colors.white,
-        primaryContainer: const Color(0xFFE4E1FF),
-        onPrimaryContainer: const Color(0xFF221C6B),
-        secondary: const Color(0xFF7C3AED),
+        primaryContainer: const Color(0xFFC9F0E2),
+        onPrimaryContainer: const Color(0xFF063E33),
+        secondary: const Color(0xFFB44A12),
         onSecondary: Colors.white,
-        secondaryContainer: const Color(0xFFF1E8FF),
-        onSecondaryContainer: const Color(0xFF31146B),
-        tertiary: AppColors.brandCoral,
-        onTertiary: const Color(0xFF3B0A05),
-        tertiaryContainer: const Color(0xFFFFE2DC),
-        onTertiaryContainer: const Color(0xFF5C190E),
+        secondaryContainer: const Color(0xFFFFE3CC),
+        onSecondaryContainer: const Color(0xFF5C2404),
+        tertiary: AppColors.brandAmber,
+        onTertiary: const Color(0xFF3D2A00),
+        tertiaryContainer: const Color(0xFFFFEFC2),
+        onTertiaryContainer: const Color(0xFF4A3200),
         error: AppColors.error,
         onError: Colors.white,
         errorContainer: const Color(0xFFFEE2E2),
@@ -142,26 +183,29 @@ class AppTheme {
         surfaceContainer: AppColors.lightSurfaceMid,
         surfaceContainerHigh: AppColors.lightSurfaceHigh,
         surfaceContainerHighest: AppColors.lightSurfaceHighest,
-        outline: const Color(0xFF78748F),
+        outline: const Color(0xFF8A7A63),
         outlineVariant: AppColors.lightOutline,
-        inverseSurface: const Color(0xFF2E2F49),
-        onInverseSurface: const Color(0xFFF3F2FF),
-        inversePrimary: AppColors.brandLavender,
+        inverseSurface: const Color(0xFF22302A),
+        onInverseSurface: const Color(0xFFF3EFE2),
+        inversePrimary: AppColors.brandMint,
       );
     }
-    return base.copyWith(
-      primary: AppColors.brandLavender,
-      onPrimary: const Color(0xFF1E1B4B),
-      primaryContainer: const Color(0xFF3730A3),
-      onPrimaryContainer: const Color(0xFFE4E1FF),
-      secondary: const Color(0xFFC4B5FD),
-      onSecondary: const Color(0xFF2E1065),
-      secondaryContainer: const Color(0xFF4C1D95),
-      onSecondaryContainer: const Color(0xFFF1E8FF),
-      tertiary: const Color(0xFFFFB4A8),
-      onTertiary: const Color(0xFF561E16),
-      tertiaryContainer: const Color(0xFF73342A),
-      onTertiaryContainer: const Color(0xFFFFDAD4),
+    return ColorScheme.fromSeed(
+      seedColor: AppColors.brandSeed,
+      brightness: brightness,
+    ).copyWith(
+      primary: AppColors.brandMint,
+      onPrimary: const Color(0xFF052E22),
+      primaryContainer: const Color(0xFF0E4D3F),
+      onPrimaryContainer: const Color(0xFFCFF7E8),
+      secondary: const Color(0xFFFFB27A),
+      onSecondary: const Color(0xFF431407),
+      secondaryContainer: const Color(0xFF7A3512),
+      onSecondaryContainer: const Color(0xFFFFE8D6),
+      tertiary: const Color(0xFFFFD479),
+      onTertiary: const Color(0xFF3A2A00),
+      tertiaryContainer: const Color(0xFF6B4E08),
+      onTertiaryContainer: const Color(0xFFFFF0C2),
       error: AppColors.errorDark,
       onError: const Color(0xFF450A0A),
       errorContainer: const Color(0xFF7F1D1D),
@@ -174,11 +218,11 @@ class AppTheme {
       surfaceContainer: AppColors.darkSurfaceMid,
       surfaceContainerHigh: AppColors.darkSurfaceHigh,
       surfaceContainerHighest: AppColors.darkSurfaceHighest,
-      outline: const Color(0xFF8E8BA8),
+      outline: const Color(0xFF7FA08E),
       outlineVariant: AppColors.darkOutline,
       inverseSurface: AppColors.darkOnSurface,
       onInverseSurface: AppColors.darkSurfaceMid,
-      inversePrimary: AppColors.brandIndigo,
+      inversePrimary: AppColors.brandTeal,
     );
   }
 
@@ -266,9 +310,7 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         indicatorColor: scheme.primaryContainer,
-        indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.small),
-        ),
+        indicatorShape: const StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
@@ -284,7 +326,9 @@ class AppTheme {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             size: 24,
-            color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+            color: selected
+                ? scheme.onPrimaryContainer
+                : scheme.onSurfaceVariant,
           );
         }),
       ),
@@ -325,9 +369,7 @@ class AppTheme {
         highlightElevation: AppElevation.fabPressed.toDouble(),
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.mediumGeometry,
-        ),
+        shape: const StadiumBorder(),
         extendedTextStyle: const TextStyle(
           fontWeight: AppTypeScale.bold,
           letterSpacing: 0.1,
@@ -437,9 +479,7 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.heroGeometry,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.heroGeometry),
         titleTextStyle: textTheme.headlineSmall?.copyWith(
           fontSize: AppTypeScale.title,
         ),
@@ -447,8 +487,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.surfaceContainerHigh.withValues(alpha: 0.55),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: AppRadius.smallGeometry,
           borderSide: BorderSide.none,
@@ -491,14 +533,16 @@ class AppTheme {
         ),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? scheme.onPrimary
-                : scheme.outline),
-        trackColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? scheme.primary
-                : scheme.surfaceContainerHighest),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.onPrimary
+              : scheme.outline,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.primary
+              : scheme.surfaceContainerHighest,
+        ),
         trackOutlineColor: WidgetStatePropertyAll(scheme.outlineVariant),
       ),
       checkboxTheme: CheckboxThemeData(
@@ -506,10 +550,11 @@ class AppTheme {
         side: BorderSide(color: scheme.outline, width: 1.5),
       ),
       radioTheme: RadioThemeData(
-        fillColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? scheme.primary
-                : scheme.outline),
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.primary
+              : scheme.outline,
+        ),
       ),
       sliderTheme: SliderThemeData(
         trackHeight: 6,
@@ -533,9 +578,7 @@ class AppTheme {
       popupMenuTheme: PopupMenuThemeData(
         color: scheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.mediumGeometry,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.mediumGeometry),
         textStyle: textTheme.bodyMedium,
       ),
       menuTheme: MenuThemeData(
@@ -565,66 +608,57 @@ class AppTheme {
   /// small caps labels, and tabular figures for the counters that sit in
   /// pills and rings.
   static TextTheme _textTheme(ColorScheme scheme) => TextTheme(
-        displaySmall: const TextStyle(
-          fontSize: AppTypeScale.display,
-          fontWeight: AppTypeScale.black,
-          letterSpacing: -1.1,
-          height: 1.05,
-        ),
-        headlineMedium: const TextStyle(
-          fontSize: AppTypeScale.headline,
-          fontWeight: AppTypeScale.heavy,
-          letterSpacing: -0.6,
-          height: 1.15,
-        ),
-        headlineSmall: const TextStyle(
-          fontSize: AppTypeScale.headline - 2,
-          fontWeight: AppTypeScale.heavy,
-          letterSpacing: -0.5,
-          height: 1.15,
-        ),
-        titleLarge: const TextStyle(
-          fontSize: AppTypeScale.title,
-          fontWeight: AppTypeScale.bold,
-          letterSpacing: -0.3,
-        ),
-        titleMedium: const TextStyle(
-          fontSize: AppTypeScale.subtitle,
-          fontWeight: AppTypeScale.semibold,
-          letterSpacing: -0.1,
-        ),
-        titleSmall: const TextStyle(
-          fontSize: AppTypeScale.body,
-          fontWeight: AppTypeScale.semibold,
-        ),
-        bodyLarge: const TextStyle(
-          fontSize: AppTypeScale.subtitle,
-          height: 1.45,
-        ),
-        bodyMedium: const TextStyle(
-          fontSize: AppTypeScale.body,
-          height: 1.45,
-        ),
-        bodySmall: const TextStyle(
-          fontSize: AppTypeScale.caption,
-          height: 1.4,
-        ),
-        labelLarge: TextStyle(
-          fontSize: AppTypeScale.caption + 3,
-          fontWeight: AppTypeScale.semibold,
-          letterSpacing: 0.1,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-        labelMedium: TextStyle(
-          fontSize: AppTypeScale.caption,
-          fontWeight: AppTypeScale.semibold,
-          color: scheme.onSurfaceVariant,
-        ),
-        labelSmall: TextStyle(
-          fontSize: AppTypeScale.label,
-          fontWeight: AppTypeScale.semibold,
-          letterSpacing: 0.3,
-          color: scheme.onSurfaceVariant,
-        ),
-      );
+    displaySmall: const TextStyle(
+      fontSize: AppTypeScale.display,
+      fontWeight: AppTypeScale.black,
+      letterSpacing: -1.1,
+      height: 1.05,
+    ),
+    headlineMedium: const TextStyle(
+      fontSize: AppTypeScale.headline,
+      fontWeight: AppTypeScale.heavy,
+      letterSpacing: -0.6,
+      height: 1.15,
+    ),
+    headlineSmall: const TextStyle(
+      fontSize: AppTypeScale.headline - 2,
+      fontWeight: AppTypeScale.heavy,
+      letterSpacing: -0.5,
+      height: 1.15,
+    ),
+    titleLarge: const TextStyle(
+      fontSize: AppTypeScale.title,
+      fontWeight: AppTypeScale.bold,
+      letterSpacing: -0.3,
+    ),
+    titleMedium: const TextStyle(
+      fontSize: AppTypeScale.subtitle,
+      fontWeight: AppTypeScale.semibold,
+      letterSpacing: -0.1,
+    ),
+    titleSmall: const TextStyle(
+      fontSize: AppTypeScale.body,
+      fontWeight: AppTypeScale.semibold,
+    ),
+    bodyLarge: const TextStyle(fontSize: AppTypeScale.subtitle, height: 1.45),
+    bodyMedium: const TextStyle(fontSize: AppTypeScale.body, height: 1.45),
+    bodySmall: const TextStyle(fontSize: AppTypeScale.caption, height: 1.4),
+    labelLarge: TextStyle(
+      fontSize: AppTypeScale.caption + 3,
+      fontWeight: AppTypeScale.semibold,
+      letterSpacing: 0.1,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+    labelMedium: TextStyle(
+      fontSize: AppTypeScale.caption,
+      fontWeight: AppTypeScale.semibold,
+      color: scheme.onSurfaceVariant,
+    ),
+    labelSmall: TextStyle(
+      fontSize: AppTypeScale.label,
+      fontWeight: AppTypeScale.semibold,
+      letterSpacing: 0.3,
+      color: scheme.onSurfaceVariant,
+    ),
+  );
 }

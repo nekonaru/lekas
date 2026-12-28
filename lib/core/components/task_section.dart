@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../data/models.dart';
 import '../../domain/urgency.dart';
 import '../../core/date_util.dart';
@@ -101,10 +102,8 @@ class TaskSectionHeader extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             sectionTitle(section, l10n),
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.1,
-                ),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.1),
           ),
           if (count != null) ...[
             const SizedBox(width: 8),
@@ -125,22 +124,6 @@ class TaskSectionHeader extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(width: 12),
-          // A hairline closes the row so the group reads as a band, not a
-          // floating title.
-          Expanded(
-            child: Container(
-              height: 1,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colors.outlineVariant.withValues(alpha: 0.6),
-                    colors.outlineVariant.withValues(alpha: 0),
-                  ],
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -231,7 +214,8 @@ class TaskCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final score = this.score ??
+    final score =
+        this.score ??
         urgencyScore(
           now: now,
           deadline: task.deadline != null
@@ -242,13 +226,14 @@ class TaskCard extends StatelessWidget {
           estimateMinutes: task.estimateMinutes,
         );
     final accent = _scoreColor(colors, score);
-    final overdue = task.deadline != null &&
+    final overdue =
+        task.deadline != null &&
         DateTime.fromMillisecondsSinceEpoch(task.deadline!).isBefore(now);
     final titleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          fontSize: 14.5,
-          letterSpacing: -0.1,
-        );
+      fontWeight: FontWeight.w700,
+      fontSize: 14.5,
+      letterSpacing: -0.1,
+    );
     final title = Text(
       task.title,
       maxLines: 2,
@@ -275,8 +260,9 @@ class TaskCard extends StatelessWidget {
               side: BorderSide(
                 color: selected
                     ? colors.primary
-                    : colors.outlineVariant
-                        .withValues(alpha: dark ? 0.45 : 0.7),
+                    : colors.outlineVariant.withValues(
+                        alpha: dark ? 0.45 : 0.7,
+                      ),
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -318,10 +304,7 @@ class TaskCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           enableHero
-                              ? Hero(
-                                  tag: 'task-title:${task.id}',
-                                  child: title,
-                                )
+                              ? Hero(tag: 'task-title:${task.id}', child: title)
                               : title,
                           const SizedBox(height: 3),
                           Text(
@@ -389,7 +372,7 @@ class TaskCard extends StatelessWidget {
   }
 
   /// The urgency number as a tinted capsule: the list's one glanceable
-  /// signal, so it gets the colour ramp (calm indigo, warm amber, alarm red).
+  /// signal, so it gets the course ramp (calm, warm amber, alarm red).
   Widget _scoreBadge(double score, Color accent) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -429,8 +412,9 @@ class TaskCard extends StatelessWidget {
       estimateMinutes: task.estimateMinutes,
     );
 
-    final hours =
-        deadline == null ? 0 : deadline.difference(now).inMinutes / 60.0;
+    final hours = deadline == null
+        ? 0
+        : deadline.difference(now).inMinutes / 60.0;
     final String text;
     switch (reason) {
       case UrgencyReason.overdue:
