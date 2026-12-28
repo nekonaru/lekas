@@ -2,6 +2,18 @@
 
 Semua perubahan penting pada Lekas. Versi terbaru di paling atas.
 
+## v6.10.0
+
+Tahap desain Sprint Paper: permukaan kertas hangat, tinta teal dalam dan aksen tangerine, hero berbentuk tiket, serta animasi lebih halus.
+
+### Peningkatan
+
+- **Token desain baru.** Palet pindah ke permukaan kertas hangat, tinta teal dalam dan aksen tangerine, dengan gradasi merek, radius dan bayangan dibangun ulang di sekitar mereka.
+- **Hero tiket.** Pembuka Hari Ini kini terpotong seperti tiket sprint, dengan garis putus dan jumlah tugas terbuka sebagai angka besar berformat tabular.
+- **Bil mengambang.** Bil bawah dan rel samping kini berada di dalam satu pil kertas berbentuk bulat dengan bayangan lembut, dan indikator navigasi membaca sebagai pil.
+- **Animasi lebih halus.** Masuk, tekan dan pergantian tab menambah scale settle, tekan memakai kurva spring, dan FAB serta indikator navigasi membaca sebagai pil.
+- **Logo baru.** Ikon launcher, latar adaptive dan logo dalam aplikasi memakai gradasi teal baru.
+
 ## v6.9.0
 
 Penyempurnaan akhir: kontras di permukaan gradien, satu komponen baris drawer, dan semua kolom input mengikuti tema v6.
