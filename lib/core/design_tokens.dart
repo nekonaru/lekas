@@ -1,4 +1,4 @@
-/// Design tokens v7 ("Sprint Paper"): three layers, one source of truth.
+/// Design tokens ("Sprint Paper"): three layers, one source of truth.
 ///
 /// Layer 1 [AppColors], [AppTypeScale], [AppRadius], [AppElevation],
 /// [AppMotionSpec] and [AppShadows] are primitives: raw values with no
@@ -7,7 +7,7 @@
 /// holds the few component level values that must stay identical across
 /// screens.
 ///
-/// v7 replaces the old aurora look with warm paper surfaces, deep teal
+/// It replaces the old aurora look with warm paper surfaces, deep teal
 /// ink and tangerine accents, the colours of a student notebook sprint.
 /// Every v6 symbol stays as a compatibility alias, so old call sites keep
 /// compiling while screens move to the new names.
@@ -171,7 +171,7 @@ class AppTypeScale {
   static const FontWeight black = FontWeight.w900;
 }
 
-/// Layer 1: radius scale, in logical pixels. v7 leans expressive: small
+/// Layer 1: radius scale, in logical pixels. It leans expressive: small
 /// controls stay crisp, cards read as cut paper, heroes round generously.
 class AppRadius {
   AppRadius._();

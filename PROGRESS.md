@@ -3,7 +3,7 @@
 Status pembangunan terkini. Sejarah rilis lengkap ada di `CHANGELOG.md` dan
 `CHANGELOG.id.md`; arsitektur di `ARCHITECTURE.md`.
 
-Terakhir diperbarui: 28 Desember 2026
+Terakhir diperbarui: 29 Desember 2026
 
 ---
 

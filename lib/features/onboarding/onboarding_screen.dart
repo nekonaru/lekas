@@ -120,7 +120,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           right: -18,
                           top: -28,
                           child: Icon(
-                            Icons.bolt,
+                            Icons.check_rounded,
                             size: 116,
                             color: Colors.white.withValues(alpha: 0.12),
                           ),

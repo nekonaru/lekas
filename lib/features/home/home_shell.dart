@@ -468,7 +468,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
               ],
             ),
             // Material 3 fade-through between tabs: the old page fades out while
-            // the new one fades in and settles from 94% scale.
+            // the new one fades in and settles from 99% scale.
             body: wide
                 ? Row(
                     children: [
@@ -533,8 +533,8 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
           parent: animation,
           curve: AppMotion.ease,
         );
-        // A fade with a short upward settle reads closer to a native tab
-        // switch than a zoom, and never makes text look like it breathes.
+        // A fade with a short upward settle and a 99% scale settle reads
+        // closer to a native tab switch than a zoom.
         return FadeTransition(
           opacity: curved,
           child: SlideTransition(
@@ -701,7 +701,7 @@ class _TrashTile extends ConsumerWidget {
   }
 }
 
-/// The floating navigation surface of v7: the theme's navigation bar sits
+/// The floating navigation surface of the Sprint Paper design: the theme's
 /// in a rounded paper pill that hovers over the content with a soft shadow,
 /// instead of a full width strip. The bar itself stays a real
 /// [NavigationBar], keeping its semantics and its safe area handling; the
@@ -716,7 +716,10 @@ class _BottomNavSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final brightness = Theme.of(context).brightness;
-    const rounded = BorderRadius.all(Radius.circular(28));
+    // A pill rounds its ends by half the reserved nav bar height.
+    final rounded = BorderRadius.all(
+      Radius.circular(AppComponent.navBarHeight / 2),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,

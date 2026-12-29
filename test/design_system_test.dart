@@ -4,7 +4,7 @@ import 'package:lekas/core/design_tokens.dart';
 import 'package:lekas/core/theme.dart';
 import 'package:lekas/domain/contrast.dart';
 
-/// Design system v5 checks: the three token layers stay consistent, the
+/// Design system checks: the three token layers stay consistent, the
 /// page transition honours reduced motion, and every foreground/background
 /// pair in both themes clears the WCAG AA body threshold.
 Color colorOf(int value) => Color(value);

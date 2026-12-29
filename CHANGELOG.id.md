@@ -10,7 +10,7 @@ Tahap desain Sprint Paper: permukaan kertas hangat, tinta teal dalam dan aksen t
 
 - **Token desain baru.** Palet pindah ke permukaan kertas hangat, tinta teal dalam dan aksen tangerine, dengan gradasi merek, radius dan bayangan dibangun ulang di sekitar mereka.
 - **Hero tiket.** Pembuka Hari Ini kini terpotong seperti tiket sprint, dengan garis putus dan jumlah tugas terbuka sebagai angka besar berformat tabular.
-- **Bil mengambang.** Bil bawah dan rel samping kini berada di dalam satu pil kertas berbentuk bulat dengan bayangan lembut, dan indikator navigasi membaca sebagai pil.
+- **Bil mengambang.** Bil bawah kini berada di dalam satu pil kertas berbentuk bulat dengan bayangan lembut, dan indikator navigasi membaca sebagai pil.
 - **Animasi lebih halus.** Masuk, tekan dan pergantian tab menambah scale settle, tekan memakai kurva spring, dan FAB serta indikator navigasi membaca sebagai pil.
 - **Logo baru.** Ikon launcher, latar adaptive dan logo dalam aplikasi memakai gradasi teal baru.
 

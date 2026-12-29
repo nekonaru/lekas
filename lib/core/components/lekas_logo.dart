@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// The Lekas logo used in the app: a white bolt on an indigo to violet
+/// The Lekas logo used in the app: a white check on a deep teal to mint
 /// gradient, generated from one master drawing (see tool/generate_logo.py).
-/// Falls back to a plain bolt icon if the bundled image is missing, so the
+/// Falls back to a plain check icon if the bundled image is missing, so the
 /// shell and onboarding never render a broken image.
 class LekasLogo extends StatelessWidget {
   const LekasLogo({super.key, this.size = 44, this.radius});
@@ -35,7 +35,7 @@ class LekasLogo extends StatelessWidget {
           errorBuilder: (context, error, stack) => ColoredBox(
             color: Theme.of(context).colorScheme.primaryContainer,
             child: Icon(
-              Icons.bolt,
+              Icons.check_rounded,
               size: size * 0.5,
               color: Theme.of(context).colorScheme.onPrimaryContainer,
             ),

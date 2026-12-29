@@ -5,7 +5,7 @@ import 'package:lekas/core/components/motion.dart';
 
 /// The logo ships as a bundled asset: if the pubspec entry or the file is
 /// missing, the shell and onboarding would silently fall back to a plain
-/// bolt. These checks keep the real image on screen.
+/// check. These checks keep the real image on screen.
 void main() {
   testWidgets('the logo loads its bundled image', (tester) async {
     await tester.pumpWidget(
@@ -33,7 +33,9 @@ void main() {
 
   testWidgets('a settled entrance leaves no wrapper layer', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: FadeSlideIn(index: 2, child: Text('hi')))),
+      const MaterialApp(
+        home: Scaffold(body: FadeSlideIn(index: 2, child: Text('hi'))),
+      ),
     );
     await tester.pumpAndSettle();
 

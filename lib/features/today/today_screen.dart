@@ -257,12 +257,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
         ),
         child: Stack(
           children: [
-            // A bolt watermark: brand texture without a second image.
+            // A check watermark: brand texture without a second image.
             Positioned(
               right: -22,
               top: -26,
               child: Icon(
-                Icons.bolt,
+                Icons.check_rounded,
                 size: 112,
                 color: Colors.white.withValues(alpha: 0.10),
               ),

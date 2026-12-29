@@ -460,8 +460,8 @@ class TaskCard extends StatelessWidget {
           begin: right ? Alignment.centerLeft : Alignment.centerRight,
           end: right ? Alignment.centerRight : Alignment.centerLeft,
           colors: right
-              ? [colors.primary, AppColors.brandViolet]
-              : [colors.tertiary, AppColors.brandCoral],
+              ? [colors.primary, colors.secondary]
+              : [colors.tertiary, colors.secondary],
         ),
         borderRadius: AppRadius.cardGeometry,
       ),
