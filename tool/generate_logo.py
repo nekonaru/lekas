@@ -1,7 +1,7 @@
 """Generate the Lekas launcher icons and in-app logo from one master drawing.
 
 Design: a bold white checkmark (a finished task, quick) over a diagonal
-indigo (0xFF6366F1) to violet (0xFF8B5CF6) gradient, the same accent the
+deep teal (0xFF0B6B5B) to mint (0xFF129A7E) gradient, the same accent the
 app ships with. The check gets a soft offset shadow so it stays readable
 at 48px. (The first version used a bolt; the check replaced it in v1.5.1
 because it reads better at small sizes.)
@@ -28,8 +28,9 @@ RES = ROOT / "android" / "app" / "src" / "main" / "res"
 BRANDING = ROOT / "assets" / "branding"
 
 # Diagonal gradient endpoints, top-left to bottom-right.
-INDIGO = (99, 102, 241)   # 0xFF6366F1, the app accent
-VIOLET = (139, 92, 246)   # 0xFF8B5CF6
+# Sprint Paper brand: deep teal to bright mint.
+TEAL = (11, 107, 91)    # 0xFF0B6B5B, brandTeal
+MINT = (18, 154, 126)  # 0xFF129A7E, brandTealBright
 
 # Check polyline in 1024px master space. A single two-stroke check with
 # round caps, wide enough to read at 48px, with a short first arm.
@@ -42,8 +43,8 @@ CHECK_WIDTH = 128
 
 
 def gradient(width: int, height: int) -> Image.Image:
-    """Diagonal indigo to violet gradient, computed per pixel."""
-    top, bottom = INDIGO, VIOLET
+    """Diagonal teal to mint gradient, computed per pixel."""
+    top, bottom = TEAL, MINT
     pixels = []
     for y in range(height):
         for x in range(width):

@@ -44,12 +44,14 @@ class _IntroSplashState extends State<IntroSplash>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1350),
-    )..forward().then((_) {
-      if (mounted) widget.onDone();
-    });
+    _controller =
+        AnimationController(
+            vsync: this,
+            duration: const Duration(milliseconds: 1350),
+          )
+          ..forward().then((_) {
+            if (mounted) widget.onDone();
+          });
     // Logo pops first, word second, tagline third, cover out last.
     _logo = CurvedAnimation(
       parent: _controller,
@@ -90,16 +92,8 @@ class _IntroSplashState extends State<IntroSplash>
             children: [
               // Two soft halos behind the mark: warm low, cool high, so the
               // flat gradient gains depth without an image.
-              Positioned(
-                top: -80,
-                left: -60,
-                child: _halo(300, 0.16),
-              ),
-              Positioned(
-                bottom: -100,
-                right: -70,
-                child: _halo(320, 0.12),
-              ),
+              Positioned(top: -80, left: -60, child: _halo(300, 0.16)),
+              Positioned(bottom: -100, right: -70, child: _halo(320, 0.12)),
               Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -110,6 +104,7 @@ class _IntroSplashState extends State<IntroSplash>
                         opacity: _logo.value,
                         child: Container(
                           decoration: BoxDecoration(
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(30),
                             boxShadow: [
                               BoxShadow(

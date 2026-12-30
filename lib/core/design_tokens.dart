@@ -1,4 +1,4 @@
-/// Design tokens v6: three layers, one source of truth.
+/// Design tokens ("Sprint Paper"): three layers, one source of truth.
 ///
 /// Layer 1 [AppColors], [AppTypeScale], [AppRadius], [AppElevation],
 /// [AppMotionSpec] and [AppShadows] are primitives: raw values with no
@@ -7,9 +7,10 @@
 /// holds the few component level values that must stay identical across
 /// screens.
 ///
-/// v6 keeps every v5 symbol, so old call sites keep compiling, and adds the
-/// expressive pieces of the refresh: the aurora gradient family, the soft
-/// shadow pair and a spring motion curve.
+/// It replaces the old aurora look with warm paper surfaces, deep teal
+/// ink and tangerine accents, the colours of a student notebook sprint.
+/// Every v6 symbol stays as a compatibility alias, so old call sites keep
+/// compiling while screens move to the new names.
 ///
 /// Screens should read semantic or component tokens, never a raw hex colour
 /// or a one off radius. `AppMotion`, `AppSpacing` and `AppTheme` in
@@ -38,35 +39,44 @@ class AppColors {
   static const Color accentRose = Color(0xFFE11D48);
   static const Color accentSlate = Color(0xFF6B7280);
 
-  // Brand. The seed is the launcher colour; indigo, violet and the warm
-  // coral accent form the aurora family used by hero bands and highlights.
-  static const Color brandSeed = accentIndigo;
-  static const Color brandIndigo = Color(0xFF4F46E5);
-  static const Color brandViolet = accentViolet;
-  static const Color brandLavender = Color(0xFFA5B4FC);
-  static const Color brandCoral = Color(0xFFFB6F5E);
-  static const Color brandPeach = Color(0xFFFFB86B);
+  // Brand. The seed is the launcher colour: a deep sprint teal, with a
+  // bright mint for dark surfaces and tangerine plus amber as the warm
+  // counterpoints used by hero bands and highlights.
+  static const Color brandSeed = Color(0xFF0B6B5B);
+  static const Color brandTeal = brandSeed;
+  static const Color brandTealBright = Color(0xFF129A7E);
+  static const Color brandMint = Color(0xFF5ED3A3);
+  static const Color brandTangerine = Color(0xFFFF7A38);
+  static const Color brandAmber = Color(0xFFFFB020);
 
-  // Light neutral ramp, cool cloud with an indigo cast rather than pure
-  // grey. Surfaces climb from the white card to the pressed tint.
-  static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceLow = Color(0xFFF7F6FC);
-  static const Color lightSurfaceMid = Color(0xFFF1EFFA);
-  static const Color lightSurfaceHigh = Color(0xFFE9E6F6);
-  static const Color lightSurfaceHighest = Color(0xFFE2DEF2);
-  static const Color lightOutline = Color(0xFFC9C5DC);
-  static const Color lightOnSurface = Color(0xFF14132A);
-  static const Color lightOnSurfaceVariant = Color(0xFF545270);
+  // Compatibility aliases for the v6 names, kept so older call sites keep
+  // compiling while they move to the Sprint Paper names above.
+  static const Color brandIndigo = brandTeal;
+  static const Color brandViolet = brandTealBright;
+  static const Color brandLavender = brandMint;
+  static const Color brandCoral = brandTangerine;
+  static const Color brandPeach = brandAmber;
 
-  // Dark neutral ramp, midnight ink rather than grey.
-  static const Color darkSurface = Color(0xFF0C0D17);
-  static const Color darkSurfaceLow = Color(0xFF141522);
-  static const Color darkSurfaceMid = Color(0xFF1A1B2C);
-  static const Color darkSurfaceHigh = Color(0xFF23243A);
-  static const Color darkSurfaceHighest = Color(0xFF2E2F49);
-  static const Color darkOutline = Color(0xFF3E3F5C);
-  static const Color darkOnSurface = Color(0xFFE7E5F4);
-  static const Color darkOnSurfaceVariant = Color(0xFFB4B1CC);
+  // Light neutral ramp: warm notebook paper. The scaffold is cream, cards
+  // sit on near white paper, and the pressed tint deepens to peach.
+  static const Color lightSurface = Color(0xFFFFFBF4);
+  static const Color lightSurfaceLow = Color(0xFFFFFFFF);
+  static const Color lightSurfaceMid = Color(0xFFFFF3E2);
+  static const Color lightSurfaceHigh = Color(0xFFFFE9D2);
+  static const Color lightSurfaceHighest = Color(0xFFFFDCB8);
+  static const Color lightOutline = Color(0xFFD9C6AC);
+  static const Color lightOnSurface = Color(0xFF14201B);
+  static const Color lightOnSurfaceVariant = Color(0xFF52635A);
+
+  // Dark neutral ramp: deep green ink rather than grey.
+  static const Color darkSurface = Color(0xFF0A1410);
+  static const Color darkSurfaceLow = Color(0xFF12211A);
+  static const Color darkSurfaceMid = Color(0xFF182B21);
+  static const Color darkSurfaceHigh = Color(0xFF21392C);
+  static const Color darkSurfaceHighest = Color(0xFF2D4B39);
+  static const Color darkOutline = Color(0xFF416052);
+  static const Color darkOnSurface = Color(0xFFEAF6EF);
+  static const Color darkOnSurfaceVariant = Color(0xFFABC4B4);
 
   // Status hues. Each has a light and dark variant so the same meaning
   // keeps its contrast on both themes.
@@ -97,46 +107,47 @@ class AppColors {
   ];
 }
 
-/// Layer 1: the gradient family. Indigo to violet is the brand; aurora adds
-/// the warm end for heroes, and glow is the faint wash behind empty states.
+/// Layer 1: the gradient family. Deep teal to bright teal is the brand;
+/// aurora adds the warm tangerine end for heroes, and glow is the faint
+/// wash behind empty states.
 class AppGradients {
   AppGradients._();
 
   static const LinearGradient brand = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [AppColors.brandIndigo, AppColors.brandViolet],
+    colors: [AppColors.brandTeal, AppColors.brandTealBright],
   );
 
   static const LinearGradient aurora = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      AppColors.brandIndigo,
-      AppColors.brandViolet,
-      AppColors.brandCoral,
+      AppColors.brandTeal,
+      AppColors.brandTealBright,
+      AppColors.brandTangerine,
     ],
   );
 
   static const LinearGradient sunrise = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [AppColors.brandCoral, AppColors.brandPeach],
+    colors: [AppColors.brandTangerine, AppColors.brandAmber],
   );
 
   static LinearGradient glow(Brightness brightness) => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: brightness == Brightness.light
-            ? [
-                AppColors.brandIndigo.withValues(alpha: 0.16),
-                AppColors.brandCoral.withValues(alpha: 0.10),
-              ]
-            : [
-                AppColors.brandLavender.withValues(alpha: 0.20),
-                AppColors.brandCoral.withValues(alpha: 0.12),
-              ],
-      );
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: brightness == Brightness.light
+        ? [
+            AppColors.brandTeal.withValues(alpha: 0.16),
+            AppColors.brandTangerine.withValues(alpha: 0.10),
+          ]
+        : [
+            AppColors.brandMint.withValues(alpha: 0.20),
+            AppColors.brandTangerine.withValues(alpha: 0.12),
+          ],
+  );
 }
 
 /// Layer 1: type scale. Four roles and three compact sizes.
@@ -160,15 +171,15 @@ class AppTypeScale {
   static const FontWeight black = FontWeight.w900;
 }
 
-/// Layer 1: radius scale, in logical pixels. v6 leans rounder: cards and
-/// sheets read as soft pebbles instead of boxes.
+/// Layer 1: radius scale, in logical pixels. It leans expressive: small
+/// controls stay crisp, cards read as cut paper, heroes round generously.
 class AppRadius {
   AppRadius._();
 
-  static const double small = 14;
+  static const double small = 12;
   static const double medium = 18;
   static const double large = 24;
-  static const double hero = 30;
+  static const double hero = 32;
   static const double card = 20;
   static const double pill = 999;
 
@@ -237,22 +248,22 @@ class AppMotionSpec {
 class AppShadows {
   AppShadows._();
 
-  static List<BoxShadow> soft(Brightness brightness) => brightness ==
-          Brightness.light
+  static List<BoxShadow> soft(Brightness brightness) =>
+      brightness == Brightness.light
       ? [
           BoxShadow(
-            color: AppColors.brandIndigo.withValues(alpha: 0.07),
+            color: AppColors.brandTeal.withValues(alpha: 0.08),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
         ]
       : const [];
 
-  static List<BoxShadow> floating(Brightness brightness) => brightness ==
-          Brightness.light
+  static List<BoxShadow> floating(Brightness brightness) =>
+      brightness == Brightness.light
       ? [
           BoxShadow(
-            color: AppColors.brandIndigo.withValues(alpha: 0.16),
+            color: AppColors.brandTeal.withValues(alpha: 0.20),
             blurRadius: 28,
             offset: const Offset(0, 12),
           ),
@@ -270,8 +281,10 @@ class AppShadows {
 class AppSemantic {
   AppSemantic._();
 
-  static Color success(bool dark) => dark ? AppColors.successDark : AppColors.success;
-  static Color warning(bool dark) => dark ? AppColors.warningDark : AppColors.warning;
+  static Color success(bool dark) =>
+      dark ? AppColors.successDark : AppColors.success;
+  static Color warning(bool dark) =>
+      dark ? AppColors.warningDark : AppColors.warning;
   static Color error(bool dark) => dark ? AppColors.errorDark : AppColors.error;
   static Color info(bool dark) => dark ? AppColors.infoDark : AppColors.info;
 

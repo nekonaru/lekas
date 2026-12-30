@@ -36,8 +36,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.didChangeDependencies();
     if (_languageSeeded) return;
     _languageSeeded = true;
-    _language =
-        Localizations.localeOf(context).languageCode == 'en' ? 'en' : 'id';
+    _language = Localizations.localeOf(context).languageCode == 'en'
+        ? 'en'
+        : 'id';
   }
 
   Future<void> _finish() async {
@@ -119,7 +120,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           right: -18,
                           top: -28,
                           child: Icon(
-                            Icons.bolt,
+                            Icons.check_rounded,
                             size: 116,
                             color: Colors.white.withValues(alpha: 0.12),
                           ),
@@ -131,7 +132,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               Container(
                                 padding: const EdgeInsets.all(3),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.22),
+                                  color: Colors.white,
                                   borderRadius: BorderRadius.circular(24),
                                 ),
                                 child: const LekasLogo(size: 64),
@@ -196,8 +197,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         disabledBackgroundColor: Colors.transparent,
                         shadowColor: Colors.transparent,
                         foregroundColor: Colors.white,
-                        disabledForegroundColor:
-                            Colors.white.withValues(alpha: 0.7),
+                        disabledForegroundColor: Colors.white.withValues(
+                          alpha: 0.7,
+                        ),
                         minimumSize: const Size.fromHeight(54),
                         shape: RoundedRectangleBorder(
                           borderRadius: AppRadius.mediumGeometry,
@@ -218,7 +220,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               children: [
                                 Text(l10n.start),
                                 const SizedBox(width: 8),
-                                const Icon(Icons.arrow_forward_rounded, size: 18),
+                                const Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 18,
+                                ),
                               ],
                             ),
                     ),

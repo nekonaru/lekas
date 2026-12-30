@@ -118,7 +118,8 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
       // Captured before the awaits: the shell can be disposed meanwhile.
       final checker = ref.read(versionCheckerProvider);
       if ((await settings.get('auto_update_check')) == '0') return;
-      final last = int.tryParse(await settings.get('last_version_check_at') ?? '0') ?? 0;
+      final last =
+          int.tryParse(await settings.get('last_version_check_at') ?? '0') ?? 0;
       final now = DateTime.now().millisecondsSinceEpoch;
       if (now - last < 24 * 60 * 60 * 1000) return;
       final result = await checker.check();
@@ -264,245 +265,252 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
         // get a side rail so the content keeps the vertical space.
         final wide = usesNavigationRail(constraints.maxWidth);
         return PopScope(
-      // Android back first returns to the Today tab, then leaves the app,
-      // the order every native tabbed app uses.
-      canPop: _i == 0,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && _i != 0) setState(() => _i = 0);
-      },
-      child: Scaffold(
-      key: _scaffoldKey,
-      appBar: AppBar(
-        actions: const [CommandPaletteButton()],
-        toolbarHeight: 68,
-        title: AnimatedSwitcher(
-          duration: motionDuration(context, AppMotion.fast),
-          switchInCurve: AppMotion.ease,
-          switchOutCurve: AppMotion.ease,
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.3),
-                end: Offset.zero,
-              ).animate(animation),
-              child: child,
-            ),
-          ),
-          child: Row(
-            key: ValueKey(labels[_i]),
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // The tab name gets a small gradient marker: the one bit of
-              // brand colour in an otherwise quiet header.
-              Container(
-                width: 6,
-                height: 26,
-                decoration: BoxDecoration(
-                  gradient: AppTheme.brandGradient,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
+          // Android back first returns to the Today tab, then leaves the app,
+          // the order every native tabbed app uses.
+          canPop: _i == 0,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop && _i != 0) setState(() => _i = 0);
+          },
+          child: Scaffold(
+            key: _scaffoldKey,
+            appBar: AppBar(
+              actions: const [CommandPaletteButton()],
+              toolbarHeight: 68,
+              title: AnimatedSwitcher(
+                duration: motionDuration(context, AppMotion.fast),
+                switchInCurve: AppMotion.ease,
+                switchOutCurve: AppMotion.ease,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.3),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  labels[_i],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      // A flat, low elevation drawer: the brand band up top, the sections
-      // grouped with icons below, so the menu reads as one calm surface.
-      drawer: NavigationDrawer(
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-        children: [
-          const BrandHeader(),
-          // Tasks first: the tools that end at a task being done.
-          _drawerSection(l10n.drawerSectionTasks, Icons.checklist),
-          _drawerTile(Icons.add_circle_outline, l10n.quickAddMenuLabel, _openQuickAdd),
-          _drawerTile(
-            Icons.mic_none,
-            l10n.voiceQuickAddTitle,
-            () => _push(const QuickAddSuaraScreen()),
-          ),
-          _drawerTile(
-            Icons.snooze,
-            l10n.smartSnoozeLabel,
-            _openSmartSnooze,
-          ),
-          _drawerTile(
-            Icons.search,
-            l10n.searchFilterTitle,
-            () => _push(const SearchFilterScreen()),
-          ),
-          _drawerTile(
-            Icons.travel_explore_outlined,
-            l10n.globalSearchTitle,
-            () => _push(const GlobalSearchScreen()),
-          ),
-          _drawerTile(
-            Icons.edit_note_outlined,
-            l10n.batchEditMenu,
-            () => _push(const BatchEditScreen(taskIds: [])),
-          ),
-          _drawerTile(
-            Icons.bookmark_border,
-            l10n.savedViewsTitle,
-            () => _push(const SavedFilterScreen()),
-          ),
-          _drawerTile(
-            Icons.description_outlined,
-            l10n.taskTemplatesTitle,
-            () => _push(const TaskTemplateScreen()),
-          ),
-          _drawerTile(
-            Icons.access_time,
-            l10n.morningNightSummaryShort,
-            () => _push(const MorningNightSummaryScreen()),
-          ),
-          _drawerTile(
-            Icons.view_week_outlined,
-            l10n.weekPlannerTitle,
-            () => _push(const WeekPlannerScreen()),
-          ),
-          _drawerTile(
-            Icons.assignment_turned_in_outlined,
-            l10n.dailyReviewTitle,
-            () => _push(const DailyReviewScreen()),
-          ),
-          _drawerTile(
-            Icons.warning_amber_outlined,
-            l10n.overdueTasksMenuLabel,
-            () => _push(const OverdueReminderScreen()),
-          ),
-          _drawerTile(
-            Icons.bar_chart,
-            l10n.semesterStatsTitle,
-            () => _push(const StatistikRekapScreen()),
-          ),
-          _drawerTile(
-            Icons.link,
-            l10n.globalQuickLinksTitle,
-            () => _push(const TautanCepatScreen()),
-          ),
-          // Study: the learning loop between tasks.
-          _drawerSection(l10n.drawerSectionStudy, Icons.auto_stories_outlined),
-          _FlashcardsTile(
-            onTap: () => _push(const FlashcardsScreen()),
-          ),
-          _drawerTile(
-            Icons.description_outlined,
-            l10n.transcriptTitle,
-            () => _push(const TranscriptScreen()),
-          ),
-          _drawerTile(
-            Icons.grade_outlined,
-            l10n.examSimulationTitle,
-            () => _push(const ExamSimulationScreen(spaceId: null)),
-          ),
-          _drawerTile(
-            Icons.local_fire_department_outlined,
-            l10n.kebiasaanTitle,
-            () => _push(const KebiasaanScreen()),
-          ),
-          _drawerTile(
-            Icons.menu_book_outlined,
-            l10n.journalTitle,
-            () => _push(const JurnalScreen()),
-          ),
-          _drawerTile(
-            Icons.history_toggle_off_outlined,
-            l10n.sessionLogTitle,
-            () => _push(const SessionLogScreen()),
-          ),
-          _drawerTile(
-            Icons.insights_outlined,
-            l10n.studyStatsTitle,
-            () => _push(const StatistikBelajarScreen()),
-          ),
-          // Data tools: backups and the reminder checker answer the same
-          // job at different times.
-          _drawerSection(l10n.drawerSectionData, Icons.storage_outlined),
-          _drawerTile(
-            Icons.file_download_outlined,
-            l10n.exportBackupShort,
-            () => _push(const BackupScreen()),
-          ),
-          _drawerTile(
-            Icons.file_upload_outlined,
-            l10n.importBackupShort,
-            () => _push(const BackupScreen()),
-          ),
-          _drawerTile(
-            Icons.notifications_active_outlined,
-            l10n.checkReminder,
-            () => _push(const DiagnosticScreen()),
-          ),
-          _drawerTile(
-            Icons.event_note_outlined,
-            l10n.calendarIcsTitle,
-            () => _push(const IcsScreen()),
-          ),
-          _drawerTile(
-            Icons.table_chart_outlined,
-            l10n.csvTitle,
-            () => _push(const CsvScreen()),
-          ),
-          // Housekeeping last: the trash, where deletes can still come back.
-          _drawerSection(l10n.drawerSectionSystem, Icons.tune),
-          _TrashTile(onTap: () => _push(const TrashScreen())),
-          const SizedBox(height: 8),
-          _drawerFooter(context),
-        ],
-      ),
-      // Material 3 fade-through between tabs: the old page fades out while
-      // the new one fades in and settles from 94% scale.
-      body: wide
-          ? Row(
-              children: [
-                NavigationRail(
-                  selectedIndex: _i,
-                  onDestinationSelected: _selectTab,
-                  labelType:
-                      shellLayoutFor(constraints.maxWidth) ==
-                              ShellLayout.expanded
-                          ? NavigationRailLabelType.all
-                          : NavigationRailLabelType.selected,
-                  destinations: [
-                    for (var index = 0; index < labels.length; index++)
-                      NavigationRailDestination(
-                        icon: Icon(_icons(index)),
-                        selectedIcon: Icon(_selectedIcons(index)),
-                        label: Text(labels[index]),
+                child: Row(
+                  key: ValueKey(labels[_i]),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // The tab name gets a small gradient marker: the one bit of
+                    // brand colour in an otherwise quiet header.
+                    Container(
+                      width: 6,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.brandGradient,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        labels[_i],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ],
                 ),
-                const VerticalDivider(width: 1),
-                Expanded(child: _tabContent()),
-              ],
-            )
-          : _tabContent(),
-      bottomNavigationBar: wide
-          ? null
-          : _BottomNavSurface(
-              child: NavigationBar(
-                selectedIndex: _i,
-                onDestinationSelected: _selectTab,
-                destinations: labels.asMap().entries.map((e) {
-                  return NavigationDestination(
-                    icon: Icon(_icons(e.key)),
-                    selectedIcon: Icon(_selectedIcons(e.key)),
-                    label: e.value,
-                  );
-                }).toList(),
               ),
             ),
-      ),
-    );
+            // A flat, low elevation drawer: the brand band up top, the sections
+            // grouped with icons below, so the menu reads as one calm surface.
+            drawer: NavigationDrawer(
+              backgroundColor: Theme.of(context)
+                  .colorScheme
+                  .surfaceContainerLow,
+              children: [
+                const BrandHeader(),
+                // Tasks first: the tools that end at a task being done.
+                _drawerSection(l10n.drawerSectionTasks, Icons.checklist),
+                _drawerTile(
+                  Icons.add_circle_outline,
+                  l10n.quickAddMenuLabel,
+                  _openQuickAdd,
+                ),
+                _drawerTile(
+                  Icons.mic_none,
+                  l10n.voiceQuickAddTitle,
+                  () => _push(const QuickAddSuaraScreen()),
+                ),
+                _drawerTile(
+                  Icons.snooze,
+                  l10n.smartSnoozeLabel,
+                  _openSmartSnooze,
+                ),
+                _drawerTile(
+                  Icons.search,
+                  l10n.searchFilterTitle,
+                  () => _push(const SearchFilterScreen()),
+                ),
+                _drawerTile(
+                  Icons.travel_explore_outlined,
+                  l10n.globalSearchTitle,
+                  () => _push(const GlobalSearchScreen()),
+                ),
+                _drawerTile(
+                  Icons.edit_note_outlined,
+                  l10n.batchEditMenu,
+                  () => _push(const BatchEditScreen(taskIds: [])),
+                ),
+                _drawerTile(
+                  Icons.bookmark_border,
+                  l10n.savedViewsTitle,
+                  () => _push(const SavedFilterScreen()),
+                ),
+                _drawerTile(
+                  Icons.description_outlined,
+                  l10n.taskTemplatesTitle,
+                  () => _push(const TaskTemplateScreen()),
+                ),
+                _drawerTile(
+                  Icons.access_time,
+                  l10n.morningNightSummaryShort,
+                  () => _push(const MorningNightSummaryScreen()),
+                ),
+                _drawerTile(
+                  Icons.view_week_outlined,
+                  l10n.weekPlannerTitle,
+                  () => _push(const WeekPlannerScreen()),
+                ),
+                _drawerTile(
+                  Icons.assignment_turned_in_outlined,
+                  l10n.dailyReviewTitle,
+                  () => _push(const DailyReviewScreen()),
+                ),
+                _drawerTile(
+                  Icons.warning_amber_outlined,
+                  l10n.overdueTasksMenuLabel,
+                  () => _push(const OverdueReminderScreen()),
+                ),
+                _drawerTile(
+                  Icons.bar_chart,
+                  l10n.semesterStatsTitle,
+                  () => _push(const StatistikRekapScreen()),
+                ),
+                _drawerTile(
+                  Icons.link,
+                  l10n.globalQuickLinksTitle,
+                  () => _push(const TautanCepatScreen()),
+                ),
+                // Study: the learning loop between tasks.
+                _drawerSection(
+                  l10n.drawerSectionStudy,
+                  Icons.auto_stories_outlined,
+                ),
+                _FlashcardsTile(onTap: () => _push(const FlashcardsScreen())),
+                _drawerTile(
+                  Icons.description_outlined,
+                  l10n.transcriptTitle,
+                  () => _push(const TranscriptScreen()),
+                ),
+                _drawerTile(
+                  Icons.grade_outlined,
+                  l10n.examSimulationTitle,
+                  () => _push(const ExamSimulationScreen(spaceId: null)),
+                ),
+                _drawerTile(
+                  Icons.local_fire_department_outlined,
+                  l10n.kebiasaanTitle,
+                  () => _push(const KebiasaanScreen()),
+                ),
+                _drawerTile(
+                  Icons.menu_book_outlined,
+                  l10n.journalTitle,
+                  () => _push(const JurnalScreen()),
+                ),
+                _drawerTile(
+                  Icons.history_toggle_off_outlined,
+                  l10n.sessionLogTitle,
+                  () => _push(const SessionLogScreen()),
+                ),
+                _drawerTile(
+                  Icons.insights_outlined,
+                  l10n.studyStatsTitle,
+                  () => _push(const StatistikBelajarScreen()),
+                ),
+                // Data tools: backups and the reminder checker answer the same
+                // job at different times.
+                _drawerSection(l10n.drawerSectionData, Icons.storage_outlined),
+                _drawerTile(
+                  Icons.file_download_outlined,
+                  l10n.exportBackupShort,
+                  () => _push(const BackupScreen()),
+                ),
+                _drawerTile(
+                  Icons.file_upload_outlined,
+                  l10n.importBackupShort,
+                  () => _push(const BackupScreen()),
+                ),
+                _drawerTile(
+                  Icons.notifications_active_outlined,
+                  l10n.checkReminder,
+                  () => _push(const DiagnosticScreen()),
+                ),
+                _drawerTile(
+                  Icons.event_note_outlined,
+                  l10n.calendarIcsTitle,
+                  () => _push(const IcsScreen()),
+                ),
+                _drawerTile(
+                  Icons.table_chart_outlined,
+                  l10n.csvTitle,
+                  () => _push(const CsvScreen()),
+                ),
+                // Housekeeping last: the trash, where deletes can still come back.
+                _drawerSection(l10n.drawerSectionSystem, Icons.tune),
+                _TrashTile(onTap: () => _push(const TrashScreen())),
+                const SizedBox(height: 8),
+                _drawerFooter(context),
+              ],
+            ),
+            // Material 3 fade-through between tabs: the old page fades out while
+            // the new one fades in and settles from 99% scale.
+            body: wide
+                ? Row(
+                    children: [
+                      NavigationRail(
+                        selectedIndex: _i,
+                        onDestinationSelected: _selectTab,
+                        labelType:
+                            shellLayoutFor(constraints.maxWidth) ==
+                                ShellLayout.expanded
+                            ? NavigationRailLabelType.all
+                            : NavigationRailLabelType.selected,
+                        destinations: [
+                          for (var index = 0; index < labels.length; index++)
+                            NavigationRailDestination(
+                              icon: Icon(_icons(index)),
+                              selectedIcon: Icon(_selectedIcons(index)),
+                              label: Text(labels[index]),
+                            ),
+                        ],
+                      ),
+                      const VerticalDivider(width: 1),
+                      Expanded(child: _tabContent()),
+                    ],
+                  )
+                : _tabContent(),
+            bottomNavigationBar: wide
+                ? null
+                : _BottomNavSurface(
+                    child: NavigationBar(
+                      selectedIndex: _i,
+                      onDestinationSelected: _selectTab,
+                      destinations: labels.asMap().entries.map((e) {
+                        return NavigationDestination(
+                          icon: Icon(_icons(e.key)),
+                          selectedIcon: Icon(_selectedIcons(e.key)),
+                          label: e.value,
+                        );
+                      }).toList(),
+                    ),
+                  ),
+          ),
+        );
       },
     );
   }
@@ -521,10 +529,12 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
       switchInCurve: AppMotion.ease,
       switchOutCurve: AppMotion.ease,
       transitionBuilder: (child, animation) {
-        final curved =
-            CurvedAnimation(parent: animation, curve: AppMotion.ease);
-        // A fade with a short upward settle reads closer to a native tab
-        // switch than a zoom, and never makes text look like it breathes.
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: AppMotion.ease,
+        );
+        // A fade with a short upward settle and a 99% scale settle reads
+        // closer to a native tab switch than a zoom.
         return FadeTransition(
           opacity: curved,
           child: SlideTransition(
@@ -532,7 +542,10 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
               begin: const Offset(0, 0.015),
               end: Offset.zero,
             ).animate(curved),
-            child: child,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.99, end: 1).animate(curved),
+              child: child,
+            ),
           ),
         );
       },
@@ -596,9 +609,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with RestorationMixin {
           Text(
             'Lekas v$appVersion',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant.withValues(alpha: 0.8),
-                  fontWeight: FontWeight.w600,
-                ),
+              color: colors.onSurfaceVariant.withValues(alpha: 0.8),
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -688,10 +701,12 @@ class _TrashTile extends ConsumerWidget {
   }
 }
 
-/// The docked navigation surface of v6: rounded top corners and a hairline
-/// edge around the theme's navigation bar, so the bar reads as a sheet
-/// resting on the content instead of a plain strip. The bar itself stays a
-/// real [NavigationBar], keeping its semantics and its safe area handling.
+/// The floating navigation surface of the Sprint Paper design: the theme's
+/// in a rounded paper pill that hovers over the content with a soft shadow,
+/// instead of a full width strip. The bar itself stays a real
+/// [NavigationBar], keeping its semantics and its safe area handling; the
+/// scaffold slot still reserves the pill height, so no list row hides
+/// underneath it.
 class _BottomNavSurface extends StatelessWidget {
   const _BottomNavSurface({required this.child});
 
@@ -700,25 +715,24 @@ class _BottomNavSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    const rounded = BorderRadius.vertical(
-      top: Radius.circular(AppRadius.large),
+    final brightness = Theme.of(context).brightness;
+    // A pill rounds its ends by half the reserved nav bar height.
+    final rounded = BorderRadius.all(
+      Radius.circular(AppComponent.navBarHeight / 2),
     );
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surface,
+        color: colors.surfaceContainerLow,
         borderRadius: rounded,
-        border: Border(
-          top: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.5),
-          ),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.6)),
+        boxShadow: AppShadows.floating(brightness),
       ),
       child: ClipRRect(borderRadius: rounded, child: child),
     );
   }
 }
 
-/// The leading glyph of a drawer row: a soft indigo to violet squircle,
+/// The leading glyph of a drawer row: a soft teal squircle,
 /// shared so every row, including the live badge ones, stays identical.
 class _DrawerGlyph extends StatelessWidget {
   const _DrawerGlyph(this.icon);
@@ -766,9 +780,9 @@ class _DrawerBadge extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: colors.onPrimaryContainer,
-            ),
+          fontWeight: FontWeight.w800,
+          color: colors.onPrimaryContainer,
+        ),
       ),
     );
   }

@@ -55,7 +55,7 @@ class FadeSlideIn extends StatelessWidget {
           opacity: value,
           child: Transform.translate(
             offset: Offset(0, offset * (1 - value)),
-            child: child,
+            child: Transform.scale(scale: 0.98 + 0.02 * value, child: child),
           ),
         );
       },
@@ -69,7 +69,7 @@ class FadeSlideIn extends StatelessWidget {
 /// routes below the child keep working because the state only changes the
 /// transform, never the hit test.
 class PressScale extends StatefulWidget {
-  const PressScale({super.key, required this.child, this.scale = 0.97});
+  const PressScale({super.key, required this.child, this.scale = 0.96});
 
   final Widget child;
   final double scale;
@@ -90,8 +90,8 @@ class _PressScaleState extends State<PressScale> {
       onPointerCancel: (_) => setState(() => _pressed = false),
       child: AnimatedScale(
         scale: _pressed ? widget.scale : 1,
-        duration: AppMotion.fast,
-        curve: AppMotion.ease,
+        duration: AppMotion.normal,
+        curve: AppMotion.spring,
         child: widget.child,
       ),
     );

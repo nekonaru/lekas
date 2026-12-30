@@ -176,9 +176,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
   }
 
   Future<void> _dismissCoach() async {
-    await ref
-        .read(settingsRepositoryProvider)
-        .set('coach_today_seen', '1');
+    await ref.read(settingsRepositoryProvider).set('coach_today_seen', '1');
     if (mounted) setState(() => _coachSeen = true);
   }
 
@@ -188,7 +186,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
         .get('daily_capacity_minutes');
     final parsed = int.tryParse(raw ?? '');
     if (!mounted) return;
-    setState(() => _capacityMinutes = parsed == null ? 120 : parsed.clamp(30, 960));
+    setState(
+      () => _capacityMinutes = parsed == null ? 120 : parsed.clamp(30, 960),
+    );
   }
 
   Future<void> _editCapacity() async {
@@ -202,9 +202,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
           controller: controller,
           autofocus: true,
           keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: l10n.dailyCapacityMinutes,
-          ),
+          decoration: InputDecoration(labelText: l10n.dailyCapacityMinutes),
         ),
         actions: [
           TextButton(
@@ -241,10 +239,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     final greeting = now.hour < 11
         ? l10n.greetingMorning
         : now.hour < 15
-            ? l10n.greetingAfternoon
-            : now.hour < 19
-                ? l10n.greetingEvening
-                : l10n.greetingNight;
+        ? l10n.greetingAfternoon
+        : now.hour < 19
+        ? l10n.greetingEvening
+        : l10n.greetingNight;
     final open = tasks.where((task) => task.status != 'done').length;
     final overdue = sections[TodaySection.overdue]?.length ?? 0;
     final dueToday = sections[TodaySection.today]?.length ?? 0;
@@ -259,55 +257,98 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
         ),
         child: Stack(
           children: [
-            // A bolt watermark: brand texture without a second image.
+            // A check watermark: brand texture without a second image.
             Positioned(
               right: -22,
               top: -26,
               child: Icon(
-                Icons.bolt,
+                Icons.check_rounded,
                 size: 112,
                 color: Colors.white.withValues(alpha: 0.10),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Text(
-                    greeting,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white.withValues(alpha: 0.85),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          greeting,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          DateUtil.formatFullDate(now, locale),
+                          style: const TextStyle(
+                            fontSize: 19.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            if (dueToday > 0)
+                              _heroPill(
+                                Icons.today,
+                                '${sectionTitle(TodaySection.today, l10n)} · $dueToday',
+                              ),
+                            if (overdue > 0)
+                              _heroPill(
+                                Icons.warning_amber_rounded,
+                                '${sectionTitle(TodaySection.overdue, l10n)} · $overdue',
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 1),
-                  Text(
-                    DateUtil.formatFullDate(now, locale),
-                    style: const TextStyle(
-                      fontSize: 19.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
-                      color: Colors.white,
+                  const SizedBox(width: 14),
+                  // The ticket perforation: a dashed seam splits the band
+                  // from its stub, so the hero reads as one sprint ticket
+                  // instead of a plain gradient card.
+                  SizedBox(
+                    height: 92,
+                    child: CustomPaint(
+                      painter: _DashedSeamPainter(),
+                      size: Size(1, 92),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+                  const SizedBox(width: 14),
+                  // The stub: the open workload as one big tabular number.
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _heroPill(Icons.bolt, l10n.tasksCount(open)),
-                      if (dueToday > 0)
-                        _heroPill(
-                          Icons.today,
-                          '${sectionTitle(TodaySection.today, l10n)} Â· $dueToday',
+                      Text(
+                        '$open',
+                        style: const TextStyle(
+                          fontSize: 34,
+                          height: 1,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -1,
+                          color: Colors.white,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
-                      if (overdue > 0)
-                        _heroPill(
-                          Icons.warning_amber_rounded,
-                          '${sectionTitle(TodaySection.overdue, l10n)} Â· $overdue',
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.openTasksCount(open),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white.withValues(alpha: 0.85),
                         ),
+                      ),
                     ],
                   ),
                 ],
@@ -350,7 +391,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
 
   /// A thin bar showing how much of today's budget the open tasks use, or
   /// null when no open task carries an estimate.
-  Widget? _capacityBar(List<Task> tasks, DateTime now) {    final l10n = AppLocalizations.of(context)!;
+  Widget? _capacityBar(List<Task> tasks, DateTime now) {
+    final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     final state = capacityState(
       capacity: _capacityMinutes,
@@ -368,9 +410,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
         color: colors.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.mediumGeometry,
-          side: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.5),
-          ),
+          side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -403,8 +443,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                       ),
                       decoration: BoxDecoration(
                         color: accent.withValues(alpha: 0.10),
-                        borderRadius:
-                            BorderRadius.circular(AppRadius.pill),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                       child: Text(
                         '${state.planned}/${state.capacity}',
@@ -672,9 +711,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
         onTap: () async {
           await Navigator.push(
             context,
-            MaterialPageRoute<void>(
-              builder: (_) => const FlashcardsScreen(),
-            ),
+            MaterialPageRoute<void>(builder: (_) => const FlashcardsScreen()),
           );
           await _loadDueCards();
         },
@@ -859,225 +896,228 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     // selection bar along the bottom.
     return Scaffold(
       body: StreamBuilder<List<Space>>(
-        stream: ref.watch(spaceRepositoryProvider).watchSpaces(
-              includeArchived: true,
-            ),
+        stream: ref
+            .watch(spaceRepositoryProvider)
+            .watchSpaces(includeArchived: true),
         builder: (context, spaceSnapshot) {
           final spaceNames = <String, String>{
             for (final space in spaceSnapshot.data ?? const <Space>[])
               space.id: space.name,
           };
           return StreamBuilder<List<Task>>(
-        stream: repo.watchTasks(includeInbox: false),
-        builder: (context, snapshot) {
-          // The waiting set arrives on its own stream: without it the
-          // first frames would group blocked tasks by their date instead
-          // of under Waiting (design section 5.27).
-          if (snapshot.connectionState == ConnectionState.waiting ||
-              !blocked.hasValue) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final blockedIds = blocked.value?.toSet() ?? const <String>{};
-          final allTasks = snapshot.data ?? [];
-          _tasks = allTasks;
-          final now = DateTime.now();
-
-          final blockedKey = (blockedIds.toList()..sort()).join(',');
-          final minute = now.millisecondsSinceEpoch ~/ 60000;
-          final Map<TodaySection, List<Task>> sections;
-          final Map<String, double> scoresById;
-          if (identical(allTasks, _derivedFrom) &&
-              blockedKey == _derivedBlocked &&
-              minute == _derivedMinute) {
-            sections = _derivedSections!;
-            scoresById = _derivedScores!;
-          } else {
-            sections = {};
-            scoresById = {};
-            for (final task in allTasks) {
-              // A finished task leaves Today entirely; it lives in the task
-              // list and the completed log, not in the open workload.
-              if (task.status == 'done') continue;
-              // Work that has not started yet waits for its start date.
-              if (!hasStarted(task.startAt, now)) continue;
-              // Design section 5.24: today's focus gets its own group, 5.9
-              // pins come next, and everything else follows the score.
-              final section = isFocusOnDay(task.focusDate, now)
-                  ? TodaySection.focus
-                  : task.pinned
-                  ? TodaySection.pinned
-                  : _classifyTask(task, now, blockedIds);
-              sections.putIfAbsent(section, () => []).add(task);
-            }
-
-            sections.forEach((section, tasks) {
-              // The score only depends on the task and the current minute,
-              // so it is computed once per task, kept for the row widget,
-              // and never recomputed while the card is on screen;
-              // recomputing it inside the comparison ran it twice per pair
-              // the sort compares.
-              final scores = <String, double>{
-                for (final task in tasks)
-                  task.id: urgencyScore(
-                    now: now,
-                    deadline: task.deadline != null
-                        ? DateTime.fromMillisecondsSinceEpoch(task.deadline!)
-                        : null,
-                    priority: task.priority,
-                    weightPercent: task.weightPercent,
-                    estimateMinutes: task.estimateMinutes,
-                  ),
-              };
-              scoresById.addAll(scores);
-              tasks.sort((a, b) => scores[b.id]!.compareTo(scores[a.id]!));
-            });
-            _derivedFrom = allTasks;
-            _derivedBlocked = blockedKey;
-            _derivedMinute = minute;
-            _derivedSections = sections;
-            _derivedScores = scoresById;
-          }
-
-          if (allTasks.isEmpty) {
-            final warning = _warningCard(l10n, allTasks, now);
-            final study = _dueCards > 0 && !_dismissedStudy;
-            return ListView(
-              children: [
-                FadeSlideIn(
-                  index: 0,
-                  offset: 14,
-                  child: _hero(l10n, allTasks, sections),
-                ),
-                ?warning,
-                if (study) _studyBanner(l10n),
-                if (warning == null && !study)
-                  const SizedBox(height: 320, child: _EmptyToday())
-                else
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Center(child: Text(l10n.emptyToday)),
-                  ),
-              ],
-            );
-          }
-
-          final warning = _warningCard(l10n, allTasks, now);
-
-          // One flat row list: the warning, then a title and one entry per
-          // task of every non empty section. A lazy ListView.builder walks
-          // this, so a long list only lays out the cards on screen instead
-          // of building every one of them on each rebuild.
-          final suggestion = suggestByEnergy(
-            allTasks.where((task) => hasStarted(task.startAt, now)),
-            now,
-          );
-          final capacity = _capacityBar(allTasks, now);
-          final entries = <_Entry>[
-            const _HeroEntry(),
-            if (!_coachSeen) const _CoachEntry(),
-            if (warning != null) _WarningEntry(warning),
-            if (capacity != null) _CapacityEntry(capacity),
-            if (_dueCards > 0 && !_dismissedStudy) const _StudyEntry(),
-            if (suggestion != null &&
-                _dismissedSuggestionId != suggestion.id)
-              _SuggestionEntry(suggestion),
-            for (final section in const [
-              TodaySection.pinned,
-              TodaySection.focus,
-              TodaySection.overdue,
-              TodaySection.doing,
-              TodaySection.today,
-              TodaySection.thisWeek,
-              TodaySection.upcoming,
-              TodaySection.waiting,
-              TodaySection.someday,
-            ])
-              if (sections[section]?.isNotEmpty ?? false) ...[
-                _TitleEntry(section, sections[section]!.length),
-                for (final task in sections[section]!)
-                  _TaskEntry(task, scoresById[task.id]!),
-              ],
-          ];
-
-          return NotificationListener<UserScrollNotification>(
-            onNotification: (notification) {
-              final visible = notification.direction != ScrollDirection.reverse;
-              if (visible != _fabVisible.value) {
-                _fabVisible.value = visible;
+            stream: repo.watchTasks(includeInbox: false),
+            builder: (context, snapshot) {
+              // The waiting set arrives on its own stream: without it the
+              // first frames would group blocked tasks by their date instead
+              // of under Waiting (design section 5.27).
+              if (snapshot.connectionState == ConnectionState.waiting ||
+                  !blocked.hasValue) {
+                return const Center(child: CircularProgressIndicator());
               }
-              return false;
-            },
-            child: ListView.builder(
-              // Bottom padding keeps the last card clear of the FAB instead
-              // of hiding behind it while scrolling to the end.
-              padding: const EdgeInsets.only(bottom: 88),
-              addAutomaticKeepAlives: false,
-              itemCount: entries.length,
-              itemBuilder: (context, index) {
-                final entry = entries[index];
-                return switch (entry) {
-                  _HeroEntry() => KeyedSubtree(
-                    key: const ValueKey('today-hero'),
-                    child: FadeSlideIn(
+              final blockedIds = blocked.value?.toSet() ?? const <String>{};
+              final allTasks = snapshot.data ?? [];
+              _tasks = allTasks;
+              final now = DateTime.now();
+
+              final blockedKey = (blockedIds.toList()..sort()).join(',');
+              final minute = now.millisecondsSinceEpoch ~/ 60000;
+              final Map<TodaySection, List<Task>> sections;
+              final Map<String, double> scoresById;
+              if (identical(allTasks, _derivedFrom) &&
+                  blockedKey == _derivedBlocked &&
+                  minute == _derivedMinute) {
+                sections = _derivedSections!;
+                scoresById = _derivedScores!;
+              } else {
+                sections = {};
+                scoresById = {};
+                for (final task in allTasks) {
+                  // A finished task leaves Today entirely; it lives in the task
+                  // list and the completed log, not in the open workload.
+                  if (task.status == 'done') continue;
+                  // Work that has not started yet waits for its start date.
+                  if (!hasStarted(task.startAt, now)) continue;
+                  // Design section 5.24: today's focus gets its own group, 5.9
+                  // pins come next, and everything else follows the score.
+                  final section = isFocusOnDay(task.focusDate, now)
+                      ? TodaySection.focus
+                      : task.pinned
+                      ? TodaySection.pinned
+                      : _classifyTask(task, now, blockedIds);
+                  sections.putIfAbsent(section, () => []).add(task);
+                }
+
+                sections.forEach((section, tasks) {
+                  // The score only depends on the task and the current minute,
+                  // so it is computed once per task, kept for the row widget,
+                  // and never recomputed while the card is on screen;
+                  // recomputing it inside the comparison ran it twice per pair
+                  // the sort compares.
+                  final scores = <String, double>{
+                    for (final task in tasks)
+                      task.id: urgencyScore(
+                        now: now,
+                        deadline: task.deadline != null
+                            ? DateTime.fromMillisecondsSinceEpoch(
+                                task.deadline!,
+                              )
+                            : null,
+                        priority: task.priority,
+                        weightPercent: task.weightPercent,
+                        estimateMinutes: task.estimateMinutes,
+                      ),
+                  };
+                  scoresById.addAll(scores);
+                  tasks.sort((a, b) => scores[b.id]!.compareTo(scores[a.id]!));
+                });
+                _derivedFrom = allTasks;
+                _derivedBlocked = blockedKey;
+                _derivedMinute = minute;
+                _derivedSections = sections;
+                _derivedScores = scoresById;
+              }
+
+              if (allTasks.isEmpty) {
+                final warning = _warningCard(l10n, allTasks, now);
+                final study = _dueCards > 0 && !_dismissedStudy;
+                return ListView(
+                  children: [
+                    FadeSlideIn(
                       index: 0,
                       offset: 14,
                       child: _hero(l10n, allTasks, sections),
                     ),
-                  ),
-                  _WarningEntry(:final warning) => KeyedSubtree(
-                    key: const ValueKey('today-warning'),
-                    child: warning,
-                  ),
-                  _StudyEntry() => KeyedSubtree(
-                    key: const ValueKey('today-study'),
-                    child: _studyBanner(l10n),
-                  ),
-                  _SuggestionEntry(:final task) => KeyedSubtree(
-                    key: ValueKey('today-suggestion:${task.id}'),
-                    child: _suggestionBanner(task),
-                  ),
-                  _CapacityEntry(:final bar) => KeyedSubtree(
-                    key: const ValueKey('today-capacity'),
-                    child: bar,
-                  ),
-                  _CoachEntry() => KeyedSubtree(
-                    key: const ValueKey('today-coach'),
-                    child: _coachCard(l10n),
-                  ),
-                  _TitleEntry(:final section, :final count) =>
-                    TaskSectionHeader(
-                      key: ValueKey('today-title:$section'),
-                      section: section,
-                      count: count,
-                    ),
-                  _TaskEntry(:final task, :final score) => FadeSlideIn(
-                    index: index,
-                    child: TaskCard(
-                      key: ValueKey('today-task:${task.id}'),
-                      task: task,
-                      now: now,
-                      locale: locale,
-                      score: score,
-                      selected: _isSelected(task),
-                      enableHero: true,
-                      spaceLabel:
-                          task.spaceId == null ? null : spaceNames[task.spaceId],
-                      onTaskTap: _onTaskTap,
-                      onTaskDone: _completeOne,
-                      onTaskSnooze: _openSnooze,
-                      onTaskLongPress: _onTaskLongPress,
-                    ),
-                  ),
-                };
-              },
-            ),
+                    ?warning,
+                    if (study) _studyBanner(l10n),
+                    if (warning == null && !study)
+                      const SizedBox(height: 320, child: _EmptyToday())
+                    else
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Center(child: Text(l10n.emptyToday)),
+                      ),
+                  ],
+                );
+              }
+
+              final warning = _warningCard(l10n, allTasks, now);
+
+              // One flat row list: the warning, then a title and one entry per
+              // task of every non empty section. A lazy ListView.builder walks
+              // this, so a long list only lays out the cards on screen instead
+              // of building every one of them on each rebuild.
+              final suggestion = suggestByEnergy(
+                allTasks.where((task) => hasStarted(task.startAt, now)),
+                now,
+              );
+              final capacity = _capacityBar(allTasks, now);
+              final entries = <_Entry>[
+                const _HeroEntry(),
+                if (!_coachSeen) const _CoachEntry(),
+                if (warning != null) _WarningEntry(warning),
+                if (capacity != null) _CapacityEntry(capacity),
+                if (_dueCards > 0 && !_dismissedStudy) const _StudyEntry(),
+                if (suggestion != null &&
+                    _dismissedSuggestionId != suggestion.id)
+                  _SuggestionEntry(suggestion),
+                for (final section in const [
+                  TodaySection.pinned,
+                  TodaySection.focus,
+                  TodaySection.overdue,
+                  TodaySection.doing,
+                  TodaySection.today,
+                  TodaySection.thisWeek,
+                  TodaySection.upcoming,
+                  TodaySection.waiting,
+                  TodaySection.someday,
+                ])
+                  if (sections[section]?.isNotEmpty ?? false) ...[
+                    _TitleEntry(section, sections[section]!.length),
+                    for (final task in sections[section]!)
+                      _TaskEntry(task, scoresById[task.id]!),
+                  ],
+              ];
+
+              return NotificationListener<UserScrollNotification>(
+                onNotification: (notification) {
+                  final visible =
+                      notification.direction != ScrollDirection.reverse;
+                  if (visible != _fabVisible.value) {
+                    _fabVisible.value = visible;
+                  }
+                  return false;
+                },
+                child: ListView.builder(
+                  // Bottom padding keeps the last card clear of the FAB instead
+                  // of hiding behind it while scrolling to the end.
+                  padding: const EdgeInsets.only(bottom: 88),
+                  addAutomaticKeepAlives: false,
+                  itemCount: entries.length,
+                  itemBuilder: (context, index) {
+                    final entry = entries[index];
+                    return switch (entry) {
+                      _HeroEntry() => KeyedSubtree(
+                        key: const ValueKey('today-hero'),
+                        child: FadeSlideIn(
+                          index: 0,
+                          offset: 14,
+                          child: _hero(l10n, allTasks, sections),
+                        ),
+                      ),
+                      _WarningEntry(:final warning) => KeyedSubtree(
+                        key: const ValueKey('today-warning'),
+                        child: warning,
+                      ),
+                      _StudyEntry() => KeyedSubtree(
+                        key: const ValueKey('today-study'),
+                        child: _studyBanner(l10n),
+                      ),
+                      _SuggestionEntry(:final task) => KeyedSubtree(
+                        key: ValueKey('today-suggestion:${task.id}'),
+                        child: _suggestionBanner(task),
+                      ),
+                      _CapacityEntry(:final bar) => KeyedSubtree(
+                        key: const ValueKey('today-capacity'),
+                        child: bar,
+                      ),
+                      _CoachEntry() => KeyedSubtree(
+                        key: const ValueKey('today-coach'),
+                        child: _coachCard(l10n),
+                      ),
+                      _TitleEntry(:final section, :final count) =>
+                        TaskSectionHeader(
+                          key: ValueKey('today-title:$section'),
+                          section: section,
+                          count: count,
+                        ),
+                      _TaskEntry(:final task, :final score) => FadeSlideIn(
+                        index: index,
+                        child: TaskCard(
+                          key: ValueKey('today-task:${task.id}'),
+                          task: task,
+                          now: now,
+                          locale: locale,
+                          score: score,
+                          selected: _isSelected(task),
+                          enableHero: true,
+                          spaceLabel: task.spaceId == null
+                              ? null
+                              : spaceNames[task.spaceId],
+                          onTaskTap: _onTaskTap,
+                          onTaskDone: _completeOne,
+                          onTaskSnooze: _openSnooze,
+                          onTaskLongPress: _onTaskLongPress,
+                        ),
+                      ),
+                    };
+                  },
+                ),
+              );
+            },
           );
         },
-      );
-        },
       ),
-      bottomNavigationBar:
-          selecting ? _selectionBar(_tasks) : null,
+      bottomNavigationBar: selecting ? _selectionBar(_tasks) : null,
       floatingActionButton: selecting
           ? null
           : AnimatedBuilder(
@@ -1154,9 +1194,26 @@ class _EmptyToday extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return EmptyState(
-      message: l10n.emptyToday,
-      icon: Icons.task_alt_rounded,
-    );
+    return EmptyState(message: l10n.emptyToday, icon: Icons.task_alt_rounded);
   }
+}
+
+/// Draws the dashed seam of the Today hero ticket: short vertical dashes
+/// stacked along the seam, so the band reads as one ticket cut in two.
+class _DashedSeamPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..color = Colors.white.withValues(alpha: 0.7);
+    var y = 1.0;
+    while (y < size.height - 1) {
+      canvas.drawLine(Offset(0.5, y), Offset(0.5, y + 2), paint);
+      y += 7;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedSeamPainter oldDelegate) => false;
 }

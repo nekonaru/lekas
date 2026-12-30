@@ -4,7 +4,7 @@ import 'package:lekas/core/design_tokens.dart';
 import 'package:lekas/core/theme.dart';
 import 'package:lekas/domain/contrast.dart';
 
-/// Design system v5 checks: the three token layers stay consistent, the
+/// Design system checks: the three token layers stay consistent, the
 /// page transition honours reduced motion, and every foreground/background
 /// pair in both themes clears the WCAG AA body threshold.
 Color colorOf(int value) => Color(value);
@@ -20,9 +20,11 @@ void main() {
       expect(AppTypeScale.display, greaterThan(AppTypeScale.headline));
       expect(AppRadius.small, lessThan(AppRadius.medium));
       expect(AppRadius.medium, lessThan(AppRadius.large));
-      expect(AppMotionSpec.maxStaggerSteps * AppMotionSpec.stagger.inMilliseconds +
-              AppMotionSpec.normal.inMilliseconds,
-          lessThanOrEqualTo(400));
+      expect(
+        AppMotionSpec.maxStaggerSteps * AppMotionSpec.stagger.inMilliseconds +
+            AppMotionSpec.normal.inMilliseconds,
+        lessThanOrEqualTo(400),
+      );
     });
 
     test('semantic status colours differ between themes', () {
@@ -53,26 +55,35 @@ void main() {
         AppColors.accentSlate,
       ]);
       expect(AppColors.courseRamp.toSet().length, 12);
-      expect(AppColors.brandSeed, AppColors.accentIndigo);
-      expect(AppColors.brandViolet, AppColors.accentViolet);
+      expect(AppColors.brandSeed, AppColors.brandTeal);
+      expect(AppColors.brandViolet, AppColors.brandTealBright);
     });
   });
 
   group('WCAG AA contrast', () {
     for (final brightness in [Brightness.light, Brightness.dark]) {
       final dark = brightness == Brightness.dark;
-      final scheme = (dark ? AppTheme.darkTheme() : AppTheme.lightTheme())
-          .colorScheme;
+      final scheme =
+          (dark ? AppTheme.darkTheme() : AppTheme.lightTheme()).colorScheme;
 
       test('${brightness.name} foreground pairs clear 4.5:1', () {
         final pairs = <(Color, Color, String)>[
           (scheme.onSurface, scheme.surface, 'onSurface/surface'),
-          (scheme.onPrimaryContainer, scheme.primaryContainer,
-              'onPrimaryContainer/primaryContainer'),
-          (scheme.onSecondaryContainer, scheme.secondaryContainer,
-              'onSecondaryContainer/secondaryContainer'),
-          (scheme.onSurfaceVariant, scheme.surfaceContainerLow,
-              'onSurfaceVariant/surfaceContainerLow'),
+          (
+            scheme.onPrimaryContainer,
+            scheme.primaryContainer,
+            'onPrimaryContainer/primaryContainer',
+          ),
+          (
+            scheme.onSecondaryContainer,
+            scheme.secondaryContainer,
+            'onSecondaryContainer/secondaryContainer',
+          ),
+          (
+            scheme.onSurfaceVariant,
+            scheme.surfaceContainerLow,
+            'onSurfaceVariant/surfaceContainerLow',
+          ),
           (AppSemantic.success(dark), scheme.surface, 'success/surface'),
           (AppSemantic.error(dark), scheme.surface, 'error/surface'),
         ];
@@ -97,8 +108,10 @@ void main() {
         high.colorScheme.outlineVariant,
       );
       // The normal theme keeps the softer secondary ink.
-      expect(base.colorScheme.onSurfaceVariant,
-          isNot(base.colorScheme.onSurface));
+      expect(
+        base.colorScheme.onSurfaceVariant,
+        isNot(base.colorScheme.onSurface),
+      );
     });
 
     test('an AMOLED theme uses pure black surfaces', () {
@@ -113,31 +126,31 @@ void main() {
     test('the ladder ranks black and white at the extremes', () {
       expect(contrastRatio(0, 0, 0, 255, 255, 255), closeTo(21, 0.1));
       expect(contrastRatio(255, 255, 255, 255, 255, 255), closeTo(1, 0.1));
-      expect(
-        meetsBodyContrast(17, 24, 39, 255, 255, 255),
-        isTrue,
-      );
+      expect(meetsBodyContrast(17, 24, 39, 255, 255, 255), isTrue);
     });
   });
 
-  testWidgets('page transition returns the child under reduced motion',
-      (tester) async {
+  testWidgets('page transition returns the child under reduced motion', (
+    tester,
+  ) async {
     final builder = AppPageTransitionsBuilder();
     final child = SizedBox(key: ValueKey('child'));
     late Widget result;
     await tester.pumpWidget(
       MediaQuery(
         data: MediaQueryData(disableAnimations: true),
-        child: Builder(builder: (context) {
-          result = builder.buildTransitions(
-            MaterialPageRoute<void>(builder: (_) => const SizedBox()),
-            context,
-            const AlwaysStoppedAnimation(0),
-            const AlwaysStoppedAnimation(0),
-            child,
-          );
-          return const SizedBox();
-        }),
+        child: Builder(
+          builder: (context) {
+            result = builder.buildTransitions(
+              MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+              context,
+              const AlwaysStoppedAnimation(0),
+              const AlwaysStoppedAnimation(0),
+              child,
+            );
+            return const SizedBox();
+          },
+        ),
       ),
     );
     expect(identical(result, child), isTrue);
@@ -147,16 +160,18 @@ void main() {
     final builder = AppPageTransitionsBuilder();
     late Widget result;
     await tester.pumpWidget(
-      Builder(builder: (context) {
-        result = builder.buildTransitions(
-          MaterialPageRoute<void>(builder: (_) => const SizedBox()),
-          context,
-          const AlwaysStoppedAnimation(0.5),
-          const AlwaysStoppedAnimation(0),
-          const SizedBox(),
-        );
-        return const SizedBox();
-      }),
+      Builder(
+        builder: (context) {
+          result = builder.buildTransitions(
+            MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+            context,
+            const AlwaysStoppedAnimation(0.5),
+            const AlwaysStoppedAnimation(0),
+            const SizedBox(),
+          );
+          return const SizedBox();
+        },
+      ),
     );
     expect(result, isA<FadeTransition>());
     expect((result as FadeTransition).child, isA<SlideTransition>());

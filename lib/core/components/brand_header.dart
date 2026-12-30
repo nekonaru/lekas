@@ -20,24 +20,14 @@ class BrandHeader extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return ClipRRect(
       borderRadius: roundedBottom
-          ? const BorderRadius.vertical(
-              bottom: Radius.circular(AppRadius.hero),
-            )
+          ? const BorderRadius.vertical(bottom: Radius.circular(AppRadius.hero))
           : BorderRadius.zero,
       child: Container(
         decoration: const BoxDecoration(gradient: AppGradients.brand),
         child: Stack(
           children: [
-            Positioned(
-              right: -30,
-              top: -40,
-              child: _glowCircle(120, 0.14),
-            ),
-            Positioned(
-              left: -24,
-              bottom: -52,
-              child: _glowCircle(104, 0.10),
-            ),
+            Positioned(right: -30, top: -40, child: _glowCircle(120, 0.14)),
+            Positioned(left: -24, bottom: -52, child: _glowCircle(104, 0.10)),
             SafeArea(
               top: true,
               bottom: false,
@@ -48,7 +38,7 @@ class BrandHeader extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: const LekasLogo(size: 46),

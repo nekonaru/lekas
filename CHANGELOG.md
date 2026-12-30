@@ -2,6 +2,18 @@
 
 All notable changes to Lekas. Newest version on top.
 
+## v6.10.0
+
+The Sprint Paper design pass: warm paper surfaces, a teal brand, a ticket hero and smoother motion.
+
+### Improvements
+
+- **New design tokens.** The palette moves to warm paper surfaces, deep teal ink and tangerine accents, with the brand gradient, radii and shadows rebuilt around them.
+- **Ticket hero.** Today's opening band is cut like a sprint ticket, with a dashed seam and the open task count as a big tabular number.
+- **Floating nav pill.** The bottom bar now sits in a rounded paper pill with a soft shadow, and the navigation indicators read as pills.
+- **Smoother motion.** Entrance, press and tab transitions gain a scale settle, presses use the spring curve, and the FAB and nav indicator read as pills.
+- **Refreshed logo.** The launcher icon, the adaptive background and the in app logo use the new teal gradient.
+
 ## v6.9.0
 
 The finishing pass: contrast on gradient surfaces, one drawer row component, and every text field on the v6 input theme.

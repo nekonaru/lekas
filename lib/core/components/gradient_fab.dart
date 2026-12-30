@@ -23,7 +23,7 @@ class GradientFab extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: AppTheme.brandGradient,
-        borderRadius: AppRadius.mediumGeometry,
+        borderRadius: AppRadius.pillGeometry,
         boxShadow: AppShadows.floating(Theme.of(context).brightness),
       ),
       child: FloatingActionButton(
@@ -57,7 +57,7 @@ class GradientFabExtended extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: AppTheme.brandGradient,
-        borderRadius: AppRadius.mediumGeometry,
+        borderRadius: AppRadius.pillGeometry,
         boxShadow: AppShadows.floating(Theme.of(context).brightness),
       ),
       child: FloatingActionButton.extended(
